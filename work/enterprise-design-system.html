@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.className = 'js';</script>
+  <title>Enterprise Design System — Case study | Lisandro Alvo</title>
+  <meta name="description" content="A React component library built on MUI and verified against the Figma source, published as an installable package, documented in Storybook and backed by a portal synced from the Figma API.">
+  <meta name="author" content="Lisandro Alvo">
+  
+  <link rel="canonical" href="https://www.lisandroalvo.com/work/enterprise-design-system.html">
+  <meta name="theme-color" content="#0A0E1A">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lisandro Alvo">
+  <meta property="og:title" content="Enterprise Design System — Case study | Lisandro Alvo">
+  <meta property="og:description" content="A React component library built on MUI and verified against the Figma source, published as an installable package, documented in Storybook and backed by a portal synced from the Figma API.">
+  <meta property="og:url" content="https://www.lisandroalvo.com/work/enterprise-design-system.html">
+  <meta property="og:image" content="https://www.lisandroalvo.com/assets/img/portrait.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Enterprise Design System — Case study | Lisandro Alvo">
+  <meta name="twitter:description" content="A React component library built on MUI and verified against the Figma source, published as an installable package, documented in Storybook and backed by a portal synced from the Figma API.">
+  <link rel="icon" href="../Logo%20/Frame%208948606.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <img src="../Logo%20/Frame%208948606.svg" alt="" width="32" height="32">
+        <span>Lisandro Alvo</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr-only">Menu</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary" data-nav>
+        <ul role="list">
+          <li><a href="../index.html#work">Work</a></li><li><a href="../index.html#engineering">AI &amp; Engineering</a></li><li><a href="../index.html#workflow">How I Build</a></li><li><a href="../index.html#tools">Tools</a></li><li><a href="../index.html#about">About</a></li>
+        </ul>
+        <a class="btn btn-small btn-primary" href="../index.html#contact">Get in Touch</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    
+  <article class="study" style="--case-accent: #f472b6">
+    <header class="study-hero">
+      <div class="container">
+        <a class="back-link" href="../index.html#work">← All work</a>
+        <div class="case-meta"><span class="badge badge-violet" title="Delivered for a client. Details are summarised to respect confidentiality."><span class="badge-dot" aria-hidden="true"></span>Client work</span><span class="case-kind">Design system &amp; component library</span></div>
+        <h1>Enterprise Design System</h1>
+        <p class="study-summary">A React component library built on MUI and verified against the Figma source, published as an installable package, documented in Storybook and backed by a portal synced from the Figma API.</p>
+        <dl class="study-facts">
+          <div><dt>Focus</dt><dd>Design system · React components · Figma ↔ code</dd></div>
+          <div><dt>Status</dt><dd>Delivered for a client. Details are summarised to respect confidentiality.</dd></div>
+          
+          <div><dt>Stack</dt><dd class="mono">React · TypeScript · MUI · Storybook · pnpm · GitHub Actions · Figma API</dd></div>
+        </dl>
+        
+      </div>
+    </header>
+    <div class="container study-layout">
+      <div class="study-visual">
+        
+  <figure class="diagram" aria-label="Architecture sketch: Figma variables, then Theme tokens, then React components, then Storybook, then Package release">
+    <div class="diagram-bar" aria-hidden="true"><span></span><span></span><span></span><em>Architecture sketch</em></div>
+    <ol class="diagram-steps" aria-hidden="true">
+      <li><span class="diagram-num">01</span>Figma variables</li><li><span class="diagram-num">02</span>Theme tokens</li><li><span class="diagram-num">03</span>React components</li><li><span class="diagram-num">04</span>Storybook</li><li><span class="diagram-num">05</span>Package release</li>
+    </ol>
+  </figure>
+        <p class="study-note">Architecture sketch of the core flow. Screenshots are added only once they are cleared for public use.</p>
+      </div>
+      <div class="study-content">
+        
+  <section class="study-block" aria-labelledby="overview">
+    <h2 id="overview">Overview &amp; context</h2>
+    <p>An enterprise team needed its Figma design system and its React implementation to stay in step. Components had to match Figma exactly and be consumable by product engineers as a versioned package.</p>
+  </section>
+        
+  <section class="study-block" aria-labelledby="problem">
+    <h2 id="problem">The problem</h2>
+    <ul class="study-list" role="list"><li>Drift between Figma components and coded components.</li><li>No single place to see every component, variant and token.</li><li>Manual hand-off of specs to developers.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="role">
+    <h2 id="role">My role &amp; contribution</h2>
+    <ul class="study-list" role="list"><li>Design system design and component implementation in collaboration with the client team.</li><li>Focus: Design system, React components, Figma ↔ code.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="decisions">
+    <h2 id="decisions">Design decisions</h2>
+    <ul class="study-list" role="list"><li>Figma stays the source of truth; each approved component records the Figma node it was verified against.</li><li>Build on MUI and express the design language as a theme instead of re-inventing primitives.</li><li>Treat documentation as a product: Storybook for engineers, a synced portal for designers and stakeholders.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="implementation">
+    <h2 id="implementation">Technical implementation</h2>
+    <ul class="study-list" role="list"><li>pnpm monorepo with the component package and a Storybook app.</li><li>CI workflows that publish the package to GitHub Packages and deploy Storybook.</li><li>Node scripts that pull component metadata, tokens and variants from the Figma REST API into a static portal.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="ai">
+    <h2 id="ai">AI &amp; MCP integration</h2>
+    <ul class="study-list" role="list"><li>Figma MCP used to inspect component specs, variants and node structure while implementing and verifying components.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="security">
+    <h2 id="security">Security &amp; workflow</h2>
+    <ul class="study-list" role="list"><li>Figma access token supplied through environment variables and never committed to the repository.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="outcomes">
+    <h2 id="outcomes">Verified outcomes &amp; deliverables</h2>
+    <ul class="study-list" role="list"><li>Portal sync covering 128 component sets and 3,028 variants.</li><li>83 React components extracted, with approved components verified against Figma nodes.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="lessons">
+    <h2 id="lessons">Lessons learned</h2>
+    <ul class="study-list" role="list"><li>Recording the Figma node behind every component makes design reviews faster and much less subjective.</li></ul>
+  </section>
+        <section class="study-block" aria-labelledby="stack">
+          <h2 id="stack">Stack</h2>
+          <ul class="chips" role="list"><li class="chip">React</li><li class="chip">TypeScript</li><li class="chip">MUI</li><li class="chip">Storybook</li><li class="chip">pnpm</li><li class="chip">GitHub Actions</li><li class="chip">Figma API</li></ul>
+        </section>
+      </div>
+    </div>
+    <nav class="container study-next" aria-label="More case studies">
+      <a class="next-card" href="../mediary-case-study.html">
+        <span class="muted">Next case study</span>
+        <span class="next-title">Mediary <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="btn btn-secondary" href="../index.html#contact">Discuss a project</a>
+    </nav>
+  </article>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Lisandro Alvo. AI Product Designer &amp; Developer.</p>
+      <ul class="footer-links" role="list">
+        <li><a href="https://linkedin.com/in/lisandroalvo" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lisandroalvo" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.behance.net/lisandroalvo" target="_blank" rel="noopener noreferrer">Behance<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.youtube.com/@Licha-UXUI" target="_blank" rel="noopener noreferrer">YouTube<span class="sr-only"> (opens in a new tab)</span></a></li>
+      </ul>
+    </div>
+  </footer>
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>

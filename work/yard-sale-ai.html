@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.className = 'js';</script>
+  <title>Yard Sale AI — Case study | Lisandro Alvo</title>
+  <meta name="description" content="Take a photo of an item and get a ready-to-edit listing — title, category, condition, description and a suggested price range — generated with Claude vision and returned as schema-validated JSON.">
+  <meta name="author" content="Lisandro Alvo">
+  
+  <link rel="canonical" href="https://www.lisandroalvo.com/work/yard-sale-ai.html">
+  <meta name="theme-color" content="#0A0E1A">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lisandro Alvo">
+  <meta property="og:title" content="Yard Sale AI — Case study | Lisandro Alvo">
+  <meta property="og:description" content="Take a photo of an item and get a ready-to-edit listing — title, category, condition, description and a suggested price range — generated with Claude vision and returned as schema-validated JSON.">
+  <meta property="og:url" content="https://www.lisandroalvo.com/work/yard-sale-ai.html">
+  <meta property="og:image" content="https://www.lisandroalvo.com/assets/img/portrait.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Yard Sale AI — Case study | Lisandro Alvo">
+  <meta name="twitter:description" content="Take a photo of an item and get a ready-to-edit listing — title, category, condition, description and a suggested price range — generated with Claude vision and returned as schema-validated JSON.">
+  <link rel="icon" href="../Logo%20/Frame%208948606.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <img src="../Logo%20/Frame%208948606.svg" alt="" width="32" height="32">
+        <span>Lisandro Alvo</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr-only">Menu</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary" data-nav>
+        <ul role="list">
+          <li><a href="../index.html#work">Work</a></li><li><a href="../index.html#engineering">AI &amp; Engineering</a></li><li><a href="../index.html#workflow">How I Build</a></li><li><a href="../index.html#tools">Tools</a></li><li><a href="../index.html#about">About</a></li>
+        </ul>
+        <a class="btn btn-small btn-primary" href="../index.html#contact">Get in Touch</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    
+  <article class="study" style="--case-accent: #2dd4bf">
+    <header class="study-hero">
+      <div class="container">
+        <a class="back-link" href="../index.html#work">← All work</a>
+        <div class="case-meta"><span class="badge badge-blue" title="Functional end to end, not publicly launched."><span class="badge-dot" aria-hidden="true"></span>Working prototype</span><span class="case-kind">AI marketplace app</span></div>
+        <h1>Yard Sale AI</h1>
+        <p class="study-summary">Take a photo of an item and get a ready-to-edit listing — title, category, condition, description and a suggested price range — generated with Claude vision and returned as schema-validated JSON.</p>
+        <dl class="study-facts">
+          <div><dt>Focus</dt><dd>Product design · Next.js build · AI integration</dd></div>
+          <div><dt>Status</dt><dd>Functional end to end, not publicly launched.</dd></div>
+          
+          <div><dt>Stack</dt><dd class="mono">Next.js · React · Claude API · Supabase · Tailwind CSS</dd></div>
+        </dl>
+        
+      </div>
+    </header>
+    <div class="container study-layout">
+      <div class="study-visual">
+        
+  <figure class="diagram" aria-label="Architecture sketch: Photo upload, then Claude vision, then JSON schema, then Seller review, then Publish">
+    <div class="diagram-bar" aria-hidden="true"><span></span><span></span><span></span><em>Architecture sketch</em></div>
+    <ol class="diagram-steps" aria-hidden="true">
+      <li><span class="diagram-num">01</span>Photo upload</li><li><span class="diagram-num">02</span>Claude vision</li><li><span class="diagram-num">03</span>JSON schema</li><li><span class="diagram-num">04</span>Seller review</li><li><span class="diagram-num">05</span>Publish</li>
+    </ol>
+  </figure>
+        <p class="study-note">Architecture sketch of the core flow. Screenshots are added only once they are cleared for public use.</p>
+      </div>
+      <div class="study-content">
+        
+  <section class="study-block" aria-labelledby="overview">
+    <h2 id="overview">Overview &amp; context</h2>
+    <p>Listing dozens of second-hand items is tedious: every item needs a title, a description and a fair price. The goal was a mobile-first store where a seller photographs an item and gets a solid draft in seconds.</p>
+  </section>
+        
+  <section class="study-block" aria-labelledby="problem">
+    <h2 id="problem">The problem</h2>
+    <ul class="study-list" role="list"><li>Writing listings item by item is slow, especially on a phone.</li><li>AI output has to be predictable enough to drop straight into a form.</li><li>Only the seller may create or change listings; buyers should only read.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="role">
+    <h2 id="role">My role &amp; contribution</h2>
+    <ul class="study-list" role="list"><li>Product design and implementation, end to end.</li><li>Focus: Product design, Next.js build, AI integration.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="decisions">
+    <h2 id="decisions">Design decisions</h2>
+    <ul class="study-list" role="list"><li>AI drafts, the human decides: generated fields fill an editable form, and nothing goes live until the seller presses Publish.</li><li>Buyers contact the seller through WhatsApp instead of a new messaging system — less to build, and familiar to buyers.</li><li>Mobile-first layouts designed for one-handed use during a busy sale day.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="implementation">
+    <h2 id="implementation">Technical implementation</h2>
+    <ul class="study-list" role="list"><li>A server route sends the image to Claude and requests structured output with a strict JSON schema (title, brand, category, condition, description, price, price range, reasoning).</li><li>Category and condition are enums, so the response always maps to valid form options.</li><li>Image size limits, storage-path validation and refusal handling before anything reaches the form.</li><li>QR codes generated for sharing the store.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="ai">
+    <h2 id="ai">AI &amp; MCP integration</h2>
+    <ul class="study-list" role="list"><li>Vision input with structured JSON output enforced by a schema.</li><li>The model explains its price reasoning so the seller can judge the suggestion.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="security">
+    <h2 id="security">Security &amp; workflow</h2>
+    <ul class="study-list" role="list"><li>Row Level Security: the public anon key can read listings but cannot write.</li><li>Admin-only AI endpoint and admin-only storage uploads.</li><li>Anthropic API key used only on the server.</li><li>Scripts that verify the security rules and check environment configuration without printing secret values.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="outcomes">
+    <h2 id="outcomes">Verified outcomes &amp; deliverables</h2>
+    <ul class="study-list" role="list"><li>Working photo-to-listing flow, from upload to published item.</li><li>Automated security verification script confirming anonymous users cannot write.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="lessons">
+    <h2 id="lessons">Lessons learned</h2>
+    <ul class="study-list" role="list"><li>A strict output schema turns an LLM from a text generator into a dependable form-filling component.</li></ul>
+  </section>
+        <section class="study-block" aria-labelledby="stack">
+          <h2 id="stack">Stack</h2>
+          <ul class="chips" role="list"><li class="chip">Next.js</li><li class="chip">React</li><li class="chip">Claude API</li><li class="chip">Supabase</li><li class="chip">Tailwind CSS</li></ul>
+        </section>
+      </div>
+    </div>
+    <nav class="container study-next" aria-label="More case studies">
+      <a class="next-card" href="qovra-command.html">
+        <span class="muted">Next case study</span>
+        <span class="next-title">Qovra Command <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="btn btn-secondary" href="../index.html#contact">Discuss a project</a>
+    </nav>
+  </article>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Lisandro Alvo. AI Product Designer &amp; Developer.</p>
+      <ul class="footer-links" role="list">
+        <li><a href="https://linkedin.com/in/lisandroalvo" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lisandroalvo" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.behance.net/lisandroalvo" target="_blank" rel="noopener noreferrer">Behance<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.youtube.com/@Licha-UXUI" target="_blank" rel="noopener noreferrer">YouTube<span class="sr-only"> (opens in a new tab)</span></a></li>
+      </ul>
+    </div>
+  </footer>
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>

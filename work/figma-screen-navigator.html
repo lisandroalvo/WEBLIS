@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.className = 'js';</script>
+  <title>Figma Screen Navigator — Case study | Lisandro Alvo</title>
+  <meta name="description" content="A searchable index of an enterprise product’s Figma wireframes, so QA and engineering find the exact reference screen in seconds instead of scrolling through thousands of frames.">
+  <meta name="author" content="Lisandro Alvo">
+  
+  <link rel="canonical" href="https://www.lisandroalvo.com/work/figma-screen-navigator.html">
+  <meta name="theme-color" content="#0A0E1A">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Lisandro Alvo">
+  <meta property="og:title" content="Figma Screen Navigator — Case study | Lisandro Alvo">
+  <meta property="og:description" content="A searchable index of an enterprise product’s Figma wireframes, so QA and engineering find the exact reference screen in seconds instead of scrolling through thousands of frames.">
+  <meta property="og:url" content="https://www.lisandroalvo.com/work/figma-screen-navigator.html">
+  <meta property="og:image" content="https://www.lisandroalvo.com/assets/img/portrait.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Figma Screen Navigator — Case study | Lisandro Alvo">
+  <meta name="twitter:description" content="A searchable index of an enterprise product’s Figma wireframes, so QA and engineering find the exact reference screen in seconds instead of scrolling through thousands of frames.">
+  <link rel="icon" href="../Logo%20/Frame%208948606.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" data-header>
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <img src="../Logo%20/Frame%208948606.svg" alt="" width="32" height="32">
+        <span>Lisandro Alvo</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+        <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="sr-only">Menu</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary" data-nav>
+        <ul role="list">
+          <li><a href="../index.html#work">Work</a></li><li><a href="../index.html#engineering">AI &amp; Engineering</a></li><li><a href="../index.html#workflow">How I Build</a></li><li><a href="../index.html#tools">Tools</a></li><li><a href="../index.html#about">About</a></li>
+        </ul>
+        <a class="btn btn-small btn-primary" href="../index.html#contact">Get in Touch</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    
+  <article class="study" style="--case-accent: #60a5fa">
+    <header class="study-hero">
+      <div class="container">
+        <a class="back-link" href="../index.html#work">← All work</a>
+        <div class="case-meta"><span class="badge badge-green" title="Deployed for a restricted internal audience."><span class="badge-dot" aria-hidden="true"></span>Internal tool · Live</span><span class="case-kind">Internal QA tool</span></div>
+        <h1>Figma Screen Navigator</h1>
+        <p class="study-summary">A searchable index of an enterprise product’s Figma wireframes, so QA and engineering find the exact reference screen in seconds instead of scrolling through thousands of frames.</p>
+        <dl class="study-facts">
+          <div><dt>Focus</dt><dd>Product design · Full-stack build · Figma API</dd></div>
+          <div><dt>Status</dt><dd>Deployed for a restricted internal audience.</dd></div>
+          <div><dt>Year</dt><dd>2026</dd></div>
+          <div><dt>Stack</dt><dd class="mono">Next.js · React · TypeScript · Supabase · Drizzle · Zod · Vitest · Vercel</dd></div>
+        </dl>
+        
+      </div>
+    </header>
+    <div class="container study-layout">
+      <div class="study-visual">
+        
+  <figure class="diagram" aria-label="Architecture sketch: Figma REST (read-only), then Sync job, then Proposed changes, then Admin approval, then Search &amp; navigate">
+    <div class="diagram-bar" aria-hidden="true"><span></span><span></span><span></span><em>Architecture sketch</em></div>
+    <ol class="diagram-steps" aria-hidden="true">
+      <li><span class="diagram-num">01</span>Figma REST (read-only)</li><li><span class="diagram-num">02</span>Sync job</li><li><span class="diagram-num">03</span>Proposed changes</li><li><span class="diagram-num">04</span>Admin approval</li><li><span class="diagram-num">05</span>Search &amp; navigate</li>
+    </ol>
+  </figure>
+        <p class="study-note">Architecture sketch of the core flow. Screenshots are added only once they are cleared for public use.</p>
+      </div>
+      <div class="study-content">
+        
+  <section class="study-block" aria-labelledby="overview">
+    <h2 id="overview">Overview &amp; context</h2>
+    <p>The design file for a large enterprise financial-services product holds thousands of frames across modules, pages, breakpoints and states. QA testers needed to compare builds against the correct reference screen, but finding it in Figma was slow and error-prone.</p>
+  </section>
+        
+  <section class="study-block" aria-labelledby="problem">
+    <h2 id="problem">The problem</h2>
+    <ul class="study-list" role="list"><li>Reference screens were buried in very large Figma pages with inconsistent naming.</li><li>QA viewers should be able to look, but not change, what counts as the approved reference.</li><li>Figma content must never be modified by the tool.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="role">
+    <h2 id="role">My role &amp; contribution</h2>
+    <ul class="study-list" role="list"><li>Product design and full-stack implementation, working with AI coding assistants under explicit project rules.</li><li>Focus: Product design, Full-stack build, Figma API.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="decisions">
+    <h2 id="decisions">Design decisions</h2>
+    <ul class="study-list" role="list"><li>Modelled the hierarchy the way testers think: module → page → section → screen, with logical variants grouped together.</li><li>Separated “sync” from “publish”: a Figma sync only produces proposed changes, and an administrator approves each one before testers see it.</li><li>Prominent back navigation and scoped search so people never lose their place in deep hierarchies.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="implementation">
+    <h2 id="implementation">Technical implementation</h2>
+    <ul class="study-list" role="list"><li>Next.js App Router with server-side data access through Drizzle and Supabase Postgres.</li><li>Server-only Figma client with read-only scopes, plus backoff for rate limits and server errors.</li><li>Scoped loaders per view (global, module, page) with caching and ISR, a lazily loaded search index, link prefetching and loading skeletons.</li><li>Database region colocated with the serverless functions to cut round-trip latency.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="ai">
+    <h2 id="ai">AI &amp; MCP integration</h2>
+    <ul class="study-list" role="list"><li>Figma MCP is used during development for read-only inspection of the source file — not inside the running app.</li><li>An AGENTS.md rules file tells AI coding tools what they may and may not touch: no Figma writes, no secrets in client code, no publishing without approval.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="security">
+    <h2 id="security">Security &amp; workflow</h2>
+    <ul class="study-list" role="list"><li>Supabase Auth with password and magic-link sign-in.</li><li>Role-based access (QA viewer vs. design administrator) enforced in server actions.</li><li>Row Level Security migrations with an automated RLS smoke test.</li><li>Zod input validation, an audit-log repository, and a mock-data mode for safe local development.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="outcomes">
+    <h2 id="outcomes">Verified outcomes &amp; deliverables</h2>
+    <ul class="study-list" role="list"><li>≈2,000 screens indexed across 19 modules and 73 pages.</li><li>Warm page navigations measured at roughly 0.2–0.5 s after replacing a ~2,700-record fetch on every navigation with scoped, cached loaders.</li><li>Unit tests for parsing, grouping, auth guards, roles and search run in CI.</li></ul>
+  </section>
+        
+  <section class="study-block" aria-labelledby="lessons">
+    <h2 id="lessons">Lessons learned</h2>
+    <ul class="study-list" role="list"><li>Loading everything everywhere does not scale. Scoping data to the view made the biggest performance difference.</li><li>An explicit approval step builds trust: testers know that what they see was deliberately published.</li></ul>
+  </section>
+        <section class="study-block" aria-labelledby="stack">
+          <h2 id="stack">Stack</h2>
+          <ul class="chips" role="list"><li class="chip">Next.js</li><li class="chip">React</li><li class="chip">TypeScript</li><li class="chip">Supabase</li><li class="chip">Drizzle</li><li class="chip">Zod</li><li class="chip">Vitest</li><li class="chip">Vercel</li></ul>
+        </section>
+      </div>
+    </div>
+    <nav class="container study-next" aria-label="More case studies">
+      <a class="next-card" href="yard-sale-ai.html">
+        <span class="muted">Next case study</span>
+        <span class="next-title">Yard Sale AI <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+      <a class="btn btn-secondary" href="../index.html#contact">Discuss a project</a>
+    </nav>
+  </article>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 Lisandro Alvo. AI Product Designer &amp; Developer.</p>
+      <ul class="footer-links" role="list">
+        <li><a href="https://linkedin.com/in/lisandroalvo" target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lisandroalvo" target="_blank" rel="noopener noreferrer">GitHub<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.behance.net/lisandroalvo" target="_blank" rel="noopener noreferrer">Behance<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.youtube.com/@Licha-UXUI" target="_blank" rel="noopener noreferrer">YouTube<span class="sr-only"> (opens in a new tab)</span></a></li>
+      </ul>
+    </div>
+  </footer>
+  <script src="../assets/js/site.js" defer></script>
+</body>
+</html>
