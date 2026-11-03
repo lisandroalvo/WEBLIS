@@ -1,0 +1,16 @@
+{
+  "name": "lisandroalvo-portfolio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Lisandro Alvo — AI Product Designer & Developer portfolio. Static site generated from src/content.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "generate": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs",
+    "serve": "node scripts/serve.mjs",
+    "verify": "npm run generate && npm run check"
+  }
+}
