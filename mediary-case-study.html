@@ -1,716 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mediary - Case Study | Lisandro Alvo</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #0A0E1A;
-            color: #ffffff;
-            overflow-x: hidden;
-        }
-
-        /* Background Canvas */
-        #background-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            pointer-events: none;
-        }
-
-        /* Cursor Glow */
-        .cursor-glow {
-            position: fixed;
-            width: 600px;
-            height: 600px;
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: -1;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            background: radial-gradient(circle, rgba(96, 165, 250, 0.4), rgba(139, 92, 246, 0.3) 30%, transparent 70%);
-            filter: blur(80px);
-            mix-blend-mode: screen;
-            transform: translate(-50%, -50%);
-        }
-
-        /* Navigation */
-        .nav {
-            position: fixed;
-            top: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 1000;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 100px;
-            padding: 16px 32px;
-            display: flex;
-            gap: 32px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-        }
-
-        .nav a {
-            color: rgba(255, 255, 255, 0.7);
-            text-decoration: none;
-            font-size: 15px;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            position: relative;
-        }
-
-        .nav a:hover {
-            color: #60A5FA;
-        }
-
-        .nav a::after {
-            content: '';
-            position: absolute;
-            bottom: -4px;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: #60A5FA;
-            transition: width 0.3s ease;
-        }
-
-        .nav a:hover::after {
-            width: 100%;
-        }
-
-        /* Hero Section */
-        .case-hero {
-            padding: 160px 80px 80px;
-            text-align: center;
-            position: relative;
-            z-index: 1;
-        }
-
-        .case-logo {
-            width: 120px;
-            height: auto;
-            margin-bottom: 32px;
-            filter: drop-shadow(0 10px 40px rgba(96, 165, 250, 0.3));
-        }
-
-        .case-title {
-            font-size: 4rem;
-            font-weight: 900;
-            background: linear-gradient(135deg, #60A5FA, #8B5CF6, #EC4899);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 24px;
-            line-height: 1.2;
-        }
-
-        .case-subtitle {
-            font-size: 1.5rem;
-            color: rgba(255, 255, 255, 0.6);
-            max-width: 800px;
-            margin: 0 auto 48px;
-            line-height: 1.6;
-        }
-
-        .case-tags {
-            display: flex;
-            gap: 16px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .tag {
-            padding: 12px 24px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 100px;
-            font-size: 14px;
-            color: rgba(255, 255, 255, 0.8);
-        }
-
-        /* Project Info Grid */
-        .project-info {
-            max-width: 1200px;
-            margin: 80px auto;
-            padding: 0 80px;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 40px;
-        }
-
-        .info-item {
-            text-align: center;
-        }
-
-        .info-label {
-            font-size: 0.875rem;
-            color: rgba(255, 255, 255, 0.5);
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .info-value {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #60A5FA;
-        }
-
-        /* Content Section */
-        .content-section {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 80px 80px;
-        }
-
-        .section-title {
-            font-size: 2.5rem;
-            font-weight: 800;
-            margin-bottom: 24px;
-            background: linear-gradient(135deg, #60A5FA, #8B5CF6);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .section-text {
-            font-size: 1.125rem;
-            line-height: 1.8;
-            color: rgba(255, 255, 255, 0.7);
-            margin-bottom: 40px;
-        }
-
-        /* Image Styling - No Containers */
-        .content-section img {
-            width: 100%;
-            max-width: 100%;
-            height: auto;
-            display: block;
-            margin: 60px auto;
-            border-radius: 24px;
-        }
-
-        /* Mobile Image - 50% Size */
-        .content-section img.mobile-size {
-            max-width: 50%;
-            margin: 60px auto;
-        }
-
-        /* Horizontal Image Row */
-        .image-row {
-            display: flex;
-            gap: 20px;
-            justify-content: center;
-            align-items: flex-start;
-            margin: 40px 0;
-            flex-wrap: wrap;
-        }
-
-        .image-row img {
-            flex: 0 1 calc(25% - 15px);
-            max-width: calc(25% - 15px);
-            height: auto;
-            border-radius: 16px;
-            margin: 0;
-        }
-
-        @media (max-width: 1024px) {
-            .image-row img {
-                flex: 0 1 calc(50% - 10px);
-                max-width: calc(50% - 10px);
-            }
-        }
-
-        @media (max-width: 768px) {
-            .image-row {
-                flex-direction: column;
-                align-items: center;
-            }
-            
-            .image-row img {
-                flex: 0 1 100%;
-                max-width: 80%;
-            }
-        }
-
-        /* Progress Chart Styles */
-        .progress-chart {
-            width: 100%;
-            height: 120px;
-            margin: 20px 0;
-            position: relative;
-        }
-
-        .circular-progress {
-            width: 100px;
-            height: 100px;
-            margin: 0 auto;
-            position: relative;
-        }
-
-        .circular-progress svg {
-            transform: rotate(-90deg);
-        }
-
-        .circular-progress circle {
-            fill: none;
-            stroke-width: 8;
-        }
-
-        .circular-progress .bg-circle {
-            stroke: rgba(255, 255, 255, 0.1);
-        }
-
-        .circular-progress .progress-circle {
-            stroke: url(#blueGradient);
-            stroke-linecap: round;
-            transition: stroke-dashoffset 1s ease-in-out;
-        }
-
-        .bar-chart {
-            width: 100%;
-            height: 80px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            overflow: hidden;
-            position: relative;
-            margin: 20px 0;
-        }
-
-        .bar-fill {
-            height: 100%;
-            background: linear-gradient(135deg, #60A5FA, #3B82F6);
-            border-radius: 12px;
-            transition: width 1.5s ease-in-out;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            padding-right: 16px;
-            box-shadow: 0 0 20px rgba(96, 165, 250, 0.4);
-        }
-
-        .counter-chart {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
-            margin: 20px 0;
-        }
-
-        .counter-icon {
-            font-size: 3rem;
-            line-height: 1;
-        }
-
-        /* Hero Mockup */
-        .hero-mockup {
-            max-width: 400px;
-            margin: 40px auto;
-            display: block;
-        }
-
-        /* Hero Blend Effect */
-        .hero-blend {
-            position: relative;
-            width: 100%;
-            max-width: 800px;
-            height: 500px;
-            border-radius: 28px;
-            overflow: visible;
-            margin: 0 auto 40px;
-        }
-
-        .hero-blend::before {
-            content: '';
-            position: absolute;
-            inset: -4px;
-            background: linear-gradient(
-                -45deg,
-                rgba(96, 165, 250, 0.6),
-                rgba(139, 92, 246, 0.6),
-                rgba(59, 130, 246, 0.7),
-                rgba(147, 51, 234, 0.6),
-                rgba(96, 165, 250, 0.6)
-            );
-            background-size: 400% 400%;
-            border-radius: 28px;
-            z-index: -1;
-            filter: blur(30px);
-            opacity: 0.8;
-            animation: heroGlowFlow 10s ease-in-out infinite;
-        }
-
-        .hero-blend::after {
-            content: '';
-            position: absolute;
-            inset: -2px;
-            background: linear-gradient(
-                135deg,
-                rgba(96, 165, 250, 0.3),
-                rgba(139, 92, 246, 0.3),
-                rgba(59, 130, 246, 0.4),
-                rgba(147, 51, 234, 0.3)
-            );
-            background-size: 300% 300%;
-            border-radius: 28px;
-            z-index: -1;
-            filter: blur(20px);
-            opacity: 0.6;
-            animation: heroGlowPulse 5s ease-in-out infinite;
-        }
-
-        @keyframes heroGlowFlow {
-            0%, 100% {
-                background-position: 0% 50%;
-                opacity: 0.6;
-            }
-            25% {
-                background-position: 100% 50%;
-                opacity: 0.8;
-            }
-            50% {
-                background-position: 100% 100%;
-                opacity: 0.7;
-            }
-            75% {
-                background-position: 0% 100%;
-                opacity: 0.9;
-            }
-        }
-
-        @keyframes heroGlowPulse {
-            0%, 100% {
-                background-position: 0% 50%;
-                transform: scale(1);
-            }
-            50% {
-                background-position: 100% 50%;
-                transform: scale(1.05);
-            }
-        }
-
-        @keyframes heroImageGlow {
-            0%, 100% {
-                box-shadow:
-                    0 20px 60px rgba(96, 165, 250, 0.3),
-                    0 0 80px rgba(139, 92, 246, 0.2),
-                    inset 0 0 100px rgba(96, 165, 250, 0.1);
-            }
-            33% {
-                box-shadow:
-                    0 20px 70px rgba(139, 92, 246, 0.4),
-                    0 0 100px rgba(96, 165, 250, 0.3),
-                    inset 0 0 120px rgba(139, 92, 246, 0.15);
-            }
-            66% {
-                box-shadow:
-                    0 20px 65px rgba(59, 130, 246, 0.35),
-                    0 0 90px rgba(147, 51, 234, 0.25),
-                    inset 0 0 110px rgba(59, 130, 246, 0.12);
-            }
-        }
-
-        .hero-blend img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 28px;
-            position: relative;
-            z-index: 1;
-            box-shadow:
-                0 20px 60px rgba(96, 165, 250, 0.3),
-                0 0 80px rgba(139, 92, 246, 0.2),
-                inset 0 0 100px rgba(96, 165, 250, 0.1);
-            animation: heroImageGlow 6s ease-in-out infinite;
-            mask-image: radial-gradient(
-                ellipse 88% 82% at 50% 48%,
-                black 35%,
-                rgba(0,0,0,0.98) 50%,
-                rgba(0,0,0,0.85) 65%,
-                rgba(0,0,0,0.5) 80%,
-                rgba(0,0,0,0.2) 90%,
-                transparent 100%
-            );
-            -webkit-mask-image: radial-gradient(
-                ellipse 88% 82% at 50% 48%,
-                black 35%,
-                rgba(0,0,0,0.98) 50%,
-                rgba(0,0,0,0.85) 65%,
-                rgba(0,0,0,0.5) 80%,
-                rgba(0,0,0,0.2) 90%,
-                transparent 100%
-            );
-        }
-
-        .image-caption {
-            padding: 20px;
-            text-align: center;
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 0.875rem;
-        }
-
-        /* Two Column Layout */
-        .two-column {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 60px;
-            margin: 60px 0;
-        }
-
-        /* Problem & Solution Cards */
-        .card-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 32px;
-            margin: 60px 0;
-        }
-
-        .card {
-            padding: 40px;
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(40px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 24px;
-            transition: all 0.3s ease;
-        }
-
-        .card:hover {
-            border-color: rgba(96, 165, 250, 0.3);
-            transform: translateY(-4px);
-            box-shadow: 0 20px 60px rgba(96, 165, 250, 0.2);
-        }
-
-        .card-icon {
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-        }
-
-        .card-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 16px;
-            color: #60A5FA;
-        }
-
-        .card-text {
-            color: rgba(255, 255, 255, 0.7);
-            line-height: 1.6;
-        }
-
-        /* Email Campaign Gallery */
-        .email-gallery {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 24px;
-            margin: 40px 0;
-        }
-
-        .email-gallery img {
-            width: 100%;
-            height: auto;
-            display: block;
-            pointer-events: none;
-            user-select: none;
-            -webkit-user-drag: none;
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.3s ease;
-        }
-
-        .email-gallery img:hover {
-            transform: translateY(-4px);
-            border-color: rgba(96, 165, 250, 0.3);
-            box-shadow: 0 10px 30px rgba(96, 165, 250, 0.2);
-        }
-
-        @media (max-width: 1024px) {
-            .email-gallery {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        @media (max-width: 768px) {
-            .email-gallery {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        /* Back Button */
-        .back-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-            padding: 16px 32px;
-            background: linear-gradient(135deg, #60A5FA, #3B82F6);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            border-radius: 12px;
-            color: #ffffff;
-            text-decoration: none;
-            font-weight: 700;
-            transition: all 0.3s ease;
-            margin: 80px 0 40px;
-        }
-
-        .back-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 50px rgba(96, 165, 250, 0.5);
-        }
-
-        /* Footer */
-        footer {
-            text-align: center;
-            padding: 40px;
-            color: rgba(255, 255, 255, 0.4);
-            font-size: 14px;
-        }
-
-        /* Responsive */
-        @media (max-width: 1024px) {
-            .case-title {
-                font-size: 3rem;
-            }
-
-            .project-info {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .two-column,
-            .card-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .hero-blend {
-                height: 450px;
-                max-width: 700px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .case-hero,
-            .content-section {
-                padding: 100px 24px 40px;
-            }
-
-            .case-title {
-                font-size: 2rem;
-            }
-
-            .case-subtitle {
-                font-size: 1.125rem;
-            }
-
-            .section-title {
-                font-size: 1.75rem;
-            }
-
-            .nav {
-                gap: 20px;
-                padding: 12px 20px;
-            }
-
-            .nav a {
-                font-size: 13px;
-            }
-
-            .project-info {
-                grid-template-columns: 1fr;
-                padding: 0 24px;
-                gap: 24px;
-            }
-
-            .hero-blend {
-                height: 400px;
-                max-width: 100%;
-            }
-        }
-    </style>
-</head>
-<body>
-    <!-- Background Canvas -->
-    <canvas id="background-canvas"></canvas>
-    <div class="cursor-glow" id="cursorGlow"></div>
-
-    <!-- Navigation -->
-    <nav class="nav">
-        <a href="index.html#hero">Home</a>
-        <a href="index.html#about">About</a>
-        <a href="index.html#work">Work</a>
-        <a href="index.html#youtube">Channel</a>
-        <a href="index.html#contact">Contact</a>
-    </nav>
-
-    <!-- Hero Section -->
-    <section class="case-hero">
-        <div class="hero-blend">
-            <img src="mediary/HERO.png" alt="Mediary Hero">
-        </div>
-        <h1 class="case-title">Mediary</h1>
-        <p class="case-subtitle">
-            Revolutionizing medical consultations with AI-powered voice transcription and intelligent documentation
-        </p>
-        <div class="case-tags">
-            <span class="tag">UX/UI Design</span>
-            <span class="tag">Health Tech</span>
-            <span class="tag">AI Integration</span>
-            <span class="tag">Mobile Design</span>
-        </div>
-    </section>
-
-    <!-- Project Info -->
-    <div class="project-info">
-        <div class="info-item">
-            <div class="info-label">Role</div>
-            <div class="info-value">Lead UX/UI Designer</div>
-        </div>
-        <div class="info-item">
-            <div class="info-label">Duration</div>
-            <div class="info-value">6 Months</div>
-        </div>
-        <div class="info-item">
-            <div class="info-label">Platform</div>
-            <div class="info-value">Web & Mobile</div>
-        </div>
-        <div class="info-item">
-            <div class="info-label">Year</div>
-            <div class="info-value">2024</div>
-        </div>
-    </div>
-
-    <!-- Overview Section -->
-    <section class="content-section">
-        <h2 class="section-title">Project Overview</h2>
-        <p class="section-text">
-            Mediary is a cutting-edge healthcare application designed to transform how medical professionals conduct and document patient consultations. By leveraging advanced AI voice recognition technology, Mediary eliminates the burden of manual note-taking, allowing doctors to focus entirely on patient care while the system automatically transcribes, organizes, and structures medical encounters.
-        </p>
-        <p class="section-text">
-            The platform addresses one of healthcare's most persistent challenges: the administrative overhead that takes doctors away from patient interaction. With Mediary, physicians can conduct natural conversations with patients while the AI intelligently captures symptoms, diagnoses, treatment plans, and follow-up instructions in real-time.
-        </p>
-
-        <img src="mediary/READY MOCKS/1.png" alt="Mediary Mobile Interface" class="mobile-size">
-        <p class="image-caption">Mobile interface showcasing seamless patient management</p>
-    </section>
-
-    <!-- Problem & Solution -->
-    <section class="content-section">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mediary · Clinical workspace | Lisandro Alvo</title><meta name="description" content="Mediary case study: UX/UI design for AI-assisted clinical documentation across desktop and mobile."><link rel="stylesheet" href="assets/shared/case-base.css?v=1"><link rel="stylesheet" href="assets/shared/walkthrough.css?v=1"><link rel="stylesheet" href="assets/shared/case-motion.css?v=1"><link rel="stylesheet" href="assets/mediary/case-study.css?v=3"><link rel="stylesheet" href="assets/shared/screen-sizing.css?v=3"></head><body><div class="reading-progress" aria-hidden="true"><span></span></div><div class="geometry" aria-hidden="true"></div><header><a href="index.html#work">← Back to featured work</a><span>Lisandro Alvo / Selected work</span></header><main><section class="hero" id="introduction"><p class="eyebrow">Mediary · Healthcare technology</p><h1>From conversation<br><span>to a connected clinical record.</span></h1><p class="intro">Designing a connected experience for AI-assisted clinical documentation across web and mobile.</p><div class="tags"><span>UX/UI Design</span><span>Healthcare AI</span><span>Web &amp; mobile</span></div><div class="hero-actions"><a class="tour-start" href="#overview">Explore the journey <span>↓</span></a><span class="tour-hint">Four stages. Your pace.</span></div><figure class="hero-screen"><button class="screen" data-title="Mediary clinical workspace" aria-label="Enlarge Mediary clinical workspace"><img src="assets/mediary/encounter-hd-preview.webp" srcset="assets/mediary/encounter-hd-small.webp 720w, assets/mediary/encounter-hd-preview.webp 1440w" sizes="(max-width:700px) 100vw, 1060px" data-full="assets/mediary/encounter-hd.png" decoding="async" alt="Mediary encounter workspace and coding explanation"></button><figcaption>A connected workspace for the encounter, clinical note, and coding explanation. Select a screen to explore.</figcaption></figure></section><nav class="chapters" aria-label="Case study sections"><a href="#overview">Overview</a><a href="#record">Record</a><a href="#review">Review</a><a href="#inspect">Inspect</a><a href="#mobile-experience">Mobile</a><a href="#wireframes">Wireframes</a><a href="#communications">Communications</a></nav><section class="walkthrough" id="overview" aria-label="Interactive project walkthrough"><p class="eyebrow">Explore the product experience</p><h2>Walk through a clinical workspace.</h2><p class="walk-intro">Explore the interface from recording a consultation to reviewing the note and its coding explanation. Choose where to begin.</p><div class="walk-tabs" role="tablist" aria-label="Choose a stage"><button type="button" role="tab" id="walk-tab-0" aria-controls="walk-panel-0" aria-selected="true" tabindex="0"><span class="walk-node">01</span>Record</button><button type="button" role="tab" id="walk-tab-1" aria-controls="walk-panel-1" aria-selected="false" tabindex="-1"><span class="walk-node">02</span>Review</button><button type="button" role="tab" id="walk-tab-2" aria-controls="walk-panel-2" aria-selected="false" tabindex="-1"><span class="walk-node">03</span>Inspect</button><button type="button" role="tab" id="walk-tab-3" aria-controls="walk-panel-3" aria-selected="false" tabindex="-1"><span class="walk-node">04</span>Go mobile</button></div><div class="walk-panel" role="tabpanel" id="walk-panel-0" aria-labelledby="walk-tab-0" ><a class="walk-preview" href="#record" aria-label="Explore Record in detail"><img src="assets/mediary/workspace-hd-preview.webp" srcset="assets/mediary/workspace-hd-small.webp 720w, assets/mediary/workspace-hd-preview.webp 1440w" sizes="(max-width:700px) 100vw, 1060px" data-full="assets/mediary/workspace-hd.png" decoding="async" alt="Record interface preview" loading="lazy"><span>Explore this screen ↗</span></a><div class="walk-story"><p class="walk-count">STEP 01 / 04</p><h3>Keep the recording state clear.</h3><p>A visible timer and recording controls anchor the workspace, with the E&amp;M panel alongside.</p><a class="walk-link" href="#record">Explore the design <span aria-hidden="true">↗</span></a></div></div><div class="walk-panel" role="tabpanel" id="walk-panel-1" aria-labelledby="walk-tab-1" hidden><a class="walk-preview" href="#review" aria-label="Explore Review in detail"><img src="assets/mediary/note-hd-preview.webp" srcset="assets/mediary/note-hd-small.webp 720w, assets/mediary/note-hd-preview.webp 1440w" sizes="(max-width:700px) 100vw, 1060px" data-full="assets/mediary/note-hd.png" decoding="async" alt="Review interface preview" loading="lazy"><span>Explore this screen ↗</span></a><div class="walk-story"><p class="walk-count">STEP 02 / 04</p><h3>Read the note in context.</h3><p>The encounter list stays beside the structured note, with copy controls close to the content.</p><a class="walk-link" href="#review">Explore the design <span aria-hidden="true">↗</span></a></div></div><div class="walk-panel" role="tabpanel" id="walk-panel-2" aria-labelledby="walk-tab-2" hidden><a class="walk-preview" href="#inspect" aria-label="Explore Inspect in detail"><img src="assets/mediary/encounter-hd-preview.webp" srcset="assets/mediary/encounter-hd-small.webp 720w, assets/mediary/encounter-hd-preview.webp 1440w" sizes="(max-width:700px) 100vw, 1060px" data-full="assets/mediary/encounter-hd.png" decoding="async" alt="Inspect interface preview" loading="lazy"><span>Explore this screen ↗</span></a><div class="walk-story"><p class="walk-count">STEP 03 / 04</p><h3>Bring the explanation into view.</h3><p>The explanation panel sits beside the note so its reasoning can be inspected in context.</p><a class="walk-link" href="#inspect">Explore the design <span aria-hidden="true">↗</span></a></div></div><div class="walk-panel" role="tabpanel" id="walk-panel-3" aria-labelledby="walk-tab-3" hidden><a class="walk-preview" href="#mobile-experience" aria-label="Explore Go mobile in detail"><img src="assets/mediary/mobile-list-hd-preview.webp?v=2" srcset="assets/mediary/mobile-list-hd-small.webp?v=2 720w, assets/mediary/mobile-list-hd-preview.webp?v=2 1440w" sizes="(max-width:700px) 100vw, 1060px" data-full="assets/mediary/mobile-list-hd.png" decoding="async" alt="Go mobile interface preview" loading="lazy"><span>Explore this screen ↗</span></a><div class="walk-story"><p class="walk-count">STEP 04 / 04</p><h3>Move into a focused view.</h3><p>Compact encounter cards support finding a visit and starting the next encounter.</p><a class="walk-link" href="#mobile-experience">Explore the design <span aria-hidden="true">↗</span></a></div></div><div class="walk-controls"><span class="walk-status" aria-live="polite">Stage 1 of 4</span><div><button type="button" data-walk-prev disabled aria-label="Previous stage">←</button><button type="button" data-walk-next>Next stage →</button></div></div></section><div id="product-screens"></div><section class="chapter" id="record"><div class="chapter-heading"><p class="eyebrow">01 / Recording</p><h2>Keep recording<br>controls in focus.</h2><p>A prominent timer and pause and stop controls make the recording state visible. The E&amp;M panel sits alongside the recording workspace.</p></div><figure><button class="screen" data-title="Keep recording controls in focus." aria-label="Enlarge record design"><img loading="lazy" src="assets/mediary/workspace-hd-preview.webp" srcset="assets/mediary/workspace-hd-small.webp 720w, assets/mediary/workspace-hd-preview.webp 1440w" sizes="(max-width:700px) 100vw, 1060px" data-full="assets/mediary/workspace-hd.png" decoding="async" alt="Keep recording controls in focus"></button><figcaption>Select the screen for the full-resolution design.</figcaption></figure><a class="chapter-next" href="#review"><span>Next in the journey</span>Review the note <b aria-hidden="true">↓</b></a></section><section class="chapter" id="review"><div class="chapter-heading"><p class="eyebrow">02 / Note review</p><h2>Review the note<br>in context.</h2><p>The encounter list stays visible beside the structured note. Section-level copy controls and the Copy and Archive action support the next step.</p></div><figure><button class="screen" data-title="Review the note in context." aria-label="Enlarge review design"><img loading="lazy" src="assets/mediary/note-hd-preview.webp" srcset="assets/mediary/note-hd-small.webp 720w, assets/mediary/note-hd-preview.webp 1440w" sizes="(max-width:700px) 100vw, 1060px" data-full="assets/mediary/note-hd.png" decoding="async" alt="Review the note in context"></button><figcaption>Select the screen for the full-resolution design.</figcaption></figure><a class="chapter-next" href="#inspect"><span>Next in the journey</span>Inspect the explanation <b aria-hidden="true">↓</b></a></section><section class="chapter" id="inspect"><div class="chapter-heading"><p class="eyebrow">03 / Coding explanation</p><h2>Make the explanation<br>accessible.</h2><p>The explanation panel sits beside the note, allowing users to inspect the reasoning presented by the interface without leaving the encounter.</p></div><figure><button class="screen" data-title="Make the explanation accessible." aria-label="Enlarge inspect design"><img loading="lazy" src="assets/mediary/encounter-hd-preview.webp" srcset="assets/mediary/encounter-hd-small.webp 720w, assets/mediary/encounter-hd-preview.webp 1440w" sizes="(max-width:700px) 100vw, 1060px" data-full="assets/mediary/encounter-hd.png" decoding="async" alt="Make the explanation accessible"></button><figcaption>Select the screen for the full-resolution design.</figcaption></figure><a class="chapter-next" href="#mobile-experience"><span>Next in the journey</span>Explore mobile <b aria-hidden="true">↓</b></a></section><section class="chapter content-section" id="mobile-experience"><div class="chapter-heading"><p class="eyebrow">04 / Mobile experience</p><h2>A focused mobile experience</h2><p class="section-text">The mobile designs bring sign-in, encounter navigation, and coding information into compact views. Select a mockup to explore the full-resolution export.</p></div><div class="mediary-mobile-grid"><article><h3 class="card-title">Sign in</h3><p>A clear entry point with password visibility and account recovery.</p><img loading="lazy" src="assets/mediary/mobile-login-hd-preview.webp?v=2" srcset="assets/mediary/mobile-login-hd-small.webp?v=2 720w, assets/mediary/mobile-login-hd-preview.webp?v=2 1440w" sizes="(max-width:700px) 100vw, 1060px" data-full="assets/mediary/mobile-login-hd.png" decoding="async" alt="Mediary mobile sign in design"></article><article><h3 class="card-title">Find an encounter</h3><p>Dated encounter cards show visit type and context, with a prominent action to start a new encounter.</p><img loading="lazy" src="assets/mediary/mobile-list-hd-preview.webp?v=2" srcset="assets/mediary/mobile-list-hd-small.webp?v=2 720w, assets/mediary/mobile-list-hd-preview.webp?v=2 1440w" sizes="(max-width:700px) 100vw, 1060px" data-full="assets/mediary/mobile-list-hd.png" decoding="async" alt="Mediary mobile find an encounter design"></article><article><h3 class="card-title">Inspect the coding summary</h3><p>The E&amp;M summary groups the overall level with problem, data, and risk levels, alongside an Explanation tab.</p><img loading="lazy" src="assets/mediary/mobile-coding-hd-preview.webp?v=2" srcset="assets/mediary/mobile-coding-hd-small.webp?v=2 720w, assets/mediary/mobile-coding-hd-preview.webp?v=2 1440w" sizes="(max-width:700px) 100vw, 1060px" data-full="assets/mediary/mobile-coding-hd.png" decoding="async" alt="Mediary mobile inspect the coding summary design"></article></div></section><section class="chapter content-section supplementary">
         <h2 class="section-title">Problem & Solution</h2>
-        
+
         <div class="card-grid">
             <div class="card">
-                <img src="mediary/Problem/Problem.png" alt="The Problem" style="width: 100%; border-radius: 16px; margin-bottom: 20px;">
+                <img src="mediary/Problem/Problem.png" alt="The Problem">
                 <h3 class="card-title">The Problem</h3>
                 <p class="card-text">
                     Medical professionals spend 30-50% of their consultation time on documentation rather than patient care. Manual note-taking leads to incomplete records, transcription errors, and physician burnout. Traditional EHR systems are clunky and interrupt the natural flow of doctor-patient communication.
@@ -718,7 +11,7 @@
             </div>
 
             <div class="card">
-                <img src="mediary/Problem/Solution.png" alt="The Solution" style="width: 100%; border-radius: 16px; margin-bottom: 20px;">
+                <img src="mediary/Problem/Solution.png" alt="The Solution">
                 <h3 class="card-title">The Solution</h3>
                 <p class="card-text">
                     Mediary uses AI-powered voice recognition to automatically transcribe and structure medical consultations. The system intelligently categorizes information into relevant medical sections, generates structured SOAP notes, and integrates seamlessly with existing healthcare workflows, reducing documentation time by 80%.
@@ -726,7 +19,7 @@
             </div>
 
             <div class="card">
-                <img src="mediary/Problem/Impact.png" alt="Impact" style="width: 100%; border-radius: 16px; margin-bottom: 20px;">
+                <img src="mediary/Problem/Impact.png" alt="Impact">
                 <h3 class="card-title">Impact</h3>
                 <p class="card-text">
                     Doctors save an average of 2 hours per day on documentation, allowing more time for patient care. Medical records are more comprehensive and accurate. Patient satisfaction increased by 35% as physicians maintain better eye contact and engagement during consultations.
@@ -734,19 +27,16 @@
             </div>
 
             <div class="card">
-                <img src="mediary/Problem/Inovation.png" alt="Innovation" style="width: 100%; border-radius: 16px; margin-bottom: 20px;">
+                <img src="mediary/Problem/Inovation.png" alt="Innovation">
                 <h3 class="card-title">Innovation</h3>
                 <p class="card-text">
                     First-of-its-kind medical AI that understands context, medical terminology, and patient narratives. The system learns from each doctor's preferences and adapts its documentation style accordingly, creating personalized, efficient workflows.
                 </p>
             </div>
         </div>
-    </section>
+    </section><section class="chapter content-section supplementary">
+        <h2 class="section-title" id="experience">Key Features</h2>
 
-    <!-- Key Features -->
-    <section class="content-section">
-        <h2 class="section-title">Key Features</h2>
-        
         <div class="two-column">
             <div>
                 <h3 class="card-title">🎙️ Real-Time Voice Transcription</h3>
@@ -788,19 +78,12 @@
             </div>
         </div>
 
-        <div class="image-row">
-            <img src="mediary/READY MOCKS/2.png" alt="Mediary Feature Flow">
-            <img src="mediary/READY MOCKS/3.png" alt="Mediary Voice Recording">
-        </div>
-        <p class="image-caption">Key feature interfaces: navigation flow and voice recording</p>
 
-        <img src="mediary/READY MOCKS/4.png" alt="Mediary Desktop Dashboard" style="max-width: 90%; margin: 60px auto; display: block; border-radius: 16px;">
+
+        <img src="assets/mediary/note-hd-preview.webp" srcset="assets/mediary/note-hd-small.webp 720w, assets/mediary/note-hd-preview.webp 1440w" sizes="(max-width:700px) 100vw, 1060px" data-full="assets/mediary/note-hd.png" decoding="async" alt="Mediary desktop clinical note review">
         <p class="image-caption">Comprehensive desktop dashboard for medical professionals</p>
-    </section>
-
-    <!-- Wireframes -->
-    <section class="content-section">
-        <h2 class="section-title">Low-Fidelity Wireframes</h2>
+    </section><section class="chapter content-section supplementary">
+        <h2 class="section-title" id="wireframes">Low-Fidelity Wireframes</h2>
         <p class="section-text">
             The wireframing phase was crucial in establishing the foundation of Mediary's user experience. We started with low-fidelity wireframes to rapidly explore different layouts, user flows, and interaction patterns without getting caught up in visual details. This iterative approach allowed us to test multiple concepts with actual physicians and receive feedback on functionality before committing to high-fidelity designs.
         </p>
@@ -816,11 +99,8 @@
 
         <img src="mediary/READY MOCKS/Mobile low.svg" alt="Mobile Wireframes" class="mobile-size">
         <p class="image-caption">Mobile wireframe iterations with optimized touch targets</p>
-    </section>
-
-    <!-- Email Campaign Design -->
-    <section class="content-section">
-        <h2 class="section-title">Email Campaign Design</h2>
+    </section><section class="chapter content-section supplementary">
+        <h2 class="section-title" id="communications">Email Campaign Design</h2>
         <p class="section-text">
             As part of Mediary's marketing strategy, I designed a comprehensive email campaign system to engage medical professionals and increase product adoption. The email designs prioritize clarity, professionalism, and mobile responsiveness while maintaining brand consistency across all touchpoints.
         </p>
@@ -842,20 +122,17 @@
             <img src="mediary/Email campaing/zzzz.png" alt="Email Campaign 8" oncontextmenu="return false;" draggable="false">
         </div>
         <p class="image-caption">Email campaign variations and templates designed for medical professionals</p>
-    </section>
-
-    <!-- Results -->
-    <section class="content-section">
+    </section><section class="chapter content-section supplementary">
         <h2 class="section-title">Results & Impact</h2>
         <p class="section-text">
             Since launch, Mediary has been adopted by over 500 medical professionals across 50 clinics, processing more than 100,000 patient encounters. The platform has demonstrated measurable improvements in clinical efficiency, documentation quality, and patient satisfaction.
         </p>
 
-        <svg style="position: absolute; width: 0; height: 0;">
+        <svg>
             <defs>
                 <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" style="stop-color:#60A5FA;stop-opacity:1" />
-                    <stop offset="100%" style="stop-color:#3B82F6;stop-opacity:1" />
+                    <stop offset="0%" />
+                    <stop offset="100%" />
                 </linearGradient>
             </defs>
         </svg>
@@ -865,8 +142,8 @@
                 <div class="circular-progress">
                     <svg width="100" height="100">
                         <circle class="bg-circle" cx="50" cy="50" r="42"></circle>
-                        <circle class="progress-circle" cx="50" cy="50" r="42" 
-                                style="stroke-dasharray: 264; stroke-dashoffset: 53;"></circle>
+                        <circle class="progress-circle" cx="50" cy="50" r="42"
+                               ></circle>
                     </svg>
                 </div>
                 <h3 class="card-title">80%</h3>
@@ -874,19 +151,19 @@
             </div>
             <div class="card">
                 <div class="bar-chart">
-                    <div class="bar-fill" style="width: 35%;">
-                        <span style="color: white; font-weight: 700; font-size: 1.25rem;">35%</span>
+                    <div class="bar-fill">
+                        <span>35%</span>
                     </div>
                 </div>
-                <h3 class="card-title" style="margin-top: 0;">35%</h3>
+                <h3 class="card-title">35%</h3>
                 <p class="card-text">Increase in patient satisfaction</p>
             </div>
             <div class="card">
                 <div class="circular-progress">
                     <svg width="100" height="100">
                         <circle class="bg-circle" cx="50" cy="50" r="42"></circle>
-                        <circle class="progress-circle" cx="50" cy="50" r="42" 
-                                style="stroke-dasharray: 264; stroke-dashoffset: 5;"></circle>
+                        <circle class="progress-circle" cx="50" cy="50" r="42"
+                               ></circle>
                     </svg>
                 </div>
                 <h3 class="card-title">98%</h3>
@@ -895,8 +172,8 @@
             <div class="card">
                 <div class="counter-chart">
                     <div class="counter-icon">👥</div>
-                    <div style="width: 100%; height: 40px; background: linear-gradient(90deg, transparent, #60A5FA 20%, #3B82F6 80%, transparent); border-radius: 8px; position: relative; overflow: hidden;">
-                        <div style="position: absolute; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); animation: shimmer 2s infinite;"></div>
+                    <div>
+                        <div></div>
                     </div>
                 </div>
                 <h3 class="card-title">500+</h3>
@@ -904,152 +181,28 @@
             </div>
         </div>
 
-        <style>
-            @keyframes shimmer {
-                0% { transform: translateX(-100%); }
-                100% { transform: translateX(100%); }
-            }
-        </style>
 
-        <div style="text-align: center; margin-top: 80px;">
-            <h3 class="card-title" style="font-size: 1.75rem; margin-bottom: 24px;">🌐 Live Website</h3>
-            <p class="section-text" style="margin-bottom: 32px;">
+
+        <div>
+            <h3 class="card-title">🌐 Live Website</h3>
+            <p class="section-text">
                 Experience the full Mediary platform and explore the complete solution designed for medical professionals.
             </p>
-            <img src="mediary/WEBSITE IMG.png" alt="Mediary Website Preview" style="max-width: 800px; width: 100%; border-radius: 16px; margin-bottom: 32px; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 10px 40px rgba(96, 165, 250, 0.2);">
-            <a href="https://www.mediary.tech/" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 12px; padding: 16px 32px; background: linear-gradient(135deg, #60A5FA, #3B82F6); border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 12px; color: #ffffff; text-decoration: none; font-weight: 700; transition: all 0.3s ease;">
+            <img src="mediary/WEBSITE IMG.png" alt="Mediary Website Preview">
+            <a href="https://www.mediary.tech/" target="_blank" rel="noopener noreferrer">
                 Visit Mediary.tech →
             </a>
         </div>
 
-        <div style="text-align: center; margin-top: 80px; padding: 60px 40px; background: rgba(255, 255, 255, 0.03); border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.1);">
-            <h3 class="card-title" style="font-size: 1.75rem; margin-bottom: 16px;">Want to Know More?</h3>
-            <p class="section-text" style="margin-bottom: 32px;">
+        <div>
+            <h3 class="card-title">Want to Know More?</h3>
+            <p class="section-text">
                 Interested in learning more about the design process, challenges, and solutions behind Mediary? I'd love to share the full story and insights from this project.
             </p>
-            <a href="index.html#contact" style="display: inline-flex; align-items: center; gap: 12px; padding: 16px 32px; background: linear-gradient(135deg, #8B5CF6, #EC4899); border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 12px; color: #ffffff; text-decoration: none; font-weight: 700; transition: all 0.3s ease;">
+            <a href="index.html#contact">
                 Reach Out to Me →
             </a>
         </div>
 
-        <a href="index.html" class="back-btn">
-            ← Back to Portfolio
-        </a>
-    </section>
 
-    <!-- Footer -->
-    <footer>
-        <p>© 2024 Lisandro Alvo. All rights reserved.</p>
-    </footer>
-
-    <script>
-        // Background Canvas System
-        const bgCanvas = document.getElementById('background-canvas');
-        const bgCtx = bgCanvas.getContext('2d');
-        const cursorGlow = document.getElementById('cursorGlow');
-
-        bgCanvas.width = window.innerWidth;
-        bgCanvas.height = window.innerHeight;
-
-        const globalMouse = {
-            x: window.innerWidth / 2,
-            y: window.innerHeight / 2,
-            vx: 0,
-            vy: 0
-        };
-
-        // Particles
-        const particles = [];
-        const particleCount = 50;
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * bgCanvas.width;
-                this.y = Math.random() * bgCanvas.height;
-                this.size = Math.random() * 2 + 1;
-                this.speedX = Math.random() * 0.5 - 0.25;
-                this.speedY = Math.random() * 0.5 - 0.25;
-                this.opacity = Math.random() * 0.5 + 0.2;
-            }
-
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-
-                if (this.x > bgCanvas.width) this.x = 0;
-                if (this.x < 0) this.x = bgCanvas.width;
-                if (this.y > bgCanvas.height) this.y = 0;
-                if (this.y < 0) this.y = bgCanvas.height;
-            }
-
-            draw() {
-                bgCtx.fillStyle = `rgba(96, 165, 250, ${this.opacity})`;
-                bgCtx.beginPath();
-                bgCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                bgCtx.fill();
-            }
-        }
-
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
-        }
-
-        function animateBackground() {
-            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-
-            particles.forEach(particle => {
-                particle.update();
-                particle.draw();
-            });
-
-            // Draw connections
-            particles.forEach((a, i) => {
-                particles.slice(i + 1).forEach(b => {
-                    const dx = a.x - b.x;
-                    const dy = a.y - b.y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < 150) {
-                        bgCtx.strokeStyle = `rgba(96, 165, 250, ${0.1 * (1 - distance / 150)})`;
-                        bgCtx.lineWidth = 0.5;
-                        bgCtx.beginPath();
-                        bgCtx.moveTo(a.x, a.y);
-                        bgCtx.lineTo(b.x, b.y);
-                        bgCtx.stroke();
-                    }
-                });
-            });
-
-            requestAnimationFrame(animateBackground);
-        }
-
-        animateBackground();
-
-        // Cursor glow effect
-        document.addEventListener('mousemove', (e) => {
-            globalMouse.x = e.clientX;
-            globalMouse.y = e.clientY;
-            cursorGlow.style.left = e.clientX + 'px';
-            cursorGlow.style.top = e.clientY + 'px';
-            cursorGlow.style.opacity = '1';
-        });
-
-        // Window resize
-        window.addEventListener('resize', () => {
-            bgCanvas.width = window.innerWidth;
-            bgCanvas.height = window.innerHeight;
-        });
-
-        // Smooth scroll
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({ behavior: 'smooth' });
-                }
-            });
-        });
-    </script>
-</body>
-</html>
+    </section><section class="closing"><p class="eyebrow">Connecting the experience</p><h2>One workflow.<br>Across every screen.</h2><p>Explore more of my work in product design and development.</p><a class="back" href="index.html#work">All featured work ↗</a> <a class="back" href="gifts-for-good-case-study.html">Next: Gifts for Good ↗</a></section></main><nav class="journey-dock" aria-label="Journey progress"><a href="#introduction" aria-label="Back to introduction">↑</a><span class="dock-label">Mediary</span><div class="dock-steps"><a href="#record" aria-label="Record a consultation"><span>01</span></a><a href="#review" aria-label="Review the note"><span>02</span></a><a href="#inspect" aria-label="Inspect the explanation"><span>03</span></a><a href="#mobile-experience" aria-label="Mobile experience"><span>04</span></a></div><button type="button" class="motion-toggle" aria-pressed="false">Pause motion</button></nav><dialog id="image-preview" aria-labelledby="preview-title"><div class="dialog-bar"><h2 id="preview-title"></h2><button type="button" aria-label="Close enlarged image">Close ×</button></div><img alt=""></dialog><script src="assets/shared/case-gallery.js?v=1"></script><script src="assets/shared/walkthrough.js?v=1"></script><script src="assets/shared/case-motion.js?v=1"></script></body></html>

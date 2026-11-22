@@ -1,0 +1,27 @@
+
+.recommendations { position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:100px 24px; scroll-margin-top:100px; }
+.recommendations-heading {text-align:center; margin:0 auto 46px; max-width:760px;}
+.recommendations-eyebrow {color:#b8a5f7; letter-spacing:.15em; font-size:11px; font-weight:600; margin-bottom:16px;}
+.recommendations-heading h2 {font-size:clamp(30px,4vw,48px); line-height:1.15; letter-spacing:-.035em; color:#edf5ff; margin-bottom:18px;}
+.recommendations-heading>p:last-child {color:#b4bed0; font-size:16px; line-height:1.6;}
+.recommendations-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; align-items:stretch;}
+.review-card {display:flex; flex-direction:column; padding:30px; border:1px solid #a5b4fc30; border-radius:24px; background:linear-gradient(135deg,#1c2846c9,#171a30d9); backdrop-filter:blur(12px); text-align:left;}
+.review-card:last-child {grid-column:1/-1;}
+.review-top {display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between; margin-bottom:22px;}
+.review-source {font-size:11px; color:#c0b3f3;}
+.review-category {font-size:10px; color:#b7c9e7; border:1px solid #a5b4fc30; border-radius:99px; padding:6px 10px;}
+.review-rating {color:#bba7ff; letter-spacing:3px; font-size:16px;}
+.review-rating b {color:#dbe9fc; letter-spacing:0; font-size:12px; margin-left:4px;}
+.review-card blockquote {margin:0 0 28px; color:#d4deee; font-size:15px; line-height:1.85;}
+.review-card blockquote p {margin:0 0 10px;}
+.review-card blockquote p:last-child {margin-bottom:0;}
+.review-excerpt {font-size:11px; color:#9cacc4; margin:-12px 0 24px;}
+.review-author {display:flex; align-items:center; gap:13px; margin-top:auto; padding-top:22px; border-top:1px solid #a5b4fc20; background:none; text-align:left;}
+.review-avatar {flex-shrink:0; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#466a9e66,#8259b666); color:#e1dcff; font-size:13px; font-weight:700;}
+.review-author h3 {font-size:15px; color:#f0f5ff; margin:0 0 5px;}
+.review-author p {font-size:11px; color:#aebbd0; line-height:1.5; margin:0;}
+.review-author .review-date {font-size:10px; color:#8f9fb9; margin-top:5px;}
+@media(max-width:700px) {.recommendations {padding:70px 20px;} .recommendations-grid {grid-template-columns:1fr;} .review-card {padding:24px;} .review-card blockquote {font-size:14px;} }
+
+.review-photo {position:relative;overflow:hidden;width:56px;height:56px;background:#202840;}
+.review-photo img {position:absolute;max-width:none;height:auto;display:block;}

@@ -1,0 +1,1 @@
+.reading-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:10001;pointer-events:none;background:#ffffff08}.reading-progress span{display:block;height:100%;background:linear-gradient(90deg,#86bbff,#b499ff);transform:scaleX(var(--read-progress,0));transform-origin:left;box-shadow:0 0 14px #a3baff}

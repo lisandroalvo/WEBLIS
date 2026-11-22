@@ -1,0 +1,22 @@
+.hero-intro { margin: 28px 0 32px; max-width: 760px; }
+.hero-intro-kicker { display:inline-flex; align-items:center; gap:9px; color:#bfd0e8; font-size:11px; font-weight:500; letter-spacing:.1em; text-transform:uppercase; margin-bottom:22px; }
+.hero-intro-kicker svg { color:#aa9bf5; width:15px; height:15px; }
+.hero-intro .hero-title { font-size:clamp(32px,4.2vw,62px); line-height:1.1; letter-spacing:-.045em; font-weight:700; color:#edf5ff; margin:0 0 20px; }
+.hero-intro .hero-title span { display:block; background:linear-gradient(100deg,#8acbff 10%,#a6b4ff 50%,#d0a1f5 95%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.hero-intro .hero-tagline { max-width:600px; font-size:16px; line-height:1.75; color:#b4bed0; margin:0 0 28px; }
+.hero-intro-prompt { font-size:12px; color:#d4def0; margin:0 0 12px; }
+.hero-intro-options { display:flex; flex-wrap:wrap; gap:9px; }
+.hero-intro-option { color:#bdc9df; background:#18233e55; border:1px solid #a5b4fc30; border-radius:999px; padding:11px 16px; font:500 12px 'Inter',sans-serif; cursor:pointer; transition:background .2s,border-color .2s,color .2s; }
+.hero-intro-option:hover { background:#36476766; border-color:#9cacff90; }
+.hero-intro-option[aria-pressed="true"] { color:#f0f5ff; border-color:#9cb4ef; background:linear-gradient(115deg,#426fa140,#7b55af40); box-shadow:0 0 22px #8b5cf618; }
+.hero-intro-option:focus-visible,.hero-intro-next:focus-visible { outline:2px solid #c4b5fd; outline-offset:4px; }
+.hero-intro-response { min-height:105px; padding-top:18px; }
+.hero-intro-description { font-size:13px; line-height:1.7; color:#aab9d1; max-width:560px; margin:0 0 10px; }
+.hero-intro-next { display:inline-flex; gap:10px; color:#a6ceff; font-size:12px; font-weight:600; text-decoration:none; padding:5px 0; }
+.hero-intro-next:hover { color:#e5dbff; }
+@media(max-width:1200px) { .hero-intro {margin-left:auto;margin-right:auto;} .hero-intro .hero-tagline,.hero-intro-description {margin-left:auto;margin-right:auto;} .hero-intro-options {justify-content:center;} }
+@media(max-width:480px) { .hero-intro .hero-tagline {font-size:14px;} .hero-intro-option {padding:10px 12px;font-size:11px;} .hero-intro-response {min-height:125px;} }
+@media(prefers-reduced-motion:reduce) { .hero-intro-option {transition:none;} }
+
+.hero-intro .hero-ai-emphasis { color:#d5c5ff; font-weight:800; text-shadow:0 0 18px #a78bfa66; }
+.hero-intro-kicker .hero-ai-emphasis { font-size:1.3em; }
