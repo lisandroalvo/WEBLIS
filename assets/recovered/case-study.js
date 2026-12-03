@@ -13,3 +13,6 @@ stage.addEventListener('click',e=>{const b=e.target.closest('[data-screen]');if(
 const motion=document.querySelector('.motion');motion.addEventListener('click',()=>{const paused=document.body.classList.toggle('paused');motion.setAttribute('aria-pressed',String(paused));motion.textContent=paused?'Resume motion':'Pause motion';});
 let scheduled=false;addEventListener('scroll',()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{const h=document.documentElement.scrollHeight-innerHeight;document.querySelector('.progress').style.width=(h>0?scrollY/h*100:0)+'%';scheduled=false;});},{passive:true});show(0);
 })();
+
+/* Load the common design workspace on portfolio case studies. */
+(()=>{if(document.querySelector("script[data-project-workspace]"))return;const s=document.createElement("script");s.src="assets/shared/project-workspace.js?v=1";s.dataset.projectWorkspace="true";document.head.append(s);})();
