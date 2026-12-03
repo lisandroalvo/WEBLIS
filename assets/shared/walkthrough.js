@@ -26,3 +26,6 @@ document.querySelectorAll('.walkthrough').forEach(root=>{
  prev.addEventListener('click',()=>select(Math.max(0,current-1)));
  next.addEventListener('click',()=>select((current+1)%tabs.length));
 });
+
+/* Load the common design workspace on portfolio case studies. */
+(()=>{if(document.querySelector("script[data-project-workspace]"))return;const s=document.createElement("script");s.src="assets/shared/project-workspace.js?v=1";s.dataset.projectWorkspace="true";document.head.append(s);})();
