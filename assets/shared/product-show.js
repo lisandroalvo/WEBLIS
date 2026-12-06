@@ -28,7 +28,7 @@ function draw(){const i=Math.min(data.scenes.length-1,Math.floor(elapsed/chapter
 const phase=Math.min(1,(elapsed-i*chapterDuration)/chapterDuration);
 $('.show-clock').textContent=format(elapsed)+' / '+format(duration)+' · loop';$('.show-timeline span').style.width=elapsed/duration*100+'%';$('.show-timeline').setAttribute('aria-valuenow',String(Math.floor(elapsed/1000)));
 const current=data.scenes[i],candidate=gestures[key]?.[current.gestureIndex],g=candidate?.tap&&!current.continues?null:candidate,mobile=$('.show-device').classList.contains('mobile'),w=crop.clientWidth,h=viewport.clientHeight;
-const overflow=Math.max(0,crop.offsetHeight-h),travel=g?.swipe?Math.min(overflow,h*.38):0;
+const overflow=Math.max(0,crop.offsetHeight-h),travel=g?.swipe?overflow:0;
 // The content follows the finger during a swipe, then settles without invented taps.
 const autoPan=loaded&&!reduced.matches?(g?.swipe?travel*ease((phase-.28)/.4):g?.tap?0:overflow*ease((phase-.28)/.65)):0;
 if(!interacting&&!focusInside&&performance.now()>manualUntil)viewport.scrollTop=autoPan;const pan=viewport.scrollTop;spot.style.top=pan+'px';
@@ -39,7 +39,7 @@ if(!loaded||reduced.matches||interacting||focusInside||performance.now()<manualU
 if(active){const hover=phase>.16&&phase<.56,pressed=active.target===i+1&&phase>.91;active.button.dataset.state=pressed?'pressed':hover?'hover':'idle';if(hover||pressed){const t=ease((phase-.10)/.18),x=active.x+active.w*.55+(1-t)*20,y=active.y+active.h*.55-pan+(1-t)*24;spot.style.opacity=(mobile&&!pressed)?'0':(y>5&&y<h-5?'1':'0');spot.style.transform='translate3d('+(x-(mobile?5:2))+'px,'+(y-(mobile?5:1))+'px,0) scale('+(pressed?.86:1)+')';return;}}
 if(!g){if(overflow>4&&phase>.28&&phase<.88){const segment=(phase-.28)/.20,part=segment-Math.floor(segment);spot.style.opacity=part<.85?'0.65':'0';spot.style.transform='translate3d('+(w*.87)+'px,'+(h*(.72-.30*ease(part/.85)))+'px,0)';}return;}
 let x=0,y=0,opacity=0,press=0;
-if(g.swipe&&travel>4){x=w*.82;y=h*.76-pan;opacity=Math.min(ease((phase-.22)/.06),1-ease((phase-.68)/.06));}
+if(g.swipe&&travel>4){const swipePhase=Math.max(0,(phase-.28)/.20),part=swipePhase-Math.floor(swipePhase);x=w*.82;y=h*(.76-.32*ease(part/.85));opacity=phase>.28&&phase<.68&&part<.85?.65:0;}
 else if(g.tap){x=g.tap[0]*w;y=g.tap[1]*w;press=ease((phase-.92)/.035);opacity=mobile?ease((phase-.88)/.025):ease((phase-.55)/.08);if(!mobile){const t=ease((phase-.55)/.3);x+=(1-t)*28;y+=(1-t)*32;}}
 else if(g.hover&&!mobile){const t=ease((phase-.10)/.24);x=g.hover[0]*w+(1-t)*24;y=g.hover[1]*w+(1-t)*28-pan;opacity=Math.min(ease((phase-.1)/.05),1-ease((phase-.46)/.05));}
 // Never move a target onto another control to make it fit a smaller viewport.
