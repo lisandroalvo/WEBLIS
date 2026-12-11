@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sound audition · Lisandro Alvo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:opsz,wght@14..32,300..500&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #050505; --bone: #ece9e3; --mute: rgba(236,233,227,.56); --faint: rgba(236,233,227,.22); }
+  * { box-sizing: border-box; }
+  html { background: var(--ink); color: var(--bone); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; font: 400 14px/1.5 Inter, system-ui, sans-serif; padding: clamp(24px, 6vw, 96px); max-width: 980px; }
+  h1 { font: 400 clamp(40px, 5vw, 72px)/1 'Instrument Serif', serif; margin: 0 0 12px; letter-spacing: -.01em; }
+  p { color: var(--mute); max-width: 60ch; margin: 0 0 8px; }
+  a { color: inherit; }
+  .rows { margin-top: 48px; border-top: 1px solid var(--faint); }
+  .row { display: grid; grid-template-columns: 180px 1fr 220px 64px; gap: 24px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--faint); }
+  .row b { font: 400 24px/1.1 'Instrument Serif', serif; }
+  .row small { display: block; color: var(--mute); font-size: 12px; margin-top: 4px; }
+  .row .use { color: var(--mute); font-size: 13px; }
+  button { font: inherit; color: var(--bone); background: none; border: 1px solid var(--faint); padding: 9px 16px; cursor: pointer; transition: border-color .3s; }
+  button:hover, button[aria-pressed="true"] { border-color: var(--bone); }
+  input[type=range] { width: 100%; accent-color: var(--bone); }
+  output { font-variant-numeric: tabular-nums; color: var(--mute); font-size: 12px; text-align: right; }
+  .bar { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; align-items: center; }
+  .notes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .notes button { padding: 6px 10px; font-size: 12px; }
+  .hover-test { display: flex; gap: 28px; margin-top: 40px; flex-wrap: wrap; }
+  .hover-test a { color: var(--mute); text-decoration: none; border-bottom: 1px solid var(--faint); padding-bottom: 4px; }
+  .hover-test a:hover { color: var(--bone); }
+  #status { color: var(--mute); font-size: 12px; }
+  @media (max-width: 720px) { .row { grid-template-columns: 1fr 64px; } .row .use { grid-column: 1 / -1; } .row .lvl { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<h1>Sound audition</h1>
+<p>Every sound on the homepage, one at a time. Listen on headphones at a normal listening level, then set each level. Your settings are saved in this browser and the homepage uses them immediately.</p>
+<p>100% is the level as designed. Copy the settings and send them to me if you want them made the default.</p>
+
+<div class="bar">
+  <button id="start">Start audio</button>
+  <span id="status">Audio is not running.</span>
+</div>
+
+<div class="rows" id="rows"></div>
+
+<div class="bar">
+  <button id="reset">Reset all to 100%</button>
+  <button id="copy">Copy settings</button>
+  <a href="index.html">Back to the homepage</a>
+</div>
+
+<p style="margin-top:48px">Hover test: move across these the way a visitor would. Each fires the same hover sound as the site.</p>
+<div class="hover-test" id="hover"><a href="#" data-sound="tap">Work</a><a href="#" data-sound="tap">About</a><a href="#" data-sound="tap">Contact</a><a href="#" data-sound="note" data-i="0">Dek Noi Dashboard</a><a href="#" data-sound="note" data-i="4">Mediary</a><a href="#" data-sound="note" data-i="9">Travelers</a></div>
+
+<script type="module">
+  import { sound } from './assets/lunar/audio.js?v=30';
+  const ROWS = [
+    ['master', 'Master', 'Everything', 'Overall level of all site sound.'],
+    ['ambient', 'Ambient', 'Background bed', 'Low beating tones and a faint air floor. Loops while sound is on.'],
+    ['tap', 'Tap', 'Hovering links', 'A dry touch with a faint wooden knock. Varies slightly each time.'],
+    ['note', 'Note', 'Hovering a project', 'A muted mallet; each project has its own pitch.'],
+    ['press', 'Press', 'Clicking', 'A lower, rounder touch.'],
+    ['breath-in', 'Breath in', 'Opening the index', 'Air rising.'],
+    ['breath-out', 'Breath out', 'Closing the index', 'Air settling.'],
+    ['descend', 'Descend', 'Entering a project', 'A slow low swell under the camera flight.'],
+  ];
+  const mix = { ...sound.mix };
+  const rows = document.getElementById('rows');
+  let ambOn = false;
+  for (const [key, name, use, desc] of ROWS) {
+    const r = document.createElement('div'); r.className = 'row';
+    const v = Math.round((mix[key] ?? 1) * 100);
+    r.innerHTML = `<div><b>${name}</b><small>${desc}</small></div><div class="use">${use}</div>
+      <div class="lvl"><input type="range" min="0" max="200" step="5" value="${v}" aria-label="${name} level"><output>${v}%</output></div>
+      <div>${key === 'master' ? '' : `<button data-k="${key}">${key === 'ambient' ? 'Play' : 'Play'}</button>`}</div>`;
+    const inp = r.querySelector('input'), out = r.querySelector('output');
+    inp.addEventListener('input', () => { mix[key] = inp.value / 100; out.textContent = inp.value + '%'; sound.setMix(mix); });
+    const b = r.querySelector('button');
+    if (b) b.addEventListener('click', async () => {
+      await start();
+      if (key === 'ambient') { ambOn = !ambOn; sound.ambient(ambOn); b.textContent = ambOn ? 'Stop' : 'Play'; b.setAttribute('aria-pressed', ambOn); return; }
+      sound.play(key, { force: true, x: innerWidth / 2, i: 4 });
+    });
+    if (key === 'note') {
+      const n = document.createElement('div'); n.className = 'notes';
+      for (let i = 0; i < 10; i++) { const nb = document.createElement('button'); nb.textContent = String(i + 1).padStart(2, '0'); nb.addEventListener('click', async () => { await start(); sound.play('note', { force: true, i, x: innerWidth / 2 }); }); n.append(nb); }
+      r.querySelector('.use').append(n);
+    }
+    rows.append(r);
+  }
+  async function start() { await sound.audition(); document.getElementById('status').textContent = 'Audio is running. Levels save as you move them.'; }
+  document.getElementById('start').addEventListener('click', start);
+  document.getElementById('reset').addEventListener('click', () => { Object.keys(mix).forEach((k) => delete mix[k]); sound.setMix(mix); rows.querySelectorAll('input').forEach((i) => { i.value = 100; i.nextElementSibling.textContent = '100%'; }); });
+  document.getElementById('copy').addEventListener('click', async () => { const t = JSON.stringify(Object.fromEntries(Object.entries(mix).map(([k, v]) => [k, +v.toFixed(2)]))); try { await navigator.clipboard.writeText(t); document.getElementById('status').textContent = 'Copied: ' + t; } catch { document.getElementById('status').textContent = t; } });
+  document.getElementById('hover').addEventListener('pointerover', async (e) => {
+    const a = e.target.closest('a'); if (!a || a.contains(e.relatedTarget)) return;
+    if (!sound.ctx || sound.ctx.state !== 'running') return;
+    sound.play(a.dataset.sound, { force: true, x: e.clientX, i: +a.dataset.i || 0 });
+  });
+  document.getElementById('hover').addEventListener('click', (e) => e.preventDefault());
+</script>
+</body>
+</html>

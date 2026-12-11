@@ -10,7 +10,9 @@
    Ambient: a near-silent low tone with slow beating partials, and a faint
    room-like noise floor. The Moon has no wind, so there is none. */
 
-const KEY = 'bti:sound';
+const KEY = 'bti:sound', MIX = 'bti:mix';
+export const SOUNDS = ['tap', 'note', 'press', 'breath-in', 'breath-out', 'descend', 'ambient'];
+const readMix = () => { try { return JSON.parse(localStorage.getItem(MIX)) || {}; } catch { return {}; } };
 const SCALE = [0, 3, 5, 7, 10];                    // minor pentatonic, soft and unresolved
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -18,7 +20,14 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 class Sound {
   constructor() {
     this.on = localStorage.getItem(KEY) === 'on';
-    this.ctx = null; this.last = new Map(); this.voices = 0; this.fns = new Set();
+    this.ctx = null; this.last = new Map(); this.voices = 0; this.fns = new Set(); this.mix = readMix(); this.cur = 1;
+    addEventListener('storage', (e) => { if (e.key === MIX) this.setMix(readMix(), false); });
+  }
+  /* levels: { master, tap, note, ... } as multipliers, 1 = as designed */
+  level(name) { return (this.mix[name] ?? 1) * (this.mix.master ?? 1); }
+  setMix(m, save = true) {
+    this.mix = { ...m }; if (save) localStorage.setItem(MIX, JSON.stringify(this.mix));
+    if (this.amb) this.amb.trim.gain.setTargetAtTime(this.level('ambient'), this.ctx.currentTime, .2);
   }
   get live() { return this.on && this.ctx && this.ctx.state === 'running'; }
   onChange(fn) { this.fns.add(fn); fn(this.on); return () => this.fns.delete(fn); }
@@ -36,7 +45,7 @@ class Sound {
     const vlp = c.createBiquadFilter(); vlp.type = 'lowpass'; vlp.frequency.value = 4200;
     this.verb.connect(vlp).connect(this.master);
     const bus = (v) => { const g = c.createGain(); g.gain.value = v; g.connect(this.master); return g; };
-    this.bus = { ambient: bus(.8), ui: bus(.9), trans: bus(.9) };
+    this.bus = { ambient: bus(.11), ui: bus(.9), trans: bus(.3) };
     this.noise = this.#noise(3);
   }
   #impulse(sec, decay) {
@@ -66,6 +75,12 @@ class Sound {
     setTimeout(() => { if (!this.on && this.ctx) this.ctx.suspend(); }, 400);
   }
   toggle() { return this.on ? this.disable() : this.enable(); }
+  /* for the audition page: a running context without changing the visitor's preference */
+  async audition() {
+    this.#build(); if (this.ctx.state !== 'running') await this.ctx.resume();
+    const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(1, t);
+  }
+  ambient(on) { if (on) { this.#ambient(); } else if (this.amb) { const t = this.ctx.currentTime; this.amb.out.gain.cancelScheduledValues(t); this.amb.out.gain.setTargetAtTime(0, t, .4); const a = this.amb; this.amb = null; setTimeout(() => a.out.disconnect(), 2500); } }
   /* the stored preference needs one gesture before a browser lets audio start */
   arm() {
     if (!this.on) return;
@@ -76,9 +91,12 @@ class Sound {
 
   #ambient() {
     if (this.amb) return;
-    const c = this.ctx, t = c.currentTime, out = c.createGain();
-    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + 5); out.connect(this.bus.ambient);
-    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 340; lp.Q.value = .3; lp.connect(out);
+    const c = this.ctx, t = c.currentTime, out = c.createGain(), trim = c.createGain();
+    trim.gain.value = this.level('ambient');
+    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + 6); out.connect(trim).connect(this.bus.ambient);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300; lp.Q.value = .3; lp.connect(out);
+    const lfo = c.createOscillator(), lfoG = c.createGain(); lfo.frequency.value = 1 / 41; lfoG.gain.value = 110;
+    lfo.connect(lfoG).connect(lp.frequency); lfo.start();
     // two pairs of slightly detuned low partials: the beating is the only movement
     [[33, .05], [33.12, .05], [40, .022], [40.07, .022]].forEach(([n, a]) => {
       const o = c.createOscillator(); o.frequency.value = midi(n); const g = c.createGain(); g.gain.value = a; o.connect(g).connect(lp); o.start();
@@ -87,19 +105,19 @@ class Sound {
     const s = c.createBufferSource(); s.buffer = this.noise; s.loop = true;
     const bp = c.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 900;
     const ng = c.createGain(); ng.gain.value = .006; s.connect(bp).connect(ng).connect(out); s.start();
-    this.amb = { out };
+    this.amb = { out, trim };
   }
 
   #ok(name, cd) {
-    if (!this.live) return false;
+    if (!(this.ctx && this.ctx.state === 'running')) return false;
     const now = performance.now();
     if (now - (this.last.get(name) || 0) < cd || this.voices > 8) return false;
     this.last.set(name, now); return true;
   }
   #hold(sec) { this.voices++; setTimeout(() => this.voices--, sec * 1000 + 50); }
   #out(bus, pan, send) {
-    const c = this.ctx, g = c.createGain(), p = c.createStereoPanner();
-    p.pan.value = Math.max(-1, Math.min(1, pan || 0)); g.connect(p).connect(this.bus[bus]);
+    const c = this.ctx, g = c.createGain(), p = c.createStereoPanner(), lv = c.createGain();
+    lv.gain.value = this.cur; p.pan.value = Math.max(-1, Math.min(1, pan || 0)); g.connect(lv).connect(p).connect(this.bus[bus]);
     if (send) { const s = c.createGain(); s.gain.value = send; p.connect(s).connect(this.verb); }
     return g;
   }
@@ -122,22 +140,34 @@ class Sound {
     this.#hold(dur);
   }
 
+  /* a tiny damped sine knock: the body of a fingertip on a hard surface */
+  #tock(f, { gain = .01, dur = .03, pan = 0, send = .06, bus = 'ui' } = {}) {
+    const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = this.#out(bus, pan, send);
+    o.type = 'sine'; o.frequency.setValueAtTime(f * 1.25, t); o.frequency.exponentialRampToValueAtTime(f, t + .012);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .0015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); o.start(t); o.stop(t + dur + .02); this.#hold(dur);
+  }
   play(name, o = {}) {
-    if (!this.on || !this.ctx) return;
+    if (!this.ctx || (!this.on && !o.force)) return;
+    this.cur = this.level(name);
     const pan = o.x != null ? ((o.x / innerWidth) * 2 - 1) * .5 : 0;
     switch (name) {
-      case 'tap':
-        if (this.#ok(name, 60)) this.#grain({ f: rnd(2600, 3200), q: 5, dur: .035, gain: .022, pan });
+      case 'tap': {
+        if (!this.#ok(name, 70)) break;
+        const v = rnd(.86, 1.12);                                   // no two touches identical
+        this.#grain({ f: rnd(3400, 4600), q: 1.6, dur: .018, gain: .05 * v, pan, send: .05, type: 'highpass' });
+        this.#tock(rnd(1150, 1350), { gain: .03 * v, dur: .028, pan });
         break;
+      }
       case 'note': {
         if (!this.#ok(name, 50)) break;
         const i = o.i || 0, n = 57 + SCALE[i % 5] + 12 * Math.floor(i / 5) - 12;
-        this.#mallet(midi(n), { gain: .05, dur: .22, pan });
-        this.#grain({ f: 1800, q: 2, dur: .02, gain: .012, pan });
+        this.#mallet(midi(n), { gain: .055, dur: .26, pan, send: .2 });
+        this.#grain({ f: 2200, q: 1.4, dur: .014, gain: .014, pan, type: 'highpass' });
         break;
       }
       case 'press':
-        if (this.#ok(name, 80)) { this.#grain({ f: 900, q: 1.2, dur: .05, gain: .04, pan, type: 'lowpass' }); this.#mallet(midi(45), { gain: .025, dur: .12, pan }); }
+        if (this.#ok(name, 80)) { this.#grain({ f: 900, q: 1.2, dur: .05, gain: .075, pan, type: 'lowpass' }); this.#mallet(midi(45), { gain: .045, dur: .12, pan }); }
         break;
       case 'breath-in': case 'breath-out': {
         if (!this.#ok('breath', 200)) break;
@@ -145,7 +175,7 @@ class Sound {
         const up = name === 'breath-in', d = .55;
         s.buffer = this.noise; s.loop = true; bf.type = 'bandpass'; bf.Q.value = .8;
         bf.frequency.setValueAtTime(up ? 380 : 1300, t); bf.frequency.exponentialRampToValueAtTime(up ? 1300 : 380, t + d);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.022, t + d * .4); g.gain.linearRampToValueAtTime(0, t + d);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.03, t + d * .4); g.gain.linearRampToValueAtTime(0, t + d);
         s.connect(bf).connect(g); s.start(t); s.stop(t + d + .05); this.#hold(d);
         break;
       }
