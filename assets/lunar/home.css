@@ -93,7 +93,9 @@ html.l-index-open .l-index { visibility: visible; transition-delay: 0s; }
 
 /* the swap: headline lines leave upward, names rise in their place */
 html.l-ready .l-intro .l-line > * { transform: none; }
-html.l-index-open .l-intro .l-line > * { transform: translateY(-108%); transition-duration: .8s; transition-timing-function: var(--out); transition-delay: 0s; }
+html.l-index-open .l-intro { opacity: 0; transition: opacity .35s var(--ease) .45s; }
+.l-intro { transition: opacity .4s var(--ease); }
+html.l-index-open .l-intro .l-line > * { transform: translateY(-125%); transition-duration: .8s; transition-timing-function: var(--out); transition-delay: 0s; }
 html.l-index-open .l-row .l-line > * { transform: none; }
 .l-row .l-line > * { transition-duration: .6s; transition-timing-function: var(--out); }
 html.l-index-open .l-row .l-line > * { transition-duration: 1.1s; transition-timing-function: var(--ease); }
