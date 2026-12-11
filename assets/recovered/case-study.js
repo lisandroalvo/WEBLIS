@@ -15,4 +15,4 @@ let scheduled=false;addEventListener('scroll',()=>{if(scheduled)return;scheduled
 })();
 
 /* Load the common design workspace on portfolio case studies. */
-(()=>{if(document.querySelector("script[data-project-workspace]"))return;const s=document.createElement("script");s.src="assets/shared/project-workspace.js?v=3";s.dataset.projectWorkspace="true";document.head.append(s);})();
+(()=>{if(document.querySelector("script[data-project-workspace]"))return;const s=document.createElement("script");s.src="assets/shared/project-workspace.js?v=4";s.dataset.projectWorkspace="true";document.head.append(s);})();
