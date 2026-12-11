@@ -819,10 +819,11 @@ export class World extends EventTarget {
     this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect();
     removeEventListener('pointermove', this.onMove); document.removeEventListener('visibilitychange', this.onVis);
     this.scene.traverse((o) => { o.geometry?.dispose(); const m = o.material; if (m) { (Array.isArray(m) ? m : [m]).forEach((mm) => { mm.uniforms?.uMap?.value?.dispose?.(); mm.dispose(); }); } });
-    this.rt.dispose(); this.env.dispose(); this.stoneTex?.dispose(); this.renderer.dispose();
+    this.rt.dispose(); this.env.dispose(); this.stoneTex?.dispose(); this.renderer.dispose(); this.renderer.forceContextLoss();
   }
 }
 
 export function webglOK() {
+  if (/[?&]nogl\b/.test(location.search)) return false; // test switch for the fallback
   try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch { return false; }
 }

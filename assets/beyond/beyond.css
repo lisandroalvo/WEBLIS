@@ -125,12 +125,17 @@ html.bt-live #work .xw-row::before { opacity: .9; }
 html.bt-live #work .xw-row { backdrop-filter: none; }
 
 /* ------------------------------------------- fallback: no WebGL2 available */
-html.bt-nogl body {
+html.bt-nogl body::before {
+  content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(circle at 24% 30%, #0b0c10 0 14vmin, transparent 14.2vmin),
-    radial-gradient(circle at 24% 30%, rgba(255, 210, 161, .55) 14vmin, rgba(255, 210, 161, .08) 17vmin, transparent 28vmin),
-    linear-gradient(to bottom, #05070b 0%, #121112 48%, #3a3029 62%, #1c1916 64%, #0d0d0c 100%) fixed;
+    radial-gradient(circle at 26% 28%, #07080b 0 13vmin, transparent 13.15vmin),
+    radial-gradient(circle at 24.6% 26.4%, rgba(255, 214, 170, .9) 0 1.1vmin, transparent 2.6vmin),
+    radial-gradient(circle at 26% 28%, rgba(255, 210, 161, .5) 13vmin, rgba(255, 190, 140, .1) 16vmin, transparent 30vmin),
+    linear-gradient(to bottom, #05070b 0%, #0f0f11 46%, #3a3029 60%, #1c1916 62.5%, #0d0d0c 100%);
 }
+html.bt-nogl .xs-hint { display: none; }
+html.bti #hero .xs-name:focus { outline: none; }
+html.bti #hero .xs-name:focus-visible { outline: 1px solid var(--bt-acc, #ff4f1a); outline-offset: 8px; }
 
 @media (max-width: 760px) {
   html.bti #hero .xs-name { bottom: 170px; font-size: clamp(54px, 17vw, 96px); }
@@ -148,3 +153,8 @@ html.bt-nogl body {
 .bt-world--backdrop { pointer-events: none; cursor: default; }
 html.cw body, html.cw main, html.cw .case-page { background: transparent !important; }
 html.cw body { background: var(--bt-ink) !important; }
+html.cw .bt-sound { left: auto; right: clamp(16px, 2.4vw, 32px); bottom: clamp(16px, 2.4vw, 28px); }
+@media (max-width: 760px) {
+  html.cw .bt-sound { padding: 0 12px; min-height: 40px; right: 12px; bottom: 12px; }
+  html.cw .bt-sound .bt-sound-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}

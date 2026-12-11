@@ -1,7 +1,7 @@
 /* Beyond the Interface: the home page.
    Owns the entrance gate, the world's place in the page, the monolith labels,
    the link between the work index and the monoliths, and the fly-in transition. */
-import { World, webglOK } from './world.js?v=7';
+import { World, webglOK } from './world.js?v=9';
 import { audio } from './audio.js?v=1';
 
 const $ = (s, r = document) => r.querySelector(s);
