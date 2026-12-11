@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quality gate · compositions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"../assets/vendor/three/three.module.min.js"}}</script>
+<style>
+  :root { --bone: #ebe8e2; --dim: rgba(235,232,226,.56); }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #000; color: var(--bone); font: 400 13px/1.45 Inter, system-ui, sans-serif; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .ui { position: fixed; inset: 0; pointer-events: none; }
+  .serif { font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: -.01em; }
+  .small { font-size: 12px; letter-spacing: .01em; }
+  .dim { color: var(--dim); }
+  [hidden] { display: none !important; }
+
+  /* I. THRESHOLD — a tall column of type on the left edge, aligned to the sculpture's crown and base */
+  .t1 .name { position: absolute; left: 4.2vw; top: 4.6vh; font-size: 12px; letter-spacing: .02em; }
+  .t1 .nav { position: absolute; left: 4.2vw; bottom: 5.4vh; display: flex; gap: 2.2em; }
+  .t1 .head { position: absolute; left: 4.2vw; top: 33vh; font-size: clamp(44px, 5.4vw, 96px); line-height: .94; }
+  .t1 .head i { display: block; color: rgba(235,232,226,.78); }
+  .t1 .lede { position: absolute; left: 4.2vw; top: calc(33vh + clamp(44px,5.4vw,96px)*2.2); max-width: 25em; }
+  .t1 .work { position: absolute; right: 4.2vw; bottom: 5.4vh; text-align: right; }
+  .t1 .work b { font-weight: 500; }
+  .t1 .rule { position: absolute; left: 4.2vw; right: 4.2vw; bottom: 9.4vh; height: 1px; background: rgba(235,232,226,.16); }
+  .t1 .sound { position: absolute; right: 4.2vw; top: 4.6vh; }
+
+  /* II. PROCESSION — the name runs along the horizon; the work is a quiet list at the right edge */
+  .t2 .name { position: absolute; left: 50%; top: 5vh; transform: translateX(-50%); letter-spacing: .32em; text-transform: uppercase; font-size: 11px; }
+  .t2 .head { position: absolute; left: 5vw; bottom: 7vh; font-size: clamp(40px, 4.6vw, 82px); line-height: .95; }
+  .t2 .head i { color: rgba(235,232,226,.78); }
+  .t2 .list { position: absolute; right: 5vw; top: 50%; transform: translateY(-50%); text-align: right; font-size: 13px; line-height: 2.05; }
+  .t2 .list span { display: block; }
+  .t2 .list span:first-child { color: var(--bone); }
+  .t2 .list span:not(:first-child) { color: rgba(235,232,226,.38); }
+  .t2 .meta { position: absolute; right: 5vw; bottom: 7vh; text-align: right; }
+  .t2 .nav { position: absolute; left: 5vw; top: 5vh; display: flex; gap: 2em; }
+  .t2 .sound { position: absolute; right: 5vw; top: 5vh; }
+
+  /* III. ECLIPSE — one line of type set across the full width, under the light */
+  .t3 .name { position: absolute; left: 3.6vw; top: 4.4vh; }
+  .t3 .nav { position: absolute; right: 3.6vw; top: 4.4vh; display: flex; gap: 2em; }
+  .t3 .head { position: absolute; left: 3.6vw; right: 3.6vw; bottom: 12vh; font-size: clamp(40px, 7.6vw, 150px); line-height: .9; display: flex; justify-content: space-between; }
+  .t3 .head i { color: rgba(235,232,226,.8); }
+  .t3 .foot { position: absolute; left: 3.6vw; right: 3.6vw; bottom: 4.4vh; display: flex; justify-content: space-between; }
+
+  .cap { position: fixed; left: 12px; bottom: 10px; font: 11px Inter; color: rgba(255,255,255,.4); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="ui t1" hidden>
+  <div class="name">Lisandro Alvo</div>
+  <div class="sound small dim">Sound Off</div>
+  <h1 class="head serif">Ideas in.<i>Working products out.</i></h1>
+  <p class="lede small dim">Product designer and developer. Ten shipped products, from neighbourhood retail to clinical AI.</p>
+  <div class="rule"></div>
+  <nav class="nav small"><span>Work</span><span class="dim">About</span><span class="dim">Contact</span></nav>
+  <div class="work small"><span class="dim">Selected work</span> &nbsp; <b>01 — 10</b></div>
+</div>
+
+<div class="ui t2" hidden>
+  <nav class="nav small dim"><span>About</span><span>Contact</span></nav>
+  <div class="name">Lisandro Alvo</div>
+  <div class="sound small dim">Sound Off</div>
+  <div class="list serif"><span>Dek Noi Dashboard</span><span>Dek Noi Rewards</span><span>Gifts for Good</span><span>Volindo</span><span>Mediary</span><span>Bankshift</span><span>Second Servings</span><span>Captain</span><span>Kitchen Tune-Up</span><span>Travelers</span></div>
+  <h1 class="head serif">Ideas in. <i>Working<br>products out.</i></h1>
+  <div class="meta small dim">Product designer and developer<br>Ten shipped products</div>
+</div>
+
+<div class="ui t3" hidden>
+  <div class="name small">Lisandro Alvo</div>
+  <nav class="nav small dim"><span>Work</span><span>About</span><span>Contact</span><span>Sound Off</span></nav>
+  <h1 class="head serif"><span>Ideas in.</span><i>Working products out.</i></h1>
+  <div class="foot small dim"><span>Product designer and developer</span><span>Ten shipped products, from neighbourhood retail to clinical AI</span><span>Selected work, 10</span></div>
+</div>
+
+<div class="cap"></div>
+<script type="module">
+  import { createWorld } from '../assets/env/world.js?v=30';
+  const q = new URLSearchParams(location.search), comp = q.get('c') || 'threshold';
+  const idx = { threshold: 1, procession: 2, eclipse: 3 }[comp];
+  if (!q.has('bare')) document.querySelector('.t' + idx).hidden = false;
+  const cv = document.getElementById('c');
+  if (q.get('w')) { cv.style.width = q.get('w') + 'px'; cv.style.height = q.get('h') + 'px'; }
+  const t0 = performance.now();
+  const world = await createWorld(cv, { comp, capture: true, scale: +(q.get('s') || 1) });
+  window.__world = world;
+  document.querySelector('.cap').textContent = `${comp} · ready in ${((performance.now() - t0) / 1000).toFixed(1)}s`;
+  if (q.get('img')) { const im = new Image(); im.src = q.get('img'); await im.decode(); world.setImage(im); world.uniforms.uImgOn.value = 1; world.uniforms.uImgMix.value = 1; }
+  const loop = (t) => { world.frame(t); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  addEventListener('resize', () => world.resize());
+  window.__save = async (name) => {
+    const b = await new Promise((r) => cv.toBlob(r, 'image/jpeg', .92));
+    return fetch('http://127.0.0.1:5174/' + name, { method: 'POST', body: b }).then((r) => r.status);
+  };
+</script>
+</body>
+</html>
