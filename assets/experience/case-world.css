@@ -1,0 +1,106 @@
+/* ==========================================================================
+   case-world.css — project pages are scenes inside the same world.
+   Same tokens, type and rules as the home page (tokens.css + unify.css):
+   ink + paper, one accent (the project's own), display/mono/body faces,
+   hairlines instead of boxes, zero radius, no gradients or glass.
+   ========================================================================== */
+html.cw {
+  --acc: #ff4f1a;
+  color-scheme: dark;
+  background: var(--xp-ink);
+  color: var(--xp-bone);
+  font-family: var(--xp-sans);
+}
+html.cw body { background: var(--xp-ink) !important; color: var(--xp-bone); -webkit-font-smoothing: antialiased; }
+html.cw body::before, html.cw .geometry { display: none !important; }
+html.cw ::selection { background: var(--acc); color: var(--xp-ink); }
+html.cw :is(header, main, footer, section, nav.chapters, .journey-dock) { position: relative; z-index: 1; }
+html.cw .xs-world { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
+
+/* every corner is hard; screenshots keep a hairline frame */
+html.cw *:not(img) { border-radius: 0 !important; }
+html.cw :is(button, a, .screen, .tags span, .walk-tabs button, .walk-node) { background-image: none !important; box-shadow: none !important; }
+
+/* type */
+html.cw :is(h1, h2) {
+  font-family: var(--xp-display-face); font-variation-settings: 'wdth' 80, 'opsz' 96; font-weight: 500;
+  letter-spacing: -.035em; color: var(--xp-bone);
+}
+html.cw h1 { font-size: clamp(46px, 7.4vw, 132px); line-height: .9; font-weight: 600; }
+html.cw h1 span { color: var(--acc) !important; background: none !important; -webkit-text-fill-color: currentColor; }
+html.cw h2 { line-height: .98; font-size: clamp(32px, 4.2vw, 68px); }
+html.cw :is(h3, h4) { font-family: var(--xp-display-face); font-variation-settings: 'wdth' 85; font-weight: 500; letter-spacing: -.02em; color: var(--xp-bone); }
+html.cw :is(p, li, figcaption, small, dd) { color: var(--xp-mist); }
+html.cw :is(strong, b) { color: var(--xp-bone); }
+html.cw :is(.eyebrow, .walk-count, .tour-hint, .dock-label, .walk-status, .journey span, .chapter-next span, .note, figcaption) {
+  font-family: var(--xp-mono) !important; font-size: 11px !important; font-weight: 500 !important; letter-spacing: .14em !important; text-transform: uppercase; color: var(--xp-steel) !important;
+}
+html.cw .eyebrow { color: var(--acc) !important; }
+html.cw .intro { color: var(--xp-mist); font-size: clamp(17px, 1.4vw, 21px); line-height: 1.55; }
+
+/* header = the same bar as home */
+html.cw header {
+  font-family: var(--xp-mono); font-size: 11px !important; letter-spacing: .14em; text-transform: uppercase; color: var(--xp-mist) !important;
+  border-bottom: 1px solid var(--xp-line); align-items: center;
+}
+html.cw header a { color: var(--xp-bone) !important; font-weight: 500 !important; }
+html.cw header a:hover { color: var(--acc) !important; }
+
+/* links, focus */
+html.cw a:hover { color: var(--acc); }
+html.cw :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--acc) !important; outline-offset: 4px; }
+
+/* tags: machine labels, not pills */
+html.cw .tags span {
+  border: 0 !important; padding: 0 !important; margin-right: 18px;
+  font-family: var(--xp-mono); font-size: 11px !important; letter-spacing: .12em; text-transform: uppercase; color: var(--xp-mist) !important;
+}
+html.cw .tags span::before { content: '■ '; color: var(--acc); }
+
+/* controls: hairline rectangles */
+html.cw :is(.tour-start, .start, .step-nav button, .controls button, .close, .motion, .motion-toggle, .walk-controls button, .dialog-bar button, .back, [data-walk-next], [data-walk-prev]) {
+  background: transparent !important; border: 1px solid var(--xp-line-strong) !important; color: var(--xp-bone) !important;
+  font-family: var(--xp-mono) !important; font-size: 11px !important; letter-spacing: .12em; text-transform: uppercase; padding: 12px 18px !important;
+  transition: border-color .2s ease, color .2s ease, background-color .3s var(--m-ease-out) !important;
+}
+html.cw :is(.tour-start, .start, .walk-controls button, .back, [data-walk-next]):hover { border-color: var(--acc) !important; color: var(--xp-ink) !important; background: var(--acc) !important; }
+
+/* screenshots: no lift, hairline frame, accent on hover */
+html.cw .screen { border: 1px solid var(--xp-line) !important; transform: none !important; }
+html.cw .screen:hover { border-color: var(--acc) !important; }
+
+/* chapter navigation + walkthrough */
+html.cw .chapters { font-family: var(--xp-mono); font-size: 11px !important; letter-spacing: .12em; text-transform: uppercase; border-color: var(--xp-line) !important; }
+html.cw .chapters a:hover, html.cw .chapters a[aria-current] { color: var(--acc); }
+html.cw :is(.walk-tabs button) { background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--xp-line) !important; color: var(--xp-mist) !important; }
+html.cw .walk-tabs button[aria-selected="true"] { color: var(--xp-bone) !important; border-bottom: 2px solid var(--acc) !important; }
+html.cw .walk-node { background: none !important; border: 0 !important; color: var(--acc) !important; font-family: var(--xp-mono); }
+html.cw :is(.walk-panel, .walk-preview, .walk-story, .chapter, .overview, .closing, .bank-library, .ui-lab, .kit, [class*="card"]) { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.cw :is(.chapter, .closing, .bank-library, .overview) { border-color: var(--xp-line) !important; }
+html.cw .journey li { border-color: var(--xp-line) !important; }
+
+/* dock */
+html.cw .journey-dock { background: rgb(13 13 12 / 88%) !important; border: 1px solid var(--xp-line) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.cw .journey-dock a[aria-current], html.cw .journey-dock .is-active { color: var(--acc) !important; border-color: var(--acc) !important; }
+
+/* dialog */
+html.cw dialog { background: var(--xp-ink) !important; color: var(--xp-bone); border: 1px solid var(--xp-line-strong) !important; }
+html.cw dialog::backdrop { background: rgb(13 13 12 / 88%); }
+
+/* reading progress */
+html.cw :is(.reading-progress span, .progress) { background: var(--acc) !important; box-shadow: none !important; }
+
+@media (prefers-reduced-motion: reduce) { html.cw .xs-world { display: none; } }
+
+/* shared interactive tour (product-show.js) and UI-kit explorer */
+html.cw :is(.show-eyebrow, .kit-label) { font-family: var(--xp-mono) !important; font-size: 11px !important; letter-spacing: .14em; text-transform: uppercase; color: var(--acc) !important; }
+html.cw :is(.show-context, .show-note, .kit-meta, body > footer, .show-status) { font-family: var(--xp-mono) !important; font-size: 11px !important; letter-spacing: .12em; text-transform: uppercase; color: var(--xp-steel) !important; }
+html.cw .show-caption { color: var(--xp-bone) !important; }
+html.cw :is(.show-chapters button, .kit-tabs button, .kit-options button, .show-expand, .kit-source) {
+  background: transparent !important; border: 0 !important; border-bottom: 1px solid var(--xp-line) !important; color: var(--xp-mist) !important;
+  font-family: var(--xp-mono) !important; font-size: 11px !important; letter-spacing: .1em; text-transform: uppercase;
+}
+html.cw :is(.show-chapters button, .kit-tabs button, .kit-options button):is([aria-pressed="true"], [aria-selected="true"], [aria-current], .is-active, .active) { color: var(--xp-bone) !important; border-bottom: 2px solid var(--acc) !important; }
+html.cw :is(.show-chapters button, .kit-tabs button, .kit-options button, .show-expand, .kit-source):hover { color: var(--acc) !important; }
+html.cw :is([class^="show-"], [class^="kit-"]) { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.cw :is(.show-stage, .show-tools, .kit, .kit-preview, .kit-panel, .show-frame) { border-color: var(--xp-line) !important; }

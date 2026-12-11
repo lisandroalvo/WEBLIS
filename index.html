@@ -21,8 +21,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=JetBrains+Mono:wght@400..600&display=swap" rel="stylesheet">
 
+    <script>document.documentElement.classList.add('xp')</script>
     <style>
         * {
             margin: 0;
@@ -1918,48 +1919,46 @@
 <link rel="stylesheet" href="assets/shared/reading-progress.css?v=1"><style>
 /* Consistent featured-project previews */
 #work .featured-consistent{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px;max-width:1280px;margin:auto}#work .work-tile{display:flex;flex-direction:column;padding:0;overflow:hidden;border-radius:16px;background:#111827b8;border:1px solid #7088ad30;backdrop-filter:none;-webkit-backdrop-filter:none;text-decoration:none;color:inherit;transition:transform .22s ease,border-color .22s ease}#work .work-tile:hover{transform:translateY(-4px);border-color:#a6bcdf70;background:#141e30}#work .work-tile:focus-visible{outline:3px solid #bfabff;outline-offset:5px}#work .work-preview{position:relative;aspect-ratio:16/10;width:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 90%,#253450,transparent 75%),#172033;border-bottom:1px solid #7088ad30;padding:52px 30px 24px}#work .work-type{position:absolute;left:22px;top:18px;font:11px/1.4 Inter,Arial,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:#bdcbe0;z-index:2}#work .work-number{position:absolute;right:20px;top:17px;font:11px/1.4 monospace;color:#8da2c2}#work .work-art{height:100%;width:100%;display:flex;justify-content:center;gap:18px;align-items:flex-start;transition:transform .35s ease}#work .work-screen{display:block;overflow:hidden;position:relative;width:100%;height:100%;border:1px solid #aebdd344;border-radius:7px;background:#fff;box-shadow:0 12px 26px #0003}#work .work-screen img{display:block;width:100%;height:auto;max-width:none;margin:0;border-radius:0}#work .desktop .work-screen{border-top:9px solid #d6dce6}#work .mobile .work-art{gap:24px;align-items:center}#work .mobile .work-screen{height:100%;width:auto;aspect-ratio:390/844;flex:none;border:3px solid #303d52;border-radius:14px}#work .mobile .work-screen img{height:100%;width:100%;object-fit:cover;object-position:top}#work .captain .work-screen img{transform:translateY(-93.89204%)}#work .work-copy{padding:24px;flex:1;display:flex;flex-direction:column}#work .work-copy h3{font-size:clamp(18px,1.6vw,23px);line-height:1.3;letter-spacing:.01em;margin:0 0 10px;color:#edf3ff}#work .work-copy .tagline{font-size:14px;line-height:1.65;color:#aebfd7;min-height:46px;margin:0 0 22px;max-width:38ch}#work .work-bottom{border-top:1px solid #7088ad30;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:auto}#work .work-role{font-size:11px;color:#99acc8;line-height:1.6}#work .work-cta{font-size:12px;font-weight:600;white-space:nowrap;color:#d0bcff}#work .work-cta span{display:inline-block;margin-left:8px;transition:transform .2s}#work a.work-tile:hover .work-cta span{transform:translate(2px,-2px)}#work a.work-tile:hover .work-art{transform:translateY(-3px)}#work .work-upcoming:hover{transform:none}#work .work-coming{display:flex;height:100%;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 12px}#work .work-coming>span{font-size:28px;color:#8c9fbe}#work .work-coming p{font-size:clamp(22px,2.5vw,32px);font-weight:600;line-height:1.2;color:#b9c8df;margin:10px 0}#work .work-coming small{font-size:11px;color:#91a4c0}@media(min-width:1600px){#work .featured-consistent{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1480px}}@media(max-width:700px){#work .featured-consistent{grid-template-columns:1fr;gap:24px;max-width:560px}#work .work-preview{padding:46px 22px 20px}#work .work-copy{padding:20px}#work .work-copy .tagline{min-height:0;max-width:none}#work .work-bottom{gap:10px}#work .work-type{font-size:10px}#work .mobile .work-art{gap:22px}}@media(prefers-reduced-motion:reduce){#work .work-tile,#work .work-art,#work .work-cta span{transition:none!important;transform:none!important}}
-</style></head>
+</style>
+<link rel="stylesheet" href="assets/experience/tokens.css?v=2">
+<link rel="stylesheet" href="assets/experience/experience.css?v=1">
+<link rel="stylesheet" href="assets/experience/studio.css?v=11">
+<link rel="stylesheet" href="assets/experience/unify.css?v=5">
+<link rel="stylesheet" href="assets/experience/transitions.css?v=1"><script src="assets/experience/transitions.js?v=1"></script>
+<link rel="expect" href="#work" blocking="render">
+</head>
 <body><div class="reading-progress" aria-hidden="true"><span></span></div>
-    <!-- Advanced Immersive Background System -->
-    <div class="background-blobs">
-        <div class="ambient-orb orb-1"></div>
-        <div class="ambient-orb orb-2"></div>
-        <div class="ambient-orb orb-3"></div>
-        <div class="ambient-orb orb-4"></div>
-        <div class="ambient-orb orb-5"></div>
+    <a class="xp-skip" href="#work">Skip to work</a>
+    <header class="xp-nav" data-xp-nav>
+        <a class="xp-brand" href="#hero" aria-label="Lisandro Alvo, back to top"><img src="Logo /Frame 8948606.svg" alt="" width="28" height="28"><span>Lisandro Alvo</span></a>
+        <p class="xs-readout" aria-hidden="true"><span class="xs-readout-num">00</span><span class="xs-readout-label">Compile</span></p>
+        <nav class="xp-nav-links" aria-label="Primary"><a href="#work">Work</a><a href="#lab">Lab</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#recognition">Recognition</a><a href="#contact">Contact</a><span class="xp-nav-indicator" aria-hidden="true"></span></nav>
+        <a class="xp-nav-cta" href="#contact" data-magnetic data-fill><span class="xp-mag-inner">Let’s talk</span></a>
+        <button class="xp-menu-btn" type="button" aria-expanded="false" aria-controls="xp-menu"><span class="xp-menu-btn-label">Menu</span><span class="xp-menu-btn-icon" aria-hidden="true"></span></button>
+    </header>
+    <div class="xp-menu" id="xp-menu" hidden>
+        <nav aria-label="Menu"><ol><li><a href="#work"><span class="xp-menu-num">01</span>Work</a></li><li><a href="#lab"><span class="xp-menu-num">02</span>Lab</a></li><li><a href="#about"><span class="xp-menu-num">03</span>About</a></li><li><a href="#skills"><span class="xp-menu-num">04</span>Skills</a></li><li><a href="#recognition"><span class="xp-menu-num">05</span>Recognition</a></li><li><a href="#contact"><span class="xp-menu-num">06</span>Contact</a></li></ol></nav>
+        <p class="xp-menu-foot"><a href="mailto:lisandroalvo2@gmail.com">lisandroalvo2@gmail.com</a></p>
     </div>
-
-    <!-- Background canvas for particle field and mesh effects -->
-    <canvas id="background-canvas"></canvas>
-
-    <!-- Cursor interaction glow -->
-    <div class="cursor-glow" id="cursorGlow"></div>
-
-    <canvas id="particles-canvas"></canvas>
-
-    <!-- Navigation -->
-    <nav class="nav">
-        <a href="#hero">Home</a>
-        <a href="#about">About</a>
-        <a href="#work">Work</a>
-        <a href="#skills">Skills</a>
-        <a href="#education">Education</a>
-        <a href="#recognition">Recognition</a>
-        <a href="#contact">Contact</a>
-    </nav>
-
     <!-- Hero Section -->
-    <section class="hero-section" id="hero">
-        <div class="hero-container">
-            <div class="hero-content">
-                <div class="logo-container">
-                    <div class="logo-circle">
-                        <img src="Logo /Frame 8948606.svg" alt="Lisandro Alvo Logo">
-                    </div>
-                </div>
-
-                <h1 class="hero-name">Lisandro Alvo</h1>
-
+    <section class="hero-section xp-hero xs-hero" id="hero" data-env="#ff4f1a">
+        <div class="xs-stage">
+            <canvas class="xs-field" aria-hidden="true"></canvas>
+            <div class="xs-stage-meta">
+                <span>Lisandro Alvo &copy;<span data-year>2026</span></span>
+                <span>Product designer &amp; developer</span>
+                <span>Design &times; AI &times; Engineering</span>
+                <span>Working worldwide</span>
+            </div>
+            <h1 class="hero-name xs-name"><span>Lisandro</span> <span>Alvo</span></h1>
+            <div class="xs-stage-foot">
+                <p class="xs-stage-claim">Ideas in.<br><em>Working products out.</em></p>
+                <p class="xs-hint" aria-hidden="true"><span class="xs-hint-fine">Move to compile &middot; click to send a pulse</span><span class="xs-hint-touch">Touch to compile</span></p>
+                <a class="xs-stage-next" href="#work"><span>Index of work</span><span aria-hidden="true">&darr;</span></a>
+            </div>
+        </div>
+        <div class="xs-statement">
+            <div class="xp-hero-copy">
                 <div class="hero-intro">
                     <div class="hero-intro-kicker"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" stroke="currentColor" stroke-width="1.5"/></svg> <span>Human centered. <strong class="hero-ai-emphasis">AI</strong> enabled. Built end to end.</span></div>
                     <h2 class="hero-title">From your idea<span>to a working product.</span></h2>
@@ -1975,7 +1974,12 @@
                         <a id="hero-intro-next" class="hero-intro-next" href="mailto:lisandroalvo2@gmail.com?subject=Let%E2%80%99s%20build%20my%20product">Let’s talk about your product ↗</a>
                     </div>
                 </div>
-
+            </div>
+            <figure class="hero-visual xp-portrait xs-portrait">
+                <img src="My picture/profile-office.jpeg" alt="Lisandro Alvo at his design and development workspace" loading="lazy" decoding="async">
+                <figcaption><span>Fig. 01</span><span>The workbench: design, build, launch</span></figcaption>
+            </figure>
+            <div class="xp-hero-foot">
                 <div class="hero-stats">
                     <div class="stat-card">
                         <div class="stat-number">7+</div>
@@ -1990,24 +1994,211 @@
                         <div class="stat-label">Sectors</div>
                     </div>
                 </div>
-
                 <div class="hero-cta">
-                    <a href="#work" class="btn btn-primary">View My Work</a>
-                    <a href="mailto:lisandroalvo2@gmail.com" class="btn btn-secondary">Let's Connect</a>
-                </div>
-            </div>
-
-            <div class="hero-visual">
-                <div class="profile-blend">
-                    <img src="My picture/profile-office.jpeg" alt="Lisandro Alvo at his design and development workspace">
+                    <a href="#work" class="btn btn-primary" data-magnetic data-fill data-cursor="See the work"><span class="xp-mag-inner">View my work</span></a>
+                    <a href="mailto:lisandroalvo2@gmail.com" class="btn btn-secondary" data-magnetic data-fill><span class="xp-mag-inner">Let’s connect</span></a>
                 </div>
             </div>
         </div>
+    </section>
+    <div class="xp-marquee" aria-hidden="true"><div class="xp-marquee-track"><span>Product strategy</span><i></i><span>UX research</span><i></i><span>Interface design</span><i></i><span>Design systems</span><i></i><span>Web &amp; SaaS</span><i></i><span>Front-end</span><i></i><span>AI agents</span><i></i><span>Launch</span><i></i><span>Product strategy</span><i></i><span>UX research</span><i></i><span>Interface design</span><i></i><span>Design systems</span><i></i><span>Web &amp; SaaS</span><i></i><span>Front-end</span><i></i><span>AI agents</span><i></i><span>Launch</span><i></i></div></div>
 
-        <div class="scroll-indicator">
-            <span class="scroll-text">Scroll</span>
-            <div class="scroll-arrow"></div>
+    <section id="work" class="xw" data-env="#ff4f1a" aria-labelledby="work-title">
+        <div class="xw-head">
+            <h2 id="work-title" class="section-title">Index of work</h2>
+            <p class="xw-intro">Ten shipped products, from neighbourhood retail to clinical AI. Hover to preview, open to read the full case study.</p>
+            <div class="xw-modes" role="group" aria-label="How to view the work">
+                <button type="button" class="xw-mode" data-mode="index" aria-pressed="true">Index</button>
+                <button type="button" class="xw-mode" data-mode="exhibit" aria-pressed="false">Exhibition</button>
+            </div>
         </div>
+        <div class="xw-cols" aria-hidden="true"><span>No.</span><span>Project</span><span>Field</span><span>Discipline</span><span></span></div>
+        <ol class="xw-list">
+            <li class="xw-row" style="--acc:#e8462b">
+                <a class="xw-link" href="dek-noi-case-study.html" data-imgs="assets/dek-noi/overview-cover-small.webp|assets/dek-noi/inventory-small.webp" data-kind="phone" data-acc="#e8462b">
+                    <span class="xw-num">01</span>
+                    <span class="xw-name">Dek Noi Dashboard</span>
+                    <span class="xw-field">Retail operations</span>
+                    <span class="xw-disc">Product design · Full-stack</span>
+                    <span class="xw-line">Sales, stock, and ordering for a neighbourhood minimart.</span>
+                    <span class="xw-thumbs xw-thumbs--phone" aria-hidden="true"><img src="assets/dek-noi/overview-cover-small.webp" alt="" loading="lazy" decoding="async"><img src="assets/dek-noi/inventory-small.webp" alt="" loading="lazy" decoding="async"></span>
+                    <span class="xw-go" aria-hidden="true">&#8599;</span>
+                </a>
+            </li>
+            <li class="xw-row" style="--acc:#f2b632">
+                <a class="xw-link" href="dek-noi-rewards-case-study.html" data-imgs="assets/dek-noi-rewards/dashboard-cover-small.webp|assets/dek-noi-rewards/rewards-cover-small.webp" data-kind="phone" data-acc="#f2b632">
+                    <span class="xw-num">02</span>
+                    <span class="xw-name">Dek Noi Rewards</span>
+                    <span class="xw-field">Loyalty programme</span>
+                    <span class="xw-disc">Product design · Full-stack</span>
+                    <span class="xw-line">Receipts in, rewards out, for a neighbourhood minimart.</span>
+                    <span class="xw-thumbs xw-thumbs--phone" aria-hidden="true"><img src="assets/dek-noi-rewards/dashboard-cover-small.webp" alt="" loading="lazy" decoding="async"><img src="assets/dek-noi-rewards/rewards-cover-small.webp" alt="" loading="lazy" decoding="async"></span>
+                    <span class="xw-go" aria-hidden="true">&#8599;</span>
+                </a>
+            </li>
+            <li class="xw-row" style="--acc:#c9a46a">
+                <a class="xw-link" href="gifts-for-good-case-study.html" data-imgs="assets/gifts-for-good/dashboard-hd-preview.webp" data-kind="wide" data-acc="#c9a46a">
+                    <span class="xw-num">03</span>
+                    <span class="xw-name">Gifts for Good</span>
+                    <span class="xw-field">Gifting platform</span>
+                    <span class="xw-disc">UX/UI · Design systems · React</span>
+                    <span class="xw-line">Thoughtful gifting, from discovery to delivery.</span>
+                    <span class="xw-thumbs xw-thumbs--wide" aria-hidden="true"><img src="assets/gifts-for-good/dashboard-hd-preview.webp" alt="" loading="lazy" decoding="async"></span>
+                    <span class="xw-go" aria-hidden="true">&#8599;</span>
+                </a>
+            </li>
+            <li class="xw-row" style="--acc:#d4b25a">
+                <a class="xw-link" href="volindo-case-study.html" data-imgs="assets/volindo/search-hd-preview.webp" data-kind="wide" data-acc="#d4b25a">
+                    <span class="xw-num">04</span>
+                    <span class="xw-name">Volindo</span>
+                    <span class="xw-field">Travel platform</span>
+                    <span class="xw-disc">UX/UI · Development</span>
+                    <span class="xw-line">From hotel discovery to reservation management.</span>
+                    <span class="xw-thumbs xw-thumbs--wide" aria-hidden="true"><img src="assets/volindo/search-hd-preview.webp" alt="" loading="lazy" decoding="async"></span>
+                    <span class="xw-go" aria-hidden="true">&#8599;</span>
+                </a>
+            </li>
+            <li class="xw-row" style="--acc:#3fbfa4">
+                <a class="xw-link" href="mediary-case-study.html" data-imgs="assets/mediary/workspace-hd-preview.webp" data-kind="wide" data-acc="#3fbfa4">
+                    <span class="xw-num">05</span>
+                    <span class="xw-name">Mediary</span>
+                    <span class="xw-field">Healthcare AI</span>
+                    <span class="xw-disc">UX/UI · Product design</span>
+                    <span class="xw-line">A connected workspace for clinical documentation.</span>
+                    <span class="xw-thumbs xw-thumbs--wide" aria-hidden="true"><img src="assets/mediary/workspace-hd-preview.webp" alt="" loading="lazy" decoding="async"></span>
+                    <span class="xw-go" aria-hidden="true">&#8599;</span>
+                </a>
+            </li>
+            <li class="xw-row" style="--acc:#8fb3ff">
+                <a class="xw-link" href="bankshift-case-study.html" data-imgs="assets/bankshift/overview-small.webp|assets/bankshift/transfer-small.webp" data-kind="phone" data-acc="#8fb3ff">
+                    <span class="xw-num">06</span>
+                    <span class="xw-name">Bankshift</span>
+                    <span class="xw-field">Mobile banking</span>
+                    <span class="xw-disc">Design · Front-end</span>
+                    <span class="xw-line">Connected accounts and clearer everyday banking.</span>
+                    <span class="xw-thumbs xw-thumbs--phone" aria-hidden="true"><img src="assets/bankshift/overview-small.webp" alt="" loading="lazy" decoding="async"><img src="assets/bankshift/transfer-small.webp" alt="" loading="lazy" decoding="async"></span>
+                    <span class="xw-go" aria-hidden="true">&#8599;</span>
+                </a>
+            </li>
+            <li class="xw-row" style="--acc:#7fc46b">
+                <a class="xw-link" href="second-servings-case-study.html" data-imgs="assets/second-servings/overview-small.webp|assets/second-servings/pickups-small.webp" data-kind="phone" data-acc="#7fc46b">
+                    <span class="xw-num">07</span>
+                    <span class="xw-name">Second Servings</span>
+                    <span class="xw-field">Food-sharing app</span>
+                    <span class="xw-disc">UX/UI · Development</span>
+                    <span class="xw-line">Connecting surplus food with community pickups.</span>
+                    <span class="xw-thumbs xw-thumbs--phone" aria-hidden="true"><img src="assets/second-servings/overview-small.webp" alt="" loading="lazy" decoding="async"><img src="assets/second-servings/pickups-small.webp" alt="" loading="lazy" decoding="async"></span>
+                    <span class="xw-go" aria-hidden="true">&#8599;</span>
+                </a>
+            </li>
+            <li class="xw-row" style="--acc:#e3a07c">
+                <a class="xw-link" href="captain-case-study.html" data-imgs="assets/recovered/Mask%20group%20(2).png" data-kind="wide" data-acc="#e3a07c">
+                    <span class="xw-num">08</span>
+                    <span class="xw-name">Captain</span>
+                    <span class="xw-field">Skincare commerce</span>
+                    <span class="xw-disc">Brand identity · UX/UI</span>
+                    <span class="xw-line">A confident brand and a guided skincare journey.</span>
+                    <span class="xw-thumbs xw-thumbs--wide" aria-hidden="true"><img src="assets/recovered/Mask%20group%20(2).png" alt="" loading="lazy" decoding="async"></span>
+                    <span class="xw-go" aria-hidden="true">&#8599;</span>
+                </a>
+            </li>
+            <li class="xw-row" style="--acc:#e06a4a">
+                <a class="xw-link" href="kitchen-tune-up-case-study.html" data-imgs="assets/recovered/Large%20Desktop%20-%201440PX.png" data-kind="wide" data-acc="#e06a4a">
+                    <span class="xw-num">09</span>
+                    <span class="xw-name">Kitchen Tune-Up</span>
+                    <span class="xw-field">Responsive website</span>
+                    <span class="xw-disc">UX/UI · Development</span>
+                    <span class="xw-line">From renovation inspiration to the first conversation.</span>
+                    <span class="xw-thumbs xw-thumbs--wide" aria-hidden="true"><img src="assets/recovered/Large%20Desktop%20-%201440PX.png" alt="" loading="lazy" decoding="async"></span>
+                    <span class="xw-go" aria-hidden="true">&#8599;</span>
+                </a>
+            </li>
+            <li class="xw-row" style="--acc:#5fa8e8">
+                <a class="xw-link" href="travelers-case-study.html" data-imgs="assets/recovered/App%201.png|assets/recovered/HOME%2019.png" data-kind="phone" data-acc="#5fa8e8">
+                    <span class="xw-num">10</span>
+                    <span class="xw-name">Travelers</span>
+                    <span class="xw-field">Travel community app</span>
+                    <span class="xw-disc">Mobile front-end</span>
+                    <span class="xw-line">Travel discovery, community, and booking in one place.</span>
+                    <span class="xw-thumbs xw-thumbs--phone" aria-hidden="true"><img src="assets/recovered/App%201.png" alt="" loading="lazy" decoding="async"><img src="assets/recovered/HOME%2019.png" alt="" loading="lazy" decoding="async"></span>
+                    <span class="xw-go" aria-hidden="true">&#8599;</span>
+                </a>
+            </li>
+            <li class="xw-row xw-row--soon" style="--acc:#8b8a85">
+                <div class="xw-link" aria-disabled="true">
+                    <span class="xw-num">11</span>
+                    <span class="xw-name">Divelement</span>
+                    <span class="xw-field">Enterprise software</span>
+                    <span class="xw-disc">UX/UI · Enterprise</span>
+                    <span class="xw-line">Enterprise dashboard prototypes. Case study in progress.</span>
+                    <span class="xw-go xw-soon">Soon</span>
+                </div>
+            </li>
+        </ol>
+        <div class="xw-exhibit" hidden></div>
+        <div class="xw-preview" aria-hidden="true"><div class="xw-preview-inner"></div><span class="xw-preview-label"></span></div>
+
+        <!-- Behance CTA -->
+        <div class="xp-more">
+            <p class="xp-label">More projects</p>
+            <h3 class="xp-more-title">Want to see more<br>of my work?</h3>
+            <p class="xp-more-copy">Explore my complete portfolio on Behance, featuring UI/UX case studies, branding projects, and design experiments.</p>
+            <a class="xp-button" href="https://www.behance.net/lisandroalvo" target="_blank" rel="noopener noreferrer" data-magnetic data-fill data-cursor="Behance ↗"><span class="xp-mag-inner">Visit my Behance portfolio <span aria-hidden="true">↗</span></span></a>
+        </div>
+    </section>
+
+    <!-- Laboratory -->
+    <section id="lab" class="xl" data-env="#ff4f1a" aria-labelledby="lab-title">
+        <h2 id="lab-title" class="section-title">Laboratory</h2>
+        <p class="xl-intro">Two working pieces from the engine that runs this site. Not screenshots: change them and they answer back.</p>
+
+        <article class="xl-exp xl-brand" aria-labelledby="xl-brand-title">
+            <header class="xl-exp-head">
+                <span class="xl-exp-num">Exp. A</span>
+                <h3 id="xl-brand-title">Compile a brand</h3>
+                <p>Type a name. A mark, a palette, a type scale and ready-to-use design tokens are generated from it, the same way the hero compiles mine. Move across the mark to compile it.</p>
+            </header>
+            <div class="xl-brand-body">
+                <div class="xl-brand-input">
+                    <label for="xl-word">Brand name</label>
+                    <input id="xl-word" type="text" maxlength="12" value="Northwind" autocomplete="off" spellcheck="false">
+                    <div class="xl-brand-shuffle" role="group" aria-label="Character">
+                        <button type="button" data-tone="calm" aria-pressed="false">Calm</button>
+                        <button type="button" data-tone="bold" aria-pressed="true">Bold</button>
+                        <button type="button" data-tone="tech" aria-pressed="false">Technical</button>
+                    </div>
+                </div>
+                <div class="xl-brand-mark"><canvas aria-hidden="true"></canvas><p class="xl-brand-name" aria-live="polite"></p></div>
+                <div class="xl-brand-system">
+                    <ol class="xl-swatches" aria-label="Generated palette"></ol>
+                    <div class="xl-specimen"></div>
+                    <div class="xl-ui"><button type="button" class="xl-ui-btn">Get started</button><span class="xl-ui-chip">New</span><span class="xl-ui-field">name@company.com</span></div>
+                    <div class="xl-code-wrap"><pre class="xl-code" tabindex="0" aria-label="Generated CSS tokens"></pre><button type="button" class="xl-copy">Copy tokens</button></div>
+                </div>
+            </div>
+        </article>
+
+        <article class="xl-exp xl-spring" aria-labelledby="xl-spring-title">
+            <header class="xl-exp-head">
+                <span class="xl-exp-num">Exp. B</span>
+                <h3 id="xl-spring-title">Tune a spring</h3>
+                <p>Every movement on this site comes from physical springs, not fixed easing curves. Change stiffness and damping, drop the weight, and copy the result as a native CSS <code>linear()</code> easing.</p>
+            </header>
+            <div class="xl-spring-body">
+                <div class="xl-spring-controls">
+                    <label>Stiffness <output id="xl-k-out">170</output><input id="xl-k" type="range" min="40" max="600" value="170"></label>
+                    <label>Damping <output id="xl-d-out">18</output><input id="xl-d" type="range" min="4" max="60" value="18"></label>
+                    <div class="xl-presets" role="group" aria-label="Presets used on this site">
+                        <button type="button" data-k="380" data-d="30">Snappy</button>
+                        <button type="button" data-k="170" data-d="18">Soft</button>
+                        <button type="button" data-k="90" data-d="16">Lazy</button>
+                    </div>
+                    <button type="button" class="xl-drop">Drop the weight</button>
+                </div>
+                <div class="xl-spring-stage"><canvas aria-label="Spring curve and moving weight" role="img"></canvas></div>
+                <div class="xl-code-wrap"><pre class="xl-code xl-spring-code" tabindex="0" aria-label="Generated CSS easing"></pre><button type="button" class="xl-copy">Copy easing</button></div>
+            </div>
+        </article>
     </section>
 
     <!-- Trust By Section -->
@@ -2158,40 +2349,7 @@
     </section>
 
     <!-- Work Section -->
-    <section id="work">
-        <h2 class="section-title">Featured Work</h2>
-        <div class="projects-grid featured-consistent"><a href="dek-noi-case-study.html" class="project-card work-tile"><div class="work-preview mobile"><span class="work-type">Retail operations</span><div class="work-art"><span class="work-screen"><img src="assets/dek-noi/overview-cover-small.webp" alt="DEK NOI interface preview" loading="lazy" decoding="async"></span><span class="work-screen"><img src="assets/dek-noi/inventory-small.webp" alt="DEK NOI secondary interface" loading="lazy" decoding="async"></span></div><span class="work-number" aria-hidden="true">01</span></div><div class="work-copy"><h3>DEK NOI DASHBOARD</h3><p class="tagline">Sales, stock, and ordering for a neighbourhood minimart.</p><div class="work-bottom"><span class="work-role">Product design · Full-stack</span><span class="work-cta">Explore project <span aria-hidden="true">↗</span></span></div></div></a><a href="dek-noi-rewards-case-study.html" class="project-card work-tile"><div class="work-preview mobile"><span class="work-type">Loyalty programme</span><div class="work-art"><span class="work-screen"><img src="assets/dek-noi-rewards/dashboard-cover-small.webp" alt="DEK NOI REWARDS interface preview" loading="lazy" decoding="async"></span><span class="work-screen"><img src="assets/dek-noi-rewards/rewards-cover-small.webp" alt="DEK NOI REWARDS secondary interface" loading="lazy" decoding="async"></span></div><span class="work-number" aria-hidden="true">02</span></div><div class="work-copy"><h3>DEK NOI REWARDS</h3><p class="tagline">Receipts in, rewards out, for a neighbourhood minimart.</p><div class="work-bottom"><span class="work-role">Product design · Full-stack</span><span class="work-cta">Explore project <span aria-hidden="true">↗</span></span></div></div></a><a href="gifts-for-good-case-study.html" class="project-card work-tile"><div class="work-preview desktop"><span class="work-type">Gifting platform</span><div class="work-art"><span class="work-screen"><img src="assets/gifts-for-good/dashboard-hd-preview.webp" alt="GIFTS FOR GOOD interface preview" loading="lazy" decoding="async"></span></div><span class="work-number" aria-hidden="true">03</span></div><div class="work-copy"><h3>GIFTS FOR GOOD</h3><p class="tagline">Thoughtful gifting, from discovery to delivery.</p><div class="work-bottom"><span class="work-role">UX/UI · Design systems · React</span><span class="work-cta">Explore project <span aria-hidden="true">↗</span></span></div></div></a><a href="volindo-case-study.html" class="project-card work-tile"><div class="work-preview desktop"><span class="work-type">Travel platform</span><div class="work-art"><span class="work-screen"><img src="assets/volindo/search-hd-preview.webp" alt="VOLINDO interface preview" loading="lazy" decoding="async"></span></div><span class="work-number" aria-hidden="true">04</span></div><div class="work-copy"><h3>VOLINDO</h3><p class="tagline">From hotel discovery to reservation management.</p><div class="work-bottom"><span class="work-role">UX/UI · Development</span><span class="work-cta">Explore project <span aria-hidden="true">↗</span></span></div></div></a><a href="mediary-case-study.html" class="project-card work-tile"><div class="work-preview desktop"><span class="work-type">Healthcare AI</span><div class="work-art"><span class="work-screen"><img src="assets/mediary/workspace-hd-preview.webp" alt="MEDIARY interface preview" loading="lazy" decoding="async"></span></div><span class="work-number" aria-hidden="true">05</span></div><div class="work-copy"><h3>MEDIARY</h3><p class="tagline">A connected workspace for clinical documentation.</p><div class="work-bottom"><span class="work-role">UX/UI · Product design</span><span class="work-cta">Explore project <span aria-hidden="true">↗</span></span></div></div></a><a href="bankshift-case-study.html" class="project-card work-tile"><div class="work-preview mobile"><span class="work-type">Mobile banking</span><div class="work-art"><span class="work-screen"><img src="assets/bankshift/overview-small.webp" alt="BANKSHIFT interface preview" loading="lazy" decoding="async"></span><span class="work-screen"><img src="assets/bankshift/transfer-small.webp" alt="BANKSHIFT secondary interface" loading="lazy" decoding="async"></span></div><span class="work-number" aria-hidden="true">06</span></div><div class="work-copy"><h3>BANKSHIFT</h3><p class="tagline">Connected accounts and clearer everyday banking.</p><div class="work-bottom"><span class="work-role">Design · Front-end</span><span class="work-cta">Explore project <span aria-hidden="true">↗</span></span></div></div></a><a href="second-servings-case-study.html" class="project-card work-tile"><div class="work-preview mobile"><span class="work-type">Food-sharing app</span><div class="work-art"><span class="work-screen"><img src="assets/second-servings/overview-small.webp" alt="SECOND SERVINGS interface preview" loading="lazy" decoding="async"></span><span class="work-screen"><img src="assets/second-servings/pickups-small.webp" alt="SECOND SERVINGS secondary interface" loading="lazy" decoding="async"></span></div><span class="work-number" aria-hidden="true">07</span></div><div class="work-copy"><h3>SECOND SERVINGS</h3><p class="tagline">Connecting surplus food with community pickups.</p><div class="work-bottom"><span class="work-role">UX/UI · Development</span><span class="work-cta">Explore project <span aria-hidden="true">↗</span></span></div></div></a><a href="captain-case-study.html" class="project-card work-tile"><div class="work-preview captain"><span class="work-type">Skincare commerce</span><div class="work-art"><span class="work-screen"><img src="assets/recovered/Mask%20group%20(2).png" alt="CAPTAIN interface preview" loading="lazy" decoding="async"></span></div><span class="work-number" aria-hidden="true">08</span></div><div class="work-copy"><h3>CAPTAIN</h3><p class="tagline">A confident brand and a guided skincare journey.</p><div class="work-bottom"><span class="work-role">Brand identity · UX/UI</span><span class="work-cta">Explore project <span aria-hidden="true">↗</span></span></div></div></a><a href="kitchen-tune-up-case-study.html" class="project-card work-tile"><div class="work-preview desktop"><span class="work-type">Responsive website</span><div class="work-art"><span class="work-screen"><img src="assets/recovered/Large%20Desktop%20-%201440PX.png" alt="KITCHEN TUNE-UP interface preview" loading="lazy" decoding="async"></span></div><span class="work-number" aria-hidden="true">09</span></div><div class="work-copy"><h3>KITCHEN TUNE-UP</h3><p class="tagline">From renovation inspiration to the first conversation.</p><div class="work-bottom"><span class="work-role">UX/UI · Development</span><span class="work-cta">Explore project <span aria-hidden="true">↗</span></span></div></div></a><a href="travelers-case-study.html" class="project-card work-tile"><div class="work-preview mobile"><span class="work-type">Travel community app</span><div class="work-art"><span class="work-screen"><img src="assets/recovered/App%201.png" alt="TRAVELERS interface preview" loading="lazy" decoding="async"></span><span class="work-screen"><img src="assets/recovered/HOME%2019.png" alt="TRAVELERS secondary interface" loading="lazy" decoding="async"></span></div><span class="work-number" aria-hidden="true">10</span></div><div class="work-copy"><h3>TRAVELERS</h3><p class="tagline">Travel discovery, community, and booking in one place.</p><div class="work-bottom"><span class="work-role">Mobile front-end</span><span class="work-cta">Explore project <span aria-hidden="true">↗</span></span></div></div></a><article class="project-card work-tile work-upcoming"><div class="work-preview"><span class="work-type">Enterprise software</span><div class="work-coming"><span aria-hidden="true">↗</span><p>More work.<br>Coming into focus.</p><small>Case study in progress</small></div><span class="work-number" aria-hidden="true">11</span></div><div class="work-copy"><h3>DIVELEMENT</h3><p class="tagline">Enterprise dashboard prototypes.</p><div class="work-bottom"><span class="work-role">UX/UI · Enterprise</span><span class="work-cta">Coming soon</span></div></div></article></div>
-
-        <!-- Behance CTA -->
-        <div style="max-width: 900px; margin: 80px auto 0; text-align: center; padding: 60px 40px; background: linear-gradient(135deg, rgba(96, 165, 250, 0.05), rgba(139, 92, 246, 0.05)); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; position: relative; overflow: hidden;">
-            <div style="position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(96, 165, 250, 0.1) 0%, transparent 70%); animation: pulse 4s ease-in-out infinite;"></div>
-            <img src="Seemore.svg" alt="See More" style="position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; opacity: 0.6; z-index: 0; object-fit: contain; object-position: bottom;">
-            <div style="position: relative; z-index: 1;">
-                <div style="display: inline-block; padding: 8px 20px; background: rgba(24, 119, 242, 0.1); border: 1px solid rgba(24, 119, 242, 0.3); border-radius: 100px; margin-bottom: 24px;">
-                    <span style="color: #60A5FA; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em;">More Projects Available</span>
-                </div>
-                <h3 style="font-size: 2rem; font-weight: 700; color: #ffffff; margin-bottom: 16px; line-height: 1.3;">
-                    Want to see more of my work?
-                </h3>
-                <p style="font-size: 1.125rem; color: rgba(255, 255, 255, 0.7); max-width: 600px; margin: 0 auto 32px; line-height: 1.7;">
-                    Explore my complete portfolio on Behance—featuring UI/UX case studies, branding projects, and design experiments that push creative boundaries.
-                </p>
-                <a href="https://www.behance.net/lisandroalvo" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 12px; padding: 16px 32px; background: linear-gradient(135deg, #1877F2, #0E5DBF); border: 2px solid rgba(24, 119, 242, 0.3); border-radius: 12px; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 1rem; transition: all 0.3s ease; box-shadow: 0 8px 24px rgba(24, 119, 242, 0.2);">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M6.5 4.5h3.5c1.4 0 2.5 1.1 2.5 2.5s-1.1 2.5-2.5 2.5H6.5V4.5zm0 6.5h4c1.4 0 2.5 1.1 2.5 2.5s-1.1 2.5-2.5 2.5h-4V11zm13.5 2.5c0-2.5-1.6-4.5-4-5 1.4-.5 2.5-1.9 2.5-3.5C18.5 2.6 16.9 1 15 1H3v18h8.5c2.8 0 5-2.2 5-5 0-.3 0-.6-.1-.9.9-.7 1.6-1.8 1.6-3.1z"/>
-                    </svg>
-                    Visit My Behance Portfolio
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <style>
-        @keyframes pulse {
-            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.5; }
-            50% { transform: scale(1.1) rotate(180deg); opacity: 0.8; }
-        }
-    </style>
+    
 
     <!-- Skills Section -->
     <section id="skills" class="skills-explorer" aria-labelledby="skills-title">
@@ -2477,541 +2635,13 @@
     </section>
 
     <!-- Footer -->
-    <footer>
-        <p>© 2024 Lisandro Alvo. All rights reserved.</p>
+    <footer class="xp-footer">
+        <p class="xp-label">Next step</p>
+        <a class="xp-footer-call" href="mailto:lisandroalvo2@gmail.com?subject=Let%E2%80%99s%20build%20something" data-cursor="Write to me"><span class="xp-footer-line">Let’s build</span> <span class="xp-footer-line">what’s next.</span></a>
+        <div class="xp-footer-bar"><p>© <span data-year>2026</span> Lisandro Alvo</p><p>Designed and built by hand. No templates.</p><a href="#hero">Back to top ↑</a></div>
     </footer>
 
     <script>
-        // ===== ADVANCED BACKGROUND CANVAS SYSTEM =====
-        const bgCanvas = document.getElementById('background-canvas');
-        const bgCtx = bgCanvas.getContext('2d');
-        const cursorGlow = document.getElementById('cursorGlow');
-
-        bgCanvas.width = window.innerWidth;
-        bgCanvas.height = window.innerHeight;
-
-        // Global mouse tracking
-        const globalMouse = {
-            x: window.innerWidth / 2,
-            y: window.innerHeight / 2,
-            vx: 0,
-            vy: 0,
-            lastX: window.innerWidth / 2,
-            lastY: window.innerHeight / 2,
-            isMoving: false
-        };
-
-        // Cursor glow effect
-        document.addEventListener('mousemove', (e) => {
-            globalMouse.vx = e.clientX - globalMouse.lastX;
-            globalMouse.vy = e.clientY - globalMouse.lastY;
-            globalMouse.lastX = globalMouse.x;
-            globalMouse.lastY = globalMouse.y;
-            globalMouse.x = e.clientX;
-            globalMouse.y = e.clientY;
-            globalMouse.isMoving = true;
-
-            // Update cursor glow position
-            cursorGlow.style.left = e.clientX + 'px';
-            cursorGlow.style.top = e.clientY + 'px';
-            cursorGlow.style.opacity = '1';
-        });
-
-        document.addEventListener('mouseleave', () => {
-            cursorGlow.style.opacity = '0';
-            globalMouse.isMoving = false;
-        });
-
-        // Background particle field
-        class BgParticle {
-            constructor() {
-                this.reset();
-                this.x = Math.random() * bgCanvas.width;
-                this.y = Math.random() * bgCanvas.height;
-            }
-
-            reset() {
-                this.baseX = Math.random() * bgCanvas.width;
-                this.baseY = Math.random() * bgCanvas.height;
-                this.x = this.baseX;
-                this.y = this.baseY;
-                this.vx = 0;
-                this.vy = 0;
-                this.size = Math.random() * 2 + 0.5;
-                this.speedX = (Math.random() - 0.5) * 0.3;
-                this.speedY = (Math.random() - 0.5) * 0.3;
-                this.color = Math.random() > 0.5 ?
-                    `rgba(96, 165, 250, ${Math.random() * 0.4 + 0.3})` :
-                    `rgba(139, 92, 246, ${Math.random() * 0.4 + 0.3})`;
-                this.connectionRadius = 250;
-                this.life = Math.random();
-                this.lifeSpeed = Math.random() * 0.005 + 0.002;
-            }
-
-            update() {
-                // Gentle drift
-                this.x += this.speedX;
-                this.y += this.speedY;
-
-                // Life cycle for twinkling
-                this.life += this.lifeSpeed;
-                if (this.life > 1) this.life = 0;
-
-                // Mouse interaction - stronger repulsion with elastic bounce
-                const dx = this.x - globalMouse.x;
-                const dy = this.y - globalMouse.y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-                const interactionRadius = 300;
-
-                if (distance < interactionRadius && globalMouse.isMoving) {
-                    const force = (interactionRadius - distance) / interactionRadius;
-                    const angle = Math.atan2(dy, dx);
-
-                    // Strong push away from cursor
-                    const pushForce = force * 25;
-                    this.vx += Math.cos(angle) * pushForce;
-                    this.vy += Math.sin(angle) * pushForce;
-
-                    // Add perpendicular swirl based on mouse velocity
-                    const swirl = force * 3;
-                    this.vx += globalMouse.vy * 0.1 * swirl;
-                    this.vy += -globalMouse.vx * 0.1 * swirl;
-                }
-
-                // Apply velocity with friction
-                this.x += this.vx;
-                this.y += this.vy;
-                this.vx *= 0.85;
-                this.vy *= 0.85;
-
-                // Elastic return to base position
-                const returnDx = this.baseX - this.x;
-                const returnDy = this.baseY - this.y;
-                this.vx += returnDx * 0.002;
-                this.vy += returnDy * 0.002;
-
-                // Wrap around edges
-                if (this.x < 0) this.x = bgCanvas.width;
-                if (this.x > bgCanvas.width) this.x = 0;
-                if (this.y < 0) this.y = bgCanvas.height;
-                if (this.y > bgCanvas.height) this.y = 0;
-            }
-
-            draw() {
-                const alpha = Math.sin(this.life * Math.PI) * 0.5 + 0.5;
-
-                bgCtx.beginPath();
-                bgCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                bgCtx.fillStyle = this.color.replace(/[\d.]+\)$/g, `${alpha * 0.6})`);
-                bgCtx.fill();
-            }
-        }
-
-        // Create background particles
-        const bgParticles = [];
-        const bgParticleCount = 150;
-        for (let i = 0; i < bgParticleCount; i++) {
-            bgParticles.push(new BgParticle());
-        }
-
-        // Mesh network connections
-        function drawBgMesh() {
-            for (let i = 0; i < bgParticles.length; i++) {
-                for (let j = i + 1; j < bgParticles.length; j++) {
-                    const dx = bgParticles[i].x - bgParticles[j].x;
-                    const dy = bgParticles[i].y - bgParticles[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < 200) {
-                        const opacity = (1 - distance / 200) * 0.15;
-
-                        bgCtx.beginPath();
-                        bgCtx.moveTo(bgParticles[i].x, bgParticles[i].y);
-                        bgCtx.lineTo(bgParticles[j].x, bgParticles[j].y);
-                        bgCtx.strokeStyle = `rgba(96, 165, 250, ${opacity})`;
-                        bgCtx.lineWidth = 0.5;
-                        bgCtx.stroke();
-                    }
-                }
-            }
-        }
-
-        // Cursor interaction field visualization
-        function drawCursorField() {
-            if (!globalMouse.isMoving) return;
-
-            // Draw expanding waves from cursor
-            for (let i = 0; i < 3; i++) {
-                const time = Date.now() * 0.001;
-                const radius = 100 + Math.sin(time + i * 2) * 80;
-                const gradient = bgCtx.createRadialGradient(
-                    globalMouse.x, globalMouse.y, 0,
-                    globalMouse.x, globalMouse.y, radius
-                );
-                gradient.addColorStop(0, 'rgba(139, 92, 246, 0.1)');
-                gradient.addColorStop(0.5, 'rgba(96, 165, 250, 0.05)');
-                gradient.addColorStop(1, 'transparent');
-
-                bgCtx.beginPath();
-                bgCtx.arc(globalMouse.x, globalMouse.y, radius, 0, Math.PI * 2);
-                bgCtx.fillStyle = gradient;
-                bgCtx.fill();
-            }
-
-            // Draw connections to nearby particles
-            bgParticles.forEach(particle => {
-                const dx = globalMouse.x - particle.x;
-                const dy = globalMouse.y - particle.y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-
-                if (distance < 250) {
-                    const opacity = Math.pow(1 - distance / 250, 2) * 0.4;
-                    bgCtx.beginPath();
-                    bgCtx.moveTo(particle.x, particle.y);
-                    bgCtx.lineTo(globalMouse.x, globalMouse.y);
-                    bgCtx.strokeStyle = `rgba(139, 92, 246, ${opacity})`;
-                    bgCtx.lineWidth = 2;
-                    bgCtx.stroke();
-                }
-            });
-        }
-
-        // Background animation loop
-        function animateBg() {
-            // Fade trail for smooth motion
-            bgCtx.fillStyle = 'rgba(10, 14, 26, 0.08)';
-            bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
-
-            // Update and draw particles
-            bgParticles.forEach(particle => {
-                particle.update();
-                particle.draw();
-            });
-
-            // Draw mesh connections
-            drawBgMesh();
-
-            // Draw cursor interaction field
-            drawCursorField();
-
-            requestAnimationFrame(animateBg);
-        }
-
-        // Handle resize
-        window.addEventListener('resize', () => {
-            bgCanvas.width = window.innerWidth;
-            bgCanvas.height = window.innerHeight;
-            bgParticles.forEach(p => p.reset());
-        });
-
-        // Start background animation
-        animateBg();
-
-        // ===== PARTICLE CANVAS (EXISTING) =====
-        const canvas = document.getElementById('particles-canvas');
-        const ctx = canvas.getContext('2d');
-
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        // Enable high quality rendering
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-
-        let mouse = {
-            x: null,
-            y: null,
-            radius: 200,
-            trail: []
-        };
-
-        let time = 0;
-
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            particles.forEach(p => {
-                p.baseX = Math.random() * canvas.width;
-                p.baseY = Math.random() * canvas.height;
-                p.x = p.baseX;
-                p.y = p.baseY;
-            });
-        });
-
-        window.addEventListener('mousemove', (e) => {
-            mouse.x = e.x;
-            mouse.y = e.y;
-
-            // Add to mouse trail
-            mouse.trail.push({ x: e.x, y: e.y, time: Date.now() });
-            if (mouse.trail.length > 20) mouse.trail.shift();
-        });
-
-        window.addEventListener('mouseleave', () => {
-            mouse.x = null;
-            mouse.y = null;
-            mouse.trail = [];
-        });
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.baseX = this.x;
-                this.baseY = this.y;
-                this.vx = (Math.random() - 0.5) * 0.6;
-                this.vy = (Math.random() - 0.5) * 0.6;
-                this.velocity = { x: 0, y: 0 };
-                this.friction = 0.92;
-                this.radius = Math.random() * 3 + 1.5;
-                this.color = Math.random() > 0.5 ? '#60A5FA' : '#8B5CF6';
-                this.pulsePhase = Math.random() * Math.PI * 2;
-                this.orbitAngle = Math.random() * Math.PI * 2;
-                this.orbitSpeed = (Math.random() - 0.5) * 0.002;
-                this.wobblePhase = Math.random() * Math.PI * 2;
-            }
-
-            update() {
-                // Apply friction to velocity
-                this.velocity.x *= this.friction;
-                this.velocity.y *= this.friction;
-
-                // Liquid-like wobble effect
-                this.wobblePhase += 0.03;
-                const wobbleX = Math.sin(this.wobblePhase) * 0.5;
-                const wobbleY = Math.cos(this.wobblePhase * 0.7) * 0.5;
-
-                // Mouse interaction with fluid dynamics
-                if (mouse.x != null && mouse.y != null) {
-                    const dx = mouse.x - this.x;
-                    const dy = mouse.y - this.y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < mouse.radius) {
-                        const angle = Math.atan2(dy, dx);
-                        const force = (mouse.radius - distance) / mouse.radius;
-
-                        // Liquid-like repulsion with wave propagation
-                        const liquidForce = Math.pow(force, 1.5) * 15;
-                        this.velocity.x -= Math.cos(angle) * liquidForce;
-                        this.velocity.y -= Math.sin(angle) * liquidForce;
-
-                        // Orbital swirl effect around cursor
-                        const tangentAngle = angle + Math.PI / 2;
-                        const swirl = force * 5;
-                        this.velocity.x += Math.cos(tangentAngle) * swirl;
-                        this.velocity.y += Math.sin(tangentAngle) * swirl;
-                    }
-                }
-
-                // Attraction back to base position (elastic restoration)
-                const dxBase = this.baseX - this.x;
-                const dyBase = this.baseY - this.y;
-                const distanceToBase = Math.sqrt(dxBase * dxBase + dyBase * dyBase);
-
-                if (distanceToBase > 1) {
-                    const restoreForce = distanceToBase * 0.003;
-                    this.velocity.x += dxBase * restoreForce;
-                    this.velocity.y += dyBase * restoreForce;
-                }
-
-                // Apply velocity
-                this.x += this.velocity.x + this.vx + wobbleX;
-                this.y += this.velocity.y + this.vy + wobbleY;
-
-                // Soft boundaries with damping
-                const margin = 50;
-                if (this.x < margin) {
-                    this.x = margin;
-                    this.velocity.x *= -0.5;
-                } else if (this.x > canvas.width - margin) {
-                    this.x = canvas.width - margin;
-                    this.velocity.x *= -0.5;
-                }
-                if (this.y < margin) {
-                    this.y = margin;
-                    this.velocity.y *= -0.5;
-                } else if (this.y > canvas.height - margin) {
-                    this.y = canvas.height - margin;
-                    this.velocity.y *= -0.5;
-                }
-
-                // Smooth pulsing
-                this.pulsePhase += 0.015;
-                this.orbitAngle += this.orbitSpeed;
-            }
-
-            draw() {
-                const pulse = Math.sin(this.pulsePhase) * 0.3 + 1;
-                const currentRadius = this.radius * pulse;
-
-                // Multi-layer glow for liquid effect
-                for (let i = 3; i > 0; i--) {
-                    const glowRadius = currentRadius * (2 + i * 1.5);
-                    const gradient = ctx.createRadialGradient(
-                        this.x, this.y, 0,
-                        this.x, this.y, glowRadius
-                    );
-
-                    const alpha = 0.15 / i;
-                    gradient.addColorStop(0, hexToRgba(this.color, alpha));
-                    gradient.addColorStop(1, 'transparent');
-
-                    ctx.beginPath();
-                    ctx.arc(this.x, this.y, glowRadius, 0, Math.PI * 2);
-                    ctx.fillStyle = gradient;
-                    ctx.fill();
-                }
-
-                // Core particle with soft edge
-                const coreGradient = ctx.createRadialGradient(
-                    this.x, this.y, 0,
-                    this.x, this.y, currentRadius
-                );
-                coreGradient.addColorStop(0, this.color);
-                coreGradient.addColorStop(0.7, this.color);
-                coreGradient.addColorStop(1, this.color.replace(')', ', 0)').replace('rgb', 'rgba'));
-
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, currentRadius, 0, Math.PI * 2);
-                ctx.fillStyle = coreGradient;
-                ctx.shadowBlur = 15;
-                ctx.shadowColor = this.color;
-                ctx.fill();
-                ctx.shadowBlur = 0;
-            }
-        }
-
-        const particles = [];
-        const particleCount = 120;
-
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
-        }
-
-        function drawFluidConnections() {
-            // Particle to particle connections with bezier curves
-            for (let i = 0; i < particles.length; i++) {
-                for (let j = i + 1; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < 200) {
-                        const opacity = Math.pow(1 - distance / 200, 2);
-
-                        // Control point for bezier curve (creates flowing lines)
-                        const cpx = (particles[i].x + particles[j].x) / 2 + Math.sin(time * 0.001 + i + j) * 20;
-                        const cpy = (particles[i].y + particles[j].y) / 2 + Math.cos(time * 0.001 + i + j) * 20;
-
-                        // Gradient along the curve
-                        const gradient = ctx.createLinearGradient(
-                            particles[i].x, particles[i].y,
-                            particles[j].x, particles[j].y
-                        );
-                        gradient.addColorStop(0, hexToRgba(particles[i].color, opacity * 0.4));
-                        gradient.addColorStop(0.5, `rgba(139, 92, 246, ${opacity * 0.5})`);
-                        gradient.addColorStop(1, hexToRgba(particles[j].color, opacity * 0.4));
-
-                        ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.quadraticCurveTo(cpx, cpy, particles[j].x, particles[j].y);
-                        ctx.strokeStyle = gradient;
-                        ctx.lineWidth = opacity * 1.5;
-                        ctx.stroke();
-                    }
-                }
-            }
-        }
-
-        function drawMouseInteraction() {
-            if (mouse.x != null && mouse.y != null) {
-                // Draw mouse trail with fade
-                for (let i = 0; i < mouse.trail.length - 1; i++) {
-                    const alpha = i / mouse.trail.length;
-                    const point = mouse.trail[i];
-                    const nextPoint = mouse.trail[i + 1];
-
-                    ctx.beginPath();
-                    ctx.moveTo(point.x, point.y);
-                    ctx.lineTo(nextPoint.x, nextPoint.y);
-                    ctx.strokeStyle = `rgba(139, 92, 246, ${alpha * 0.3})`;
-                    ctx.lineWidth = 3 * alpha;
-                    ctx.stroke();
-                }
-
-                // Dynamic connections to nearby particles
-                particles.forEach(particle => {
-                    const dx = mouse.x - particle.x;
-                    const dy = mouse.y - particle.y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < mouse.radius) {
-                        const opacity = Math.pow(1 - distance / mouse.radius, 2);
-
-                        // Flowing connection with curve
-                        const cpx = (mouse.x + particle.x) / 2 + Math.sin(time * 0.002) * 30;
-                        const cpy = (mouse.y + particle.y) / 2 + Math.cos(time * 0.002) * 30;
-
-                        const gradient = ctx.createLinearGradient(
-                            particle.x, particle.y,
-                            mouse.x, mouse.y
-                        );
-                        gradient.addColorStop(0, hexToRgba(particle.color, opacity * 0.3));
-                        gradient.addColorStop(1, `rgba(139, 92, 246, ${opacity * 0.6})`);
-
-                        ctx.beginPath();
-                        ctx.moveTo(particle.x, particle.y);
-                        ctx.quadraticCurveTo(cpx, cpy, mouse.x, mouse.y);
-                        ctx.strokeStyle = gradient;
-                        ctx.lineWidth = opacity * 2;
-                        ctx.stroke();
-                    }
-                });
-
-                // Pulsing cursor glow with waves
-                for (let i = 3; i > 0; i--) {
-                    const waveRadius = mouse.radius * (0.5 + Math.sin(time * 0.003 + i) * 0.2);
-                    const gradient = ctx.createRadialGradient(
-                        mouse.x, mouse.y, 0,
-                        mouse.x, mouse.y, waveRadius
-                    );
-                    gradient.addColorStop(0, `rgba(139, 92, 246, ${0.08 / i})`);
-                    gradient.addColorStop(0.5, `rgba(96, 165, 250, ${0.05 / i})`);
-                    gradient.addColorStop(1, 'transparent');
-
-                    ctx.fillStyle = gradient;
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                }
-            }
-        }
-
-        // Convert '#RRGGBB' to an rgba() string with the given alpha
-        function hexToRgba(hex, alpha) {
-            const [r, g, b] = [1, 3, 5].map(n => parseInt(hex.slice(n, n + 2), 16));
-            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-        }
-
-        function animate() {
-            // Fade trail instead of clear for smoother motion
-            ctx.fillStyle = 'rgba(10, 14, 26, 0.15)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            time++;
-
-            particles.forEach(particle => {
-                particle.update();
-                particle.draw();
-            });
-
-            drawFluidConnections();
-            drawMouseInteraction();
-
-            requestAnimationFrame(animate);
-        }
-
-        animate();
-
         // ===== CONTACT FORM SUBMISSION =====
         async function handleSubmit(event) {
             event.preventDefault();
@@ -3075,5 +2705,7 @@
     <script src="assets/company-map.js?v=2"></script>
     <script src="assets/hero-intro.js?v=3"></script>
 <script src="assets/skills-explorer.js?v=3"></script>
-<script src="assets/shared/reading-progress.js?v=1"></script></body>
+<script src="assets/shared/reading-progress.js?v=1"></script>
+<script type="module" src="assets/experience/home.js?v=2"></script>
+<script type="module" src="assets/experience/studio.js?v=11"></script></body>
 </html>
