@@ -1,7 +1,7 @@
 /* ==========================================================================
    case-world.js — enters a project as a scene of the same world.
    Classic script in <head>: marks the document before first paint, sets the
-   project accent, then lazily mounts a quiet glyph scene of the project name
+   project accent, then lazily mounts the 3D world framed on the project's monolith
    and makes "back" return to the exact place the visitor left on the index.
    ========================================================================== */
 (() => {
@@ -32,28 +32,7 @@
   const mount = () => {
     const first = document.querySelector('header a[href^="index.html"]');
     if (first && /back|featured|lisandro/i.test(first.textContent)) first.textContent = '← Index of work';
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    import('./glyph-field.js?v=7').then(({ GlyphField }) => {
-      const canvas = document.createElement('canvas');
-      canvas.className = 'xs-world'; canvas.setAttribute('aria-hidden', 'true');
-      document.body.prepend(canvas);
-      const narrow = innerWidth < 700, lines = NAME[file] || ['WORK'];
-      const field = new GlyphField(canvas, {
-        host: document, lines, indent: lines.map((_, i) => i * .1),
-        span: narrow ? [0, 1] : [.42, 1], top: narrow ? .6 : .18, bottom: narrow ? .95 : .9, stretch: 2.4,
-        level: .16, accent: acc, cell: narrow ? 7 : 11, lens: narrow ? 70 : 120, autopilot: false, ambient: false,
-      });
-      let raf = 0;
-      addEventListener('scroll', () => {
-        if (raf) return;
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          const p = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
-          field.drift = (p - .3) * innerHeight * .5; field.dirty = true;
-        });
-      }, { passive: true });
-      addEventListener('pagehide', (ev) => { if (!ev.persisted) field.destroy(); });
-    }).catch((err) => console.warn(err));
+    import('../beyond/case.js?v=5').then((m) => m.mountWorld({ file: location.pathname.split('/').pop() })).catch((err) => console.warn(err));
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true }); else mount();
 })();

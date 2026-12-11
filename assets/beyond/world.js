@@ -235,7 +235,7 @@ const PANEL_FS = /* glsl */`
 const POST_FS = /* glsl */`
   uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uRes; uniform float uTime;
   uniform float uDof; uniform float uFocus; uniform float uDim; uniform float uFade; uniform vec2 uSun; uniform float uSunVis;
-  uniform float uNear; uniform float uFar; uniform vec3 uSunCol;
+  uniform float uNear; uniform float uFar; uniform vec3 uSunCol; uniform float uChroma;
   varying vec2 vUv;
   float lin(float d){ float z=d*2.-1.; return 2.*uNear*uFar/(uFar+uNear-z*(uFar-uNear)); }
   float h12(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
@@ -251,8 +251,8 @@ const POST_FS = /* glsl */`
     } else c = texture2D(tColor, uv).rgb;
     // slight chromatic fringe at the edges
     vec2 dc = uv-.5; float e = dot(dc,dc);
-    c.r = mix(c.r, texture2D(tColor, uv - dc*e*.012).r, .6);
-    c.b = mix(c.b, texture2D(tColor, uv + dc*e*.012).b, .6);
+    c.r = mix(c.r, texture2D(tColor, uv - dc*e*.012).r, .6*uChroma);
+    c.b = mix(c.b, texture2D(tColor, uv + dc*e*.012).b, .6*uChroma);
     // anamorphic streak and glare from the emerging star
     if (uSunVis > 0.) {
       vec2 s = uv - uSun; s.x *= uRes.x/uRes.y;
@@ -340,7 +340,7 @@ export class World extends EventTarget {
     this.pointer = new THREE.Vector2(0, 0); this.pSmooth = new THREE.Vector2();
     this.wellTarget = 0; this.wellPos = new THREE.Vector2(0, -8);
     this.dim = 0; this.dimTarget = 0; this.fade = 0; this.dof = this.mode === 'backdrop' ? .9 : 0; this.focusDist = 18;
-    this.flight = null;
+    this.flight = null; this.focusI = -1;
 
     this.resize();
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas);
@@ -457,7 +457,7 @@ export class World extends EventTarget {
     this.archShadows = [];
     // the vessel: a vast lens hovering over the far dunes
     const vessel = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), this.#stone('#121110', .28, .55));
-    vessel.scale.set(13, 31, 3.2); vessel.position.set(-62, 27, -118); vessel.rotation.set(.04, .55, .18);
+    vessel.scale.set(20, 46, 4.6); vessel.position.set(-120, 44, -230); vessel.rotation.set(.04, .5, .14);
     this.vessel = vessel; this.scene.add(vessel);
 
     // the portal: a freestanding doorway with light inside it
@@ -509,7 +509,7 @@ export class World extends EventTarget {
     this.postMat = new THREE.ShaderMaterial({
       uniforms: { tColor: { value: rt.texture }, tDepth: { value: rt.depthTexture }, uRes: { value: new THREE.Vector2() },
         uTime: this.shared.uTime, uDof: { value: 0 }, uFocus: { value: 18 }, uDim: { value: 0 }, uFade: { value: 0 },
-        uSun: { value: new THREE.Vector2() }, uSunVis: { value: 0 }, uNear: { value: .1 }, uFar: { value: 1600 }, uSunCol: { value: this.sunCol } },
+        uSun: { value: new THREE.Vector2() }, uSunVis: { value: 0 }, uNear: { value: .1 }, uFar: { value: 1600 }, uSunCol: { value: this.sunCol }, uChroma: { value: this.mode === 'backdrop' ? 0 : 1 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
       fragmentShader: POST_FS, depthTest: false, depthWrite: false, toneMapped: true,
     });
@@ -601,8 +601,13 @@ export class World extends EventTarget {
       const d = this.drag; this.drag = null;
       this.dispatchEvent(new CustomEvent('grab', { detail: false }));
       if (d.moved < 8 && performance.now() - d.t < 450) {
-        if (this.hover >= 0) this.dispatchEvent(new CustomEvent('select', { detail: this.hover }));
-        else this.pulseAt(this.pointer.x, this.pointer.y);
+        // pick right now: on touch there was no hover before the tap
+        const r = c.getBoundingClientRect();
+        const nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = -((e.clientY - r.top) / r.height) * 2 + 1;
+        this.ray.setFromCamera({ x: nx, y: ny }, this.camera);
+        const hit = this.pickables && this.ray.intersectObjects(this.pickables, false)[0];
+        if (hit) { this.setHover(hit.object.userData.slab); this.dispatchEvent(new CustomEvent('select', { detail: hit.object.userData.slab })); }
+        else this.pulseAt(nx, ny);
       }
     };
     host.addEventListener('pointerup', up); host.addEventListener('pointercancel', up);
@@ -627,8 +632,9 @@ export class World extends EventTarget {
   setPose(name) { this.pose = name; }
   POSES = {
     home: null,
+    gate: { pos: [3, 9, 34], tgt: [-2, 5, -40] },
     work: { pos: [0, 3.2, 2], tgt: [0, 3.6, -22] },
-    lab: { pos: [-14, 3.2, -10], tgt: [-62, 22, -118] },
+    lab: { pos: [-14, 3.2, -10], tgt: [-120, 40, -230] },
     clients: { pos: [10, 7, 6], tgt: [-10, 2, -40] },
     reach: { pos: [0, 16, 14], tgt: [0, 0, -40] },
     about: { pos: [22, 2.4, -30], tgt: [44, 8, -58] },
@@ -654,6 +660,36 @@ export class World extends EventTarget {
       this.flight = { t0: this.time, ms: ms / 1000, p0: this.camPos.clone(), t0v: this.camTgt.clone(), p1: end, t1: tgt, res };
       this.focusDist = this.camPos.distanceTo(tgt);
     });
+  }
+
+  #closeUp(i) {
+    const g = this.slabs[i], kk = g.userData.k;
+    const n = new THREE.Vector3(0, 0, 1).applyQuaternion(g.quaternion);
+    const tgt = g.localToWorld(new THREE.Vector3(0, kk.py, .31));
+    return { n, tgt };
+  }
+  homePose() {
+    const s = Math.sin(this.yaw), co = Math.cos(this.yaw), R = this.arcR || 22;
+    return { pos: new THREE.Vector3(s * -5, 1.75, co * 5), tgt: new THREE.Vector3(s * R, 4.4, -co * R) };
+  }
+  /* the entrance: a slow descent from the establishing shot to eye level */
+  intro(ms = 3600) {
+    this.pose = 'home';
+    if (this.reduced) return;
+    const h = this.homePose();
+    this.flight = { t0: this.time, ms: ms / 1000, p0: this.camPos.clone(), t0v: this.camTgt.clone(), p1: h.pos, t1: h.tgt, res: () => {}, clear: true, keepDof: true };
+  }
+  /* the work index points the camera at a monolith */
+  focusSlab(i) {
+    this.focusI = i; this.focusSlabActive = i >= 0;
+    this.setHover(i);
+  }
+  /* coming back from a case study: start inside the monolith, then pull back */
+  startAt(i) {
+    if (!this.slabs[i] || this.reduced) return;
+    const { n, tgt } = this.#closeUp(i);
+    this.camPos.copy(tgt).add(n.clone().multiplyScalar(3)); this.camTgt.copy(tgt);
+    this.slabs[i].userData.on = 1; this.dof = .8; this.focusDist = 3;
   }
 
   /* ---------------------------------------------------------- frame loop */
@@ -698,7 +734,13 @@ export class World extends EventTarget {
     this.pSmooth.x = damp(this.pSmooth.x, this.pointer.x, 3, dt); this.pSmooth.y = damp(this.pSmooth.y, this.pointer.y, 3, dt);
 
     let dp, dtg;
-    const pose = this.POSES[this.pose];
+    let pose = this.POSES[this.pose];
+    if (this.focusI >= 0 && this.slabs[this.focusI]) {
+      const { n, tgt } = this.#closeUp(this.focusI);
+      const right = new THREE.Vector3().crossVectors(n.clone().negate(), new THREE.Vector3(0, 1, 0)).normalize();
+      const t2 = tgt.clone().addScaledVector(right, -(this.focusShift || 0));
+      pose = { pos: tgt.clone().add(n.clone().multiplyScalar(this.focusDistance || (this.mobile ? 13 : 10.5))).add(new THREE.Vector3(0, -.6 + (this.rise || 0), 0)).toArray(), tgt: t2.toArray() };
+    }
     if (!pose) {
       const s = Math.sin(this.yaw), co = Math.cos(this.yaw);
       const R = this.arcR || 22;
@@ -714,8 +756,9 @@ export class World extends EventTarget {
     if (this.flight) {
       const f = this.flight, k = clamp((this.time - f.t0) / f.ms, 0, 1), e = ease(k);
       this.camPos.lerpVectors(f.p0, f.p1, e); this.camTgt.lerpVectors(f.t0v, f.t1, e);
-      this.dof = damp(this.dof, .9, 3, dt); this.focusDist = this.camPos.distanceTo(f.t1);
-      if (k >= 1 && !f.done) { f.done = true; f.res(); }
+      if (!f.keepDof) { this.dof = damp(this.dof, .9, 3, dt); this.focusDist = this.camPos.distanceTo(f.t1); }
+      else if (this.mode !== 'backdrop') this.dof = damp(this.dof, 0, 3, dt);
+      if (k >= 1 && !f.done) { f.done = true; f.res(); if (f.clear) this.flight = null; }
     } else {
       this.camPos.x = damp(this.camPos.x, dp.x, lam, dt); this.camPos.y = damp(this.camPos.y, dp.y, lam, dt); this.camPos.z = damp(this.camPos.z, dp.z, lam, dt);
       this.camTgt.x = damp(this.camTgt.x, dtg.x, lam * 1.2, dt); this.camTgt.y = damp(this.camTgt.y, dtg.y, lam * 1.2, dt); this.camTgt.z = damp(this.camTgt.z, dtg.z, lam * 1.2, dt);
@@ -748,7 +791,7 @@ export class World extends EventTarget {
       const n = new THREE.Vector3(0, 0, 1).applyQuaternion(g.quaternion);
       if (i < 12) this.glowU[i].set(g.position.x + n.x * 2.6, g.position.z + n.z * 2.6, .05 + u.on * 1.1, 0);
     });
-    this.vessel.position.y = 27 + Math.sin(this.time * .18) * 1.2; this.vessel.rotation.y = .55 + Math.sin(this.time * .05) * .06;
+    this.vessel.position.y = 44 + Math.sin(this.time * .18) * 1.6; this.vessel.rotation.y = .55 + Math.sin(this.time * .05) * .06;
     this.portalGlow.material.uniforms.uOn.value = damp(this.portalGlow.material.uniforms.uOn.value, this.pose === 'next' || this.pose === 'about' ? 1 : 0, 1.5, dt);
 
     // post
@@ -762,6 +805,7 @@ export class World extends EventTarget {
     this.renderer.setRenderTarget(this.rt); this.renderer.render(this.scene, this.camera);
     this.renderer.setRenderTarget(null); this.renderer.render(this.postScene, this.postCam);
     this.dispatchEvent(new Event('frame'));
+    if (!this.readySent) { this.readySent = true; setTimeout(() => this.dispatchEvent(new Event('ready')), 50); }
   }
 
   /* screen position of a monolith (for HTML labels) */

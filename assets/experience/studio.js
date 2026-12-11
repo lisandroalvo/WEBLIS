@@ -41,6 +41,7 @@ export const worldScene = (key, lines) => {
 };
 
 async function hero() {
+  if (window.__BTI) return;            // the 3D world replaces the glyph field
   if (!HTMLCanvasElement.prototype.getContext) return;
   await fontsReady(['800 100px "Bricolage Grotesque"', '500 12px "JetBrains Mono"']);
   const canvas = document.createElement('canvas');
@@ -76,7 +77,7 @@ function continuity() {
   const enter = (s) => {
     if (current === s) return; current = s;
     const key = keyOf(s), idx = $('.xp-index', s);
-    if (key === 'hero') { num.textContent = '00'; label.textContent = 'Compile'; }
+    if (key === 'hero') { num.textContent = '00'; label.textContent = 'Beyond'; }
     else if (idx) { const [n, l] = $$('span', idx).map((x) => x.textContent); num.textContent = n.replace(/[()]/g, ''); label.textContent = l; }
     else if (key === 'footer') { num.textContent = '--'; label.textContent = 'Next step'; }
     root.style.setProperty('--env', s.dataset.env || '#ff4f1a');
