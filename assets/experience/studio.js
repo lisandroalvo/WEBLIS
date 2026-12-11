@@ -77,7 +77,7 @@ function continuity() {
   const enter = (s) => {
     if (current === s) return; current = s;
     const key = keyOf(s), idx = $('.xp-index', s);
-    if (key === 'hero') { num.textContent = '00'; label.textContent = 'Beyond'; }
+    if (key === 'hero') { num.textContent = '00'; label.textContent = 'Compile'; }
     else if (idx) { const [n, l] = $$('span', idx).map((x) => x.textContent); num.textContent = n.replace(/[()]/g, ''); label.textContent = l; }
     else if (key === 'footer') { num.textContent = '--'; label.textContent = 'Next step'; }
     root.style.setProperty('--env', s.dataset.env || '#ff4f1a');

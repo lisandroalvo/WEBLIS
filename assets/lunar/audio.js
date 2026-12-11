@@ -1,0 +1,185 @@
+/* Sound for the lunar homepage. Synthesised live with Web Audio: no files.
+   Off until the visitor turns it on; the choice persists (localStorage 'bti:sound').
+
+   Vocabulary, kept deliberately small and quiet:
+   - tap:     a soft, dry touch (a felt key, a fingertip on paper), ~40 ms
+   - note:    a muted mallet on wood, one pitch per project, ~200 ms
+   - press:   a lower, rounder touch for clicks
+   - breath:  air moving, for opening and closing the index
+   - descend: a slow low swell for entering a project
+   Ambient: a near-silent low tone with slow beating partials, and a faint
+   room-like noise floor. The Moon has no wind, so there is none. */
+
+const KEY = 'bti:sound';
+const SCALE = [0, 3, 5, 7, 10];                    // minor pentatonic, soft and unresolved
+const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+class Sound {
+  constructor() {
+    this.on = localStorage.getItem(KEY) === 'on';
+    this.ctx = null; this.last = new Map(); this.voices = 0; this.fns = new Set();
+  }
+  get live() { return this.on && this.ctx && this.ctx.state === 'running'; }
+  onChange(fn) { this.fns.add(fn); fn(this.on); return () => this.fns.delete(fn); }
+  #emit() { this.fns.forEach((f) => f(this.on)); }
+
+  #build() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const c = this.ctx = new AC({ latencyHint: 'interactive' });
+    this.master = c.createGain(); this.master.gain.value = 0;
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 4; lim.attack.value = .003; lim.release.value = .25;
+    this.master.connect(lim).connect(c.destination);
+    // a small, dark room: short and damped, so taps stay close and dry
+    this.verb = c.createConvolver(); this.verb.buffer = this.#impulse(1.8, 3.2);
+    const vlp = c.createBiquadFilter(); vlp.type = 'lowpass'; vlp.frequency.value = 4200;
+    this.verb.connect(vlp).connect(this.master);
+    const bus = (v) => { const g = c.createGain(); g.gain.value = v; g.connect(this.master); return g; };
+    this.bus = { ambient: bus(.8), ui: bus(.9), trans: bus(.9) };
+    this.noise = this.#noise(3);
+  }
+  #impulse(sec, decay) {
+    const c = this.ctx, n = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, n, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { lp = lp * .7 + (Math.random() * 2 - 1) * .3; d[i] = lp * Math.pow(1 - i / n, decay); } }
+    return b;
+  }
+  #noise(sec) {
+    const c = this.ctx, n = Math.floor(c.sampleRate * sec), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+
+  async enable() {
+    this.#build(); if (!this.ctx) return;
+    this.on = true; localStorage.setItem(KEY, 'on');
+    if (this.ctx.state !== 'running') await this.ctx.resume();
+    const t = this.ctx.currentTime, g = this.master.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(1, t + .9);
+    this.#ambient(); this.#emit();
+  }
+  disable() {
+    this.on = false; localStorage.setItem(KEY, 'off'); this.#emit();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, g = this.master.gain;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + .3);
+    setTimeout(() => { if (!this.on && this.ctx) this.ctx.suspend(); }, 400);
+  }
+  toggle() { return this.on ? this.disable() : this.enable(); }
+  /* the stored preference needs one gesture before a browser lets audio start */
+  arm() {
+    if (!this.on) return;
+    const evs = ['pointerdown', 'keydown', 'touchstart'];
+    const go = () => { evs.forEach((e) => removeEventListener(e, go, true)); this.enable(); };
+    evs.forEach((e) => addEventListener(e, go, { capture: true, once: true }));
+  }
+
+  #ambient() {
+    if (this.amb) return;
+    const c = this.ctx, t = c.currentTime, out = c.createGain();
+    out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(1, t + 5); out.connect(this.bus.ambient);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 340; lp.Q.value = .3; lp.connect(out);
+    // two pairs of slightly detuned low partials: the beating is the only movement
+    [[33, .05], [33.12, .05], [40, .022], [40.07, .022]].forEach(([n, a]) => {
+      const o = c.createOscillator(); o.frequency.value = midi(n); const g = c.createGain(); g.gain.value = a; o.connect(g).connect(lp); o.start();
+    });
+    // a very faint noise floor, like the inside of a helmet
+    const s = c.createBufferSource(); s.buffer = this.noise; s.loop = true;
+    const bp = c.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 900;
+    const ng = c.createGain(); ng.gain.value = .006; s.connect(bp).connect(ng).connect(out); s.start();
+    this.amb = { out };
+  }
+
+  #ok(name, cd) {
+    if (!this.live) return false;
+    const now = performance.now();
+    if (now - (this.last.get(name) || 0) < cd || this.voices > 8) return false;
+    this.last.set(name, now); return true;
+  }
+  #hold(sec) { this.voices++; setTimeout(() => this.voices--, sec * 1000 + 50); }
+  #out(bus, pan, send) {
+    const c = this.ctx, g = c.createGain(), p = c.createStereoPanner();
+    p.pan.value = Math.max(-1, Math.min(1, pan || 0)); g.connect(p).connect(this.bus[bus]);
+    if (send) { const s = c.createGain(); s.gain.value = send; p.connect(s).connect(this.verb); }
+    return g;
+  }
+  /* a filtered noise grain: the "touch" in every interface sound */
+  #grain({ f = 3000, q = 4, dur = .03, gain = .03, pan = 0, send = .08, bus = 'ui', type = 'bandpass' }) {
+    const c = this.ctx, t = c.currentTime, s = c.createBufferSource(), bf = c.createBiquadFilter(), g = this.#out(bus, pan, send);
+    s.buffer = this.noise; bf.type = type; bf.frequency.value = f; bf.Q.value = q;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(bf).connect(g); s.start(t, Math.random() * 2); s.stop(t + dur + .02); this.#hold(dur);
+  }
+  /* a muted wooden mallet: fundamental plus the inharmonic bar partial, quickly damped */
+  #mallet(f, { gain = .03, dur = .2, pan = 0, send = .15, bus = 'ui' } = {}) {
+    const c = this.ctx, t = c.currentTime, g = this.#out(bus, pan, send), lp = c.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(f * 6, t); lp.frequency.exponentialRampToValueAtTime(f * 1.5, t + dur); lp.connect(g);
+    [[1, 1], [3.93, .22], [9.4, .05]].forEach(([r, a]) => {
+      const o = c.createOscillator(), og = c.createGain(); o.frequency.value = f * r;
+      og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(gain * a, t + .003); og.gain.exponentialRampToValueAtTime(.0001, t + dur / (r > 1 ? r * .7 : 1));
+      o.connect(og).connect(lp); o.start(t); o.stop(t + dur + .05);
+    });
+    this.#hold(dur);
+  }
+
+  play(name, o = {}) {
+    if (!this.on || !this.ctx) return;
+    const pan = o.x != null ? ((o.x / innerWidth) * 2 - 1) * .5 : 0;
+    switch (name) {
+      case 'tap':
+        if (this.#ok(name, 60)) this.#grain({ f: rnd(2600, 3200), q: 5, dur: .035, gain: .022, pan });
+        break;
+      case 'note': {
+        if (!this.#ok(name, 50)) break;
+        const i = o.i || 0, n = 57 + SCALE[i % 5] + 12 * Math.floor(i / 5) - 12;
+        this.#mallet(midi(n), { gain: .05, dur: .22, pan });
+        this.#grain({ f: 1800, q: 2, dur: .02, gain: .012, pan });
+        break;
+      }
+      case 'press':
+        if (this.#ok(name, 80)) { this.#grain({ f: 900, q: 1.2, dur: .05, gain: .04, pan, type: 'lowpass' }); this.#mallet(midi(45), { gain: .025, dur: .12, pan }); }
+        break;
+      case 'breath-in': case 'breath-out': {
+        if (!this.#ok('breath', 200)) break;
+        const c = this.ctx, t = c.currentTime, s = c.createBufferSource(), bf = c.createBiquadFilter(), g = this.#out('ui', 0, .3);
+        const up = name === 'breath-in', d = .55;
+        s.buffer = this.noise; s.loop = true; bf.type = 'bandpass'; bf.Q.value = .8;
+        bf.frequency.setValueAtTime(up ? 380 : 1300, t); bf.frequency.exponentialRampToValueAtTime(up ? 1300 : 380, t + d);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.022, t + d * .4); g.gain.linearRampToValueAtTime(0, t + d);
+        s.connect(bf).connect(g); s.start(t); s.stop(t + d + .05); this.#hold(d);
+        break;
+      }
+      case 'descend': {
+        if (!this.#ok(name, 800)) break;
+        const c = this.ctx, t = c.currentTime, d = 1.8, g = this.#out('trans', 0, .4);
+        const o1 = c.createOscillator(); o1.frequency.setValueAtTime(midi(33), t); o1.frequency.exponentialRampToValueAtTime(midi(28), t + d);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + d * .6); g.gain.linearRampToValueAtTime(0, t + d);
+        o1.connect(g); o1.start(t); o1.stop(t + d + .05);
+        const s = c.createBufferSource(), bf = c.createBiquadFilter(), ng = this.#out('trans', 0, .5);
+        s.buffer = this.noise; s.loop = true; bf.type = 'lowpass'; bf.frequency.setValueAtTime(200, t); bf.frequency.exponentialRampToValueAtTime(1600, t + d);
+        ng.gain.setValueAtTime(0, t); ng.gain.linearRampToValueAtTime(.03, t + d * .8); ng.gain.linearRampToValueAtTime(0, t + d);
+        s.connect(bf).connect(ng); s.start(t); s.stop(t + d + .05); this.#hold(d);
+        break;
+      }
+    }
+  }
+
+  /* taps on entering any interactive element; presses on click */
+  wire(root = document) {
+    const SEL = 'a[href], button, [data-sound]';
+    root.addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'touch') return;
+      const el = e.target.closest(SEL); if (!el || el.contains(e.relatedTarget)) return;
+      const k = el.dataset.sound || 'tap';
+      if (k === 'note') this.play('note', { x: e.clientX, i: +el.dataset.i || 0 });
+      else if (k !== 'none') this.play(k, { x: e.clientX });
+    }, true);
+    root.addEventListener('click', (e) => {
+      const el = e.target.closest(SEL); if (!el || el.dataset.soundClick === 'none') return;
+      this.play('press', { x: e.clientX });
+    }, true);
+  }
+  destroy() { this.ctx?.close(); this.ctx = null; this.amb = null; }
+}
+
+export const sound = window.__lunarSound ||= new Sound();

@@ -1,7 +1,7 @@
 /* ==========================================================================
    case-world.js — enters a project as a scene of the same world.
    Classic script in <head>: marks the document before first paint, sets the
-   project accent, then lazily mounts the 3D world framed on the project's monolith
+   project accent, then keeps the page quiet: no backdrop behind the reading
    and makes "back" return to the exact place the visitor left on the index.
    ========================================================================== */
 (() => {
@@ -32,7 +32,6 @@
   const mount = () => {
     const first = document.querySelector('header a[href^="index.html"]');
     if (first && /back|featured|lisandro/i.test(first.textContent)) first.textContent = '← Index of work';
-    import('../beyond/case.js?v=7').then((m) => m.mountWorld({ file: location.pathname.split('/').pop() })).catch((err) => console.warn(err));
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true }); else mount();
 })();
