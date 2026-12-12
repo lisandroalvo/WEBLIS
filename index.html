@@ -6,62 +6,88 @@
 <title>Lisandro Alvo · Product designer and developer</title>
 <meta name="description" content="Lisandro Alvo designs and builds digital products. Ten shipped products, from neighbourhood retail to clinical AI.">
 <meta property="og:title" content="Lisandro Alvo · Product designer and developer">
-<meta property="og:description" content="Ideas in. Working products out. Ten shipped products, from neighbourhood retail to clinical AI.">
+<meta property="og:description" content="Ideas in. Working products out.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/lunar/poster.jpg">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#0b0c0e">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:opsz,wght@14..32,300..500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/lunar/poster.jpg">
 <link rel="modulepreload" href="assets/vendor/three/three.module.min.js">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
-<link rel="stylesheet" href="assets/lunar/home.css?v=31">
+<link rel="stylesheet" href="assets/lunar/home.css?v=51">
 </head>
 <body>
-<div class="l-world" aria-hidden="true">
-  <canvas class="l-canvas"></canvas>
-</div>
+<div class="l-world" aria-hidden="true"><canvas class="l-canvas"></canvas></div>
 <div class="l-surface" aria-hidden="true"></div>
 
 <header class="l-top">
-  <a class="l-mark" href="index.html" data-sound="none">Lisandro Alvo<span>Product designer and developer</span></a>
+  <a class="l-mark" href="index.html" data-sound="tap">Lisandro Alvo</a>
   <nav class="l-nav" aria-label="Primary">
-    <a href="#work" data-open-index>Work</a>
+    <a href="#work" data-enter-work>Work</a>
     <a href="classic.html#about">About</a>
     <a href="mailto:lisandroalvo2@gmail.com">Contact</a>
-    <button class="l-sound" type="button" aria-pressed="false" data-sound-click="none"><span class="l-sound-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="l-sound-label">Sound</span></button>
+    <span class="l-rule" aria-hidden="true"></span>
+    <button class="l-sound" type="button" aria-pressed="false" aria-label="Sound off" data-sound-click="none"><span class="l-sound-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
   </nav>
 </header>
 
-<main class="l-column">
-  <section class="l-intro" aria-labelledby="l-title">
-    <h1 id="l-title" class="l-title"><span class="l-vh">Lisandro Alvo. </span><span class="l-line"><span>Ideas in.</span></span><span class="l-line"><em>Working products out.</em></span></h1>
-    <p class="l-lede"><span class="l-line"><span>Ten shipped products, from neighbourhood retail to clinical&nbsp;AI.</span></span></p>
-  </section>
-
-  <section id="work" class="l-index" aria-labelledby="l-index-title">
-    <h2 id="l-index-title" class="l-vh">Selected work</h2>
-    <ol class="l-list">
-      <li class="l-row"><a href="dek-noi-case-study.html" data-img="assets/dek-noi/overview-cover-small.webp" data-field="Retail operations" data-sound="note" data-i="0"><span class="l-num">01</span><span class="l-line"><span class="l-name">Dek Noi Dashboard</span></span></a></li>
-      <li class="l-row"><a href="dek-noi-rewards-case-study.html" data-img="assets/dek-noi-rewards/dashboard-cover-small.webp" data-field="Loyalty programme" data-sound="note" data-i="1"><span class="l-num">02</span><span class="l-line"><span class="l-name">Dek Noi Rewards</span></span></a></li>
-      <li class="l-row"><a href="gifts-for-good-case-study.html" data-img="assets/gifts-for-good/dashboard-hd-preview.webp" data-field="Gifting platform" data-sound="note" data-i="2"><span class="l-num">03</span><span class="l-line"><span class="l-name">Gifts for Good</span></span></a></li>
-      <li class="l-row"><a href="volindo-case-study.html" data-img="assets/volindo/search-hd-preview.webp" data-field="Travel platform" data-sound="note" data-i="3"><span class="l-num">04</span><span class="l-line"><span class="l-name">Volindo</span></span></a></li>
-      <li class="l-row"><a href="mediary-case-study.html" data-img="assets/mediary/workspace-hd-preview.webp" data-field="Healthcare AI" data-sound="note" data-i="4"><span class="l-num">05</span><span class="l-line"><span class="l-name">Mediary</span></span></a></li>
-      <li class="l-row"><a href="bankshift-case-study.html" data-img="assets/bankshift/overview-small.webp" data-field="Mobile banking" data-sound="note" data-i="5"><span class="l-num">06</span><span class="l-line"><span class="l-name">Bankshift</span></span></a></li>
-      <li class="l-row"><a href="second-servings-case-study.html" data-img="assets/second-servings/overview-small.webp" data-field="Food-sharing app" data-sound="note" data-i="6"><span class="l-num">07</span><span class="l-line"><span class="l-name">Second Servings</span></span></a></li>
-      <li class="l-row"><a href="captain-case-study.html" data-img="assets/recovered/Mask%20group%20(2).png" data-field="Skincare commerce" data-sound="note" data-i="7"><span class="l-num">08</span><span class="l-line"><span class="l-name">Captain</span></span></a></li>
-      <li class="l-row"><a href="kitchen-tune-up-case-study.html" data-img="assets/recovered/Large%20Desktop%20-%201440PX.png" data-field="Responsive website" data-sound="note" data-i="8"><span class="l-num">09</span><span class="l-line"><span class="l-name">Kitchen Tune-Up</span></span></a></li>
-      <li class="l-row"><a href="travelers-case-study.html" data-img="assets/recovered/App%201.png" data-field="Travel community app" data-sound="note" data-i="9"><span class="l-num">10</span><span class="l-line"><span class="l-name">Travelers</span></span></a></li>
-    </ol>
-  </section>
-
-  <a class="l-toggle" href="#work" data-open-index aria-controls="work" aria-expanded="false"><span class="l-toggle-a">Selected work</span><span class="l-toggle-b">Close</span><span class="l-count">10</span></a>
+<main class="l-intro" aria-labelledby="l-title">
+  <p class="l-eyebrow"><span class="l-line"><span>Product · Design · Code</span></span></p>
+  <h1 id="l-title" class="l-title"><span class="l-vh">Lisandro Alvo. </span><span class="l-line"><span>Ideas in.</span></span><span class="l-line"><span>Working products out.</span></span></h1>
+  <p class="l-lede"><span class="l-line"><span>A space to design, build and explore digital products with intent, craft and curiosity.</span></span></p>
+  <a class="l-explore" href="#work" data-enter-work><span class="l-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span>Explore work</span></a>
 </main>
 
-<!-- the selected project's details, set beside the stone -->
-<p class="l-caption" aria-hidden="true"><span class="l-cap-num"></span><span class="l-cap-name"></span><span class="l-cap-field"></span></p>
+<ul class="l-hints" aria-hidden="true">
+  <li class="h-surface"><svg viewBox="0 0 20 24" width="16" height="20"><rect x="3" y="1" width="14" height="22" rx="7" fill="none" stroke="currentColor"/><path d="M10 5v5" stroke="currentColor"/></svg>Drag to explore</li>
+  <li class="h-surface"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor"/></svg>Touch the ground</li>
+  <li class="h-surface"><span class="l-key">W</span>Enter work</li>
+  <li class="h-orbit"><svg viewBox="0 0 20 24" width="16" height="20"><rect x="3" y="1" width="14" height="22" rx="7" fill="none" stroke="currentColor"/><path d="M10 5v5" stroke="currentColor"/></svg>Drag to orbit</li>
+  <li class="h-orbit"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Hover a body</li>
+  <li class="h-orbit"><span class="l-key">Esc</span>Back to the surface</li>
+</ul>
 
-<noscript><style>.l-index{visibility:visible!important}.l-row .l-line>span{transform:none!important}.l-intro,.l-toggle{display:none}body{overflow:auto}</style></noscript>
-<script type="module" src="assets/lunar/home.js?v=30"></script>
+<button class="l-selected" type="button" aria-controls="work" aria-expanded="false"><span class="l-dash" aria-hidden="true"></span><span>Selected work</span><span class="l-count">10</span></button>
+<button class="l-back" type="button" data-leave-work><span class="l-dash" aria-hidden="true"></span><span>Surface</span></button>
+
+<!-- the conventional index, always available: also the page's content without WebGL -->
+<section id="work" class="l-index" aria-labelledby="l-index-title">
+  <h2 id="l-index-title" class="l-index-title">Selected work</h2>
+  <ol class="l-list">
+    <li><a href="dek-noi-case-study.html" data-img="assets/dek-noi/overview-cover-small.webp" data-field="Retail operations" data-i="0"><span class="l-num">01</span><span class="l-name">Dek Noi Dashboard</span><span class="l-field">Retail operations</span></a></li>
+    <li><a href="dek-noi-rewards-case-study.html" data-img="assets/dek-noi-rewards/dashboard-cover-small.webp" data-field="Loyalty programme" data-i="1"><span class="l-num">02</span><span class="l-name">Dek Noi Rewards</span><span class="l-field">Loyalty programme</span></a></li>
+    <li><a href="gifts-for-good-case-study.html" data-img="assets/gifts-for-good/dashboard-hd-preview.webp" data-field="Gifting platform" data-i="2"><span class="l-num">03</span><span class="l-name">Gifts for Good</span><span class="l-field">Gifting platform</span></a></li>
+    <li><a href="volindo-case-study.html" data-img="assets/volindo/search-hd-preview.webp" data-field="Travel platform" data-i="3"><span class="l-num">04</span><span class="l-name">Volindo</span><span class="l-field">Travel platform</span></a></li>
+    <li><a href="mediary-case-study.html" data-img="assets/mediary/workspace-hd-preview.webp" data-field="Healthcare AI" data-i="4"><span class="l-num">05</span><span class="l-name">Mediary</span><span class="l-field">Healthcare AI</span></a></li>
+    <li><a href="bankshift-case-study.html" data-img="assets/bankshift/overview-small.webp" data-field="Mobile banking" data-i="5"><span class="l-num">06</span><span class="l-name">Bankshift</span><span class="l-field">Mobile banking</span></a></li>
+    <li><a href="second-servings-case-study.html" data-img="assets/second-servings/overview-small.webp" data-field="Food-sharing app" data-i="6"><span class="l-num">07</span><span class="l-name">Second Servings</span><span class="l-field">Food-sharing app</span></a></li>
+    <li><a href="captain-case-study.html" data-img="assets/recovered/Mask%20group%20(2).png" data-field="Skincare commerce" data-i="7"><span class="l-num">08</span><span class="l-name">Captain</span><span class="l-field">Skincare commerce</span></a></li>
+    <li><a href="kitchen-tune-up-case-study.html" data-img="assets/recovered/Large%20Desktop%20-%201440PX.png" data-field="Responsive website" data-i="8"><span class="l-num">09</span><span class="l-name">Kitchen Tune-Up</span><span class="l-field">Responsive website</span></a></li>
+    <li><a href="travelers-case-study.html" data-img="assets/recovered/App%201.png" data-field="Travel community app" data-i="9"><span class="l-num">10</span><span class="l-name">Travelers</span><span class="l-field">Travel community app</span></a></li>
+  </ol>
+  <button class="l-index-close" type="button">Close</button>
+</section>
+
+<!-- a project, set beside its body -->
+<div class="l-label" aria-hidden="true">
+  <span class="l-label-rule"></span>
+  <span class="l-label-num"></span>
+  <span class="l-label-name"></span>
+  <span class="l-label-field"></span>
+  <figure class="l-label-img"><img alt="" decoding="async"></figure>
+  <span class="l-label-cta">Enter project</span>
+</div>
+
+<!-- arriving at a project -->
+<div class="l-arrive" aria-hidden="true">
+  <span class="l-arrive-num"></span>
+  <span class="l-arrive-name"><span></span></span>
+  <span class="l-arrive-field"></span>
+</div>
+
+<p class="l-status l-vh" aria-live="polite"></p>
+<noscript><style>.l-index{opacity:1!important;visibility:visible!important;pointer-events:auto!important}.l-intro,.l-hints,.l-selected,.l-back{display:none}</style></noscript>
+<script type="module" src="assets/lunar/home.js?v=51"></script>
 </body>
 </html>

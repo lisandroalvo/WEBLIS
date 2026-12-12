@@ -11,7 +11,7 @@
    room-like noise floor. The Moon has no wind, so there is none. */
 
 const KEY = 'bti:sound', MIX = 'bti:mix';
-export const SOUNDS = ['tap', 'note', 'press', 'breath-in', 'breath-out', 'descend', 'ambient'];
+export const SOUNDS = ['tap', 'note', 'press', 'breath-in', 'breath-out', 'descend', 'ambient', 'sand', 'crunch', 'body', 'select', 'rise', 'fall'];
 const readMix = () => { try { return JSON.parse(localStorage.getItem(MIX)) || {}; } catch { return {}; } };
 const SCALE = [0, 3, 5, 7, 10];                    // minor pentatonic, soft and unresolved
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
@@ -105,7 +105,43 @@ class Sound {
     const s = c.createBufferSource(); s.buffer = this.noise; s.loop = true;
     const bp = c.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 900;
     const ng = c.createGain(); ng.gain.value = .006; s.connect(bp).connect(ng).connect(out); s.start();
-    this.amb = { out, trim };
+    this.amb = { out, trim, lp };
+  }
+
+  /* the place sets the air: the bed opens a little among the bodies */
+  scene(k) {
+    if (!this.amb || !this.live || Math.abs(k - (this.k ?? -1)) < .02) return;
+    this.k = k; this.amb.lp.frequency.setTargetAtTime(300 + 260 * k, this.ctx.currentTime, .6);
+  }
+
+  /* sand: granular. Grains are emitted at a rate that follows the speed of the touch; under them a faint
+     sliding hiss follows the same speed and fades the moment the touch stops. intensity 0..1 */
+  sand(intensity, x = innerWidth / 2, dist = .1) {
+    if (!this.live || intensity <= .005) return;
+    const c = this.ctx, t = c.currentTime, lv = this.level('sand');
+    const pan = ((x / innerWidth) * 2 - 1) * .5;
+    this.sandBudget = (this.sandBudget || 0) + Math.min(10, 1.5 + intensity * 22 * Math.min(1, dist * 8));
+    const n = Math.min(7, Math.floor(this.sandBudget)); this.sandBudget -= n;
+    for (let i = 0; i < n && this.voices < 24; i++) {
+      const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner();
+      const at = t + Math.random() * .03, d = .004 + Math.random() * .012;
+      src.buffer = this.noise; bp.type = 'bandpass'; bp.frequency.value = rnd(1800, 3200 + 4800 * intensity); bp.Q.value = rnd(1.5, 5);
+      p.pan.value = Math.max(-1, Math.min(1, pan + rnd(-.15, .15)));
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(rnd(.012, .03) * Math.pow(intensity, .6) * lv, at + .001); g.gain.exponentialRampToValueAtTime(.0001, at + d);
+      src.connect(bp).connect(g).connect(p).connect(this.bus.ui); src.start(at, Math.random() * 2); src.stop(at + d + .01);
+      this.voices++; setTimeout(() => this.voices--, 60);
+    }
+    if (!this.bed) {
+      const s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(), pn = c.createStereoPanner();
+      s.buffer = this.noise; s.loop = true; bp.type = 'bandpass'; bp.Q.value = .9; bp.frequency.value = 1400; g.gain.value = 0;
+      s.connect(bp).connect(g).connect(pn).connect(this.bus.ui); s.start();
+      this.bed = { g, bp, pn };
+    }
+    this.bed.g.gain.cancelScheduledValues(t);
+    this.bed.g.gain.setTargetAtTime(.011 * intensity * lv, t, .03);
+    this.bed.g.gain.setTargetAtTime(0, t + .07, .09);
+    this.bed.bp.frequency.setTargetAtTime(900 + 2200 * intensity, t, .05);
+    this.bed.pn.pan.setTargetAtTime(pan, t, .05);
   }
 
   #ok(name, cd) {
@@ -149,7 +185,7 @@ class Sound {
   }
   play(name, o = {}) {
     if (!this.ctx || (!this.on && !o.force)) return;
-    this.cur = this.level(name);
+    this.cur = this.level(name === 'select' ? 'select' : name);
     const pan = o.x != null ? ((o.x / innerWidth) * 2 - 1) * .5 : 0;
     switch (name) {
       case 'tap': {
@@ -177,6 +213,44 @@ class Sound {
         bf.frequency.setValueAtTime(up ? 380 : 1300, t); bf.frequency.exponentialRampToValueAtTime(up ? 1300 : 380, t + d);
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.03, t + d * .4); g.gain.linearRampToValueAtTime(0, t + d);
         s.connect(bf).connect(g); s.start(t); s.stop(t + d + .05); this.#hold(d);
+        break;
+      }
+      case 'crunch': {                                                 // pressing into the regolith
+        if (!this.#ok(name, 90)) break;
+        this.#grain({ f: 420, q: .8, dur: .07, gain: .05, pan, type: 'lowpass', send: .04 });
+        for (let k = 0; k < 6; k++) setTimeout(() => this.live && this.#grain({ f: rnd(1500, 4200), q: 3, dur: rnd(.005, .012), gain: rnd(.012, .022), pan: pan + rnd(-.1, .1), send: .02 }), k * rnd(6, 14));
+        break;
+      }
+      case 'body': {                                                   // a body under the cursor: stone, distant, placed in space
+        if (!this.#ok(name, 120)) break;
+        const size = o.size || 40, far = Math.min(1, (o.dist || 400) / 900);
+        const f = 150 - Math.min(60, size * .8) + ((o.i || 0) % 5) * 6;
+        const c = this.ctx, t = c.currentTime, g = this.#out('ui', pan * 1.4, .25 + far * .35), osc = c.createOscillator(), lp = c.createBiquadFilter();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(f * 1.6, t); osc.frequency.exponentialRampToValueAtTime(f, t + .05);
+        lp.type = 'lowpass'; lp.frequency.value = 900;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07 * (1 - far * .4), t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + .5);
+        osc.connect(lp).connect(g); osc.start(t); osc.stop(t + .55); this.#hold(.5);
+        this.#grain({ f: rnd(2600, 3400), q: 2.5, dur: .012, gain: .018 * (1 - far * .5), pan: pan * 1.4, send: .2 });
+        break;
+      }
+      case 'select': {
+        if (!this.#ok(name, 600)) break;
+        this.#mallet(midi(45), { gain: .05, dur: .5, pan, send: .35 });
+        this.play('descend', { ...o, force: o.force });
+        break;
+      }
+      case 'rise': case 'fall': {                                     // moving between the plain and the field
+        if (!this.#ok('travel', 900)) break;
+        const c = this.ctx, t = c.currentTime, d = name === 'rise' ? 3.2 : 2.6, upward = name === 'rise';
+        const s = c.createBufferSource(), bf = c.createBiquadFilter(), g = this.#out('trans', 0, .5);
+        s.buffer = this.noise; s.loop = true; bf.type = 'bandpass'; bf.Q.value = 1.2;
+        bf.frequency.setValueAtTime(upward ? 220 : 1500, t); bf.frequency.exponentialRampToValueAtTime(upward ? 1500 : 220, t + d);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + d * .45); g.gain.linearRampToValueAtTime(0, t + d);
+        s.connect(bf).connect(g); s.start(t); s.stop(t + d + .05);
+        const o1 = c.createOscillator(), og = this.#out('trans', 0, .4);
+        o1.frequency.setValueAtTime(midi(upward ? 31 : 38), t); o1.frequency.exponentialRampToValueAtTime(midi(upward ? 38 : 31), t + d);
+        og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.07, t + d * .5); og.gain.linearRampToValueAtTime(0, t + d);
+        o1.connect(og); o1.start(t); o1.stop(t + d + .05); this.#hold(d);
         break;
       }
       case 'descend': {

@@ -6,18 +6,18 @@
 <meta name="robots" content="noindex">
 <title>Sound audition · Lisandro Alvo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:opsz,wght@14..32,300..500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400&display=swap" rel="stylesheet">
 <style>
-  :root { --ink: #050505; --bone: #ece9e3; --mute: rgba(236,233,227,.56); --faint: rgba(236,233,227,.22); }
+  :root { --ink: #0b0c0e; --bone: #ebe6de; --mute: rgba(236,233,227,.56); --faint: rgba(236,233,227,.22); }
   * { box-sizing: border-box; }
   html { background: var(--ink); color: var(--bone); -webkit-font-smoothing: antialiased; }
-  body { margin: 0; font: 400 14px/1.5 Inter, system-ui, sans-serif; padding: clamp(24px, 6vw, 96px); max-width: 980px; }
-  h1 { font: 400 clamp(40px, 5vw, 72px)/1 'Instrument Serif', serif; margin: 0 0 12px; letter-spacing: -.01em; }
+  body { margin: 0; font: 300 15px/1.5 Outfit, system-ui, sans-serif; padding: clamp(24px, 6vw, 96px); max-width: 980px; }
+  h1 { font: 200 clamp(40px, 5vw, 72px)/1.05 Outfit, sans-serif; margin: 0 0 12px; letter-spacing: -.01em; }
   p { color: var(--mute); max-width: 60ch; margin: 0 0 8px; }
   a { color: inherit; }
   .rows { margin-top: 48px; border-top: 1px solid var(--faint); }
   .row { display: grid; grid-template-columns: 180px 1fr 220px 64px; gap: 24px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--faint); }
-  .row b { font: 400 24px/1.1 'Instrument Serif', serif; }
+  .row b { font: 300 22px/1.1 Outfit, sans-serif; }
   .row small { display: block; color: var(--mute); font-size: 12px; margin-top: 4px; }
   .row .use { color: var(--mute); font-size: 13px; }
   button { font: inherit; color: var(--bone); background: none; border: 1px solid var(--faint); padding: 9px 16px; cursor: pointer; transition: border-color .3s; }
@@ -53,10 +53,10 @@
 </div>
 
 <p style="margin-top:48px">Hover test: move across these the way a visitor would. Each fires the same hover sound as the site.</p>
-<div class="hover-test" id="hover"><a href="#" data-sound="tap">Work</a><a href="#" data-sound="tap">About</a><a href="#" data-sound="tap">Contact</a><a href="#" data-sound="note" data-i="0">Dek Noi Dashboard</a><a href="#" data-sound="note" data-i="4">Mediary</a><a href="#" data-sound="note" data-i="9">Travelers</a></div>
+<div class="hover-test" id="hover"><a href="#" data-sound="tap">Work</a><a href="#" data-sound="tap">About</a><a href="#" data-sound="tap">Contact</a><a href="#" data-sound="tap">Explore work</a><a href="#" data-sound="tap">Selected work</a></div>
 
 <script type="module">
-  import { sound } from './assets/lunar/audio.js?v=30';
+  import { sound } from './assets/lunar/audio.js?v=51';
   const ROWS = [
     ['master', 'Master', 'Everything', 'Overall level of all site sound.'],
     ['ambient', 'Ambient', 'Background bed', 'Low beating tones and a faint air floor. Loops while sound is on.'],
@@ -66,6 +66,12 @@
     ['breath-in', 'Breath in', 'Opening the index', 'Air rising.'],
     ['breath-out', 'Breath out', 'Closing the index', 'Air settling.'],
     ['descend', 'Descend', 'Entering a project', 'A slow low swell under the camera flight.'],
+    ['sand', 'Sand', 'Touching the ground', 'Granular: grains whose rate and brightness follow the speed of the touch, over a faint sliding hiss. Play runs a slow stroke, then a fast one.'],
+    ['crunch', 'Crunch', 'Pressing into the ground', 'A soft low give with a few grains.'],
+    ['body', 'Body', 'Hovering a project body', 'A distant stone knock, placed left or right, deeper for larger bodies.'],
+    ['select', 'Select', 'Choosing a project', 'A low mallet over the flight swell.'],
+    ['rise', 'Rise', 'Entering the field of work', 'Air rising with a slow tone.'],
+    ['fall', 'Fall', 'Returning to the surface', 'The same air, settling.'],
   ];
   const mix = { ...sound.mix };
   const rows = document.getElementById('rows');
@@ -82,7 +88,14 @@
     if (b) b.addEventListener('click', async () => {
       await start();
       if (key === 'ambient') { ambOn = !ambOn; sound.ambient(ambOn); b.textContent = ambOn ? 'Stop' : 'Play'; b.setAttribute('aria-pressed', ambOn); return; }
-      sound.play(key, { force: true, x: innerWidth / 2, i: 4 });
+      if (key === 'sand') {                       // a stroke: slow for a second, then a quick sweep
+        const was = sound.on; sound.on = true; const t0 = performance.now();
+        const run = () => { const e = (performance.now() - t0) / 1000; if (e > 2.1) { sound.on = was; return; }
+          const v = e < 1.1 ? .12 + .1 * Math.sin(e * 3) : e < 1.4 ? 0 : .85 * Math.sin((e - 1.4) / .7 * Math.PI);
+          if (v > 0) sound.sand(v, innerWidth * (.3 + e / 4), .04 + v * .2); requestAnimationFrame(run); };
+        run(); return;
+      }
+      sound.play(key, { force: true, x: innerWidth / 2, i: 4, size: 50, dist: 400 });
     });
     if (key === 'note') {
       const n = document.createElement('div'); n.className = 'notes';
