@@ -172,7 +172,7 @@ vec3 env(vec3 r){
   vec3 p = r * 140.; vec3 i = floor(p); float h = h31(i);
   if (h > .985) c += vec3(.9) * pow((h - .985) / .015, 3.) * smoothstep(.5, .1, length(fract(p) - .5)) * .6;
   float chest = smoothstep(-.28, -.5, r.y) * smoothstep(-1., -.6, r.y);
-  c += vec3(.62, .6, .56) * chest * (.6 + .4 * fb(r * 3.5)) * .5 + vec3(.5, .46, .42) * smoothstep(.05, -.8, r.y) * .05;                         // the white suit below, curved in the glass
+  c += vec3(.62, .6, .56) * chest * (.4 + .6 * fb(r * 5.)) * .26 + vec3(.5, .46, .42) * smoothstep(.05, -.8, r.y) * .05;                         // the white suit below, curved in the glass
   c += vec3(.03, .05, .1) * smoothstep(-.2, .9, dot(r, uPlanet)) * .5;                  // the planet's blue spill across the sky
   return c;
 }
@@ -191,6 +191,7 @@ void main(){
   vec3 gold = mix(vec3(.98, .64, .27), vec3(1., .74, .4), uTint);
   float refl = mix(.85, 1.1, f) * (.9 + .25 * uReveal);
   vec3 col = env(R) * gold * refl;
+  col = pow(max(col, 0.), vec3(1.55)) * 1.75;                 // a mirror, not a haze: deep where it reflects the dark, bright where it catches light
   // a chosen skill: the visor reflects it, and the sky's own reflection steps back a little to let it read
   float on = max(max(uMix.x, uMix.y), uMix.z);
   if (on > .001) {
@@ -269,7 +270,7 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
         if (inner) diffuseColor.rgb = vec3(.022, .021, .02);
         else { float lw = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
           vec3 cl = mix(vec3(lw), diffuseColor.rgb, .4);
-          diffuseColor.rgb = mix(cl, vec3(.84, .83, .81), .42 * smoothstep(.22, .6, lw)); }`)
+          diffuseColor.rgb = mix(cl, vec3(.86, .85, .83), .52 * smoothstep(.18, .6, lw)); }`)
       .replace('#include <roughnessmap_fragment>', `
         float specK = texture2D(tSpec, vMapUv).r;
         // worn cloth is not uniformly matte: handling polishes some areas, dust dulls others
@@ -304,8 +305,45 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
   const visor = new THREE.Mesh(vg, visorMat);
   visor.position.copy(HELMET); visor.renderOrder = 5;
 
+  /* ---- the helmet's lights: a housing on each side, two lamps in each, and a small camera, as on EVA helmets ---- */
+  const lamps = new THREE.Group();
+  {
+    const shell = new THREE.MeshStandardMaterial({ color: 0xd6d3cc, roughness: .55, metalness: .08 });
+    const plate = new THREE.MeshStandardMaterial({ color: 0x8d8f93, roughness: .32, metalness: .85 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: .4, metalness: .6 });
+    const lamp = new THREE.MeshStandardMaterial({ emissive: 0xfff1dc, emissiveIntensity: .75, roughness: .15, metalness: .3, color: 0xcfd2d6 });
+    // a box with rounded edges: a subdivided cube pressed onto a rounded core, its normals following the curve
+    const rbox = (w, h, d, r) => {
+      const g = new THREE.BoxGeometry(w, h, d, 5, 5, 5), P = g.attributes.position, Nn = g.attributes.normal;
+      const lim = new THREE.Vector3(w / 2 - r, h / 2 - r, d / 2 - r), v = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+      for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i); c.copy(v).clamp(n.copy(lim).negate(), lim); n.subVectors(v, c).normalize();
+        P.setXYZ(i, c.x + n.x * r, c.y + n.y * r, c.z + n.z * r); Nn.setXYZ(i, n.x, n.y, n.z);
+      }
+      return g;
+    };
+    const box = (w, h, d, m) => { const o = new THREE.Mesh(rbox(w, h, d, Math.min(w, h, d) * .22), m); o.castShadow = o.receiveShadow = true; return o; };
+    const disc = (r, d, m) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d, 28), m); o.rotation.x = Math.PI / 2; return o; };
+    for (const sgn of [-1, 1]) {
+      const hs = new THREE.Group();
+      const a = 1.06 * sgn, R = VISOR_R - .005;
+      hs.position.set(Math.sin(a) * R, HELMET.y + .085, HELMET.z + Math.cos(a) * R - .02);
+      hs.rotation.y = .62 * sgn; hs.rotation.z = -.12 * sgn;
+      hs.add(box(.062, .118, .07, shell));
+      const face = box(.054, .108, .006, plate); face.position.z = .037; hs.add(face);
+      for (const y of [-.027, .027]) {
+        const ring = disc(.0165, .008, plate); ring.position.set(0, y, .041); hs.add(ring);
+        const l = disc(.0115, .006, lamp); l.position.set(0, y, .045); hs.add(l);
+      }
+      
+      if (sgn > 0) { const cam = box(.04, .034, .05, shell); cam.position.set(0, .078, .005); hs.add(cam);
+        const lens = disc(.011, .01, dark); lens.position.set(0, .078, .033); hs.add(lens); }
+      lamps.add(hs);
+    }
+  }
+
   const body = new THREE.Group();
-  body.add(suit, visor);
+  body.add(suit, visor, lamps);
   const group = new THREE.Group();
   group.add(body);
   // pivot the drift about the chest, not the feet

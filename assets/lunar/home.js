@@ -10,8 +10,8 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=96';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=96';
+import { sound } from './audio.js?v=115';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=115';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -49,7 +49,7 @@ const canvas = $('.l-canvas');
 const webgl = (() => { try { return !q.has('nogl') && !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=96');
+    const { createWorld } = await import('../env/world.js?v=115');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -376,15 +376,75 @@ function unselect(quick = false) {
   focusIdx = i; setTimeout(() => { if (focusIdx === i) { focusIdx = -1; if (hover < 0) showLabel(-1); } }, 1600);
 }
 $('[data-unselect]').addEventListener('click', () => unselect());
-aOpen.addEventListener('click', (e) => {
+/* the dive: the case study is entered through the asteroid itself */
+let heroMod = null, diveEl = null;
+const loadHero = () => heroMod || (heroMod = Promise.all([
+  import('./case-hero.js?v=115'),
+  new Promise((res) => {
+    if ($('link[data-case-css]')) return res();
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=115' });
+    l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
+  }),
+]).then(([m]) => m));
+async function prepareDive(i) {
+  const M = await loadHero(), slug = M.slugOf(projects[i].href), P = M.PROJECTS[slug];
+  if (!P) return null;
+  if (!diveEl) { diveEl = document.createElement('div'); diveEl.className = 'l-dive'; diveEl.setAttribute('aria-hidden', 'true'); document.body.append(diveEl); }
+  if (diveEl.dataset.slug !== slug) {
+    diveEl.dataset.slug = slug;
+    diveEl.innerHTML = `<div class="l-dive-in"><div class="lc-top">${M.topHTML()}</div><section class="lc-arrive" data-kind="${P.kind}">${M.heroHTML(P)}</section></div><div class="l-dive-ring"></div>`;
+    diveEl.querySelectorAll('a, button').forEach((el) => { el.tabIndex = -1; });
+  }
+  const acc = M.ACC[slug] || '#d9b48a';
+  diveEl.style.setProperty('--acc', acc); diveEl.style.setProperty('--dacc', acc);
+  world?.accent(i, acc);
+  if (!$(`link[rel=prefetch][href="${projects[i].href}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: projects[i].href }));
+  return slug;
+}
+function divePoint(i) {
+  const b = world.bodyScreen(i);
+  diveEl.style.setProperty('--dvx', `${b.behind ? innerWidth / 2 : b.x}px`); diveEl.style.setProperty('--dvy', `${b.behind ? innerHeight / 2 : b.y}px`);
+}
+aOpen.addEventListener('click', async (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
-  try { sessionStorage.setItem(RET, JSON.stringify({ i: chosen })); } catch { /* storage unavailable */ }
-  // where cross-document view transitions exist, the preview itself becomes the case study's opening; elsewhere a veil
-  const vt = !reduced && 'onpagereveal' in window && CSS.supports('view-transition-name: a');
-  root.classList.add('l-leaving', vt ? 'l-vt' : 'l-veil-on');
+  if (root.classList.contains('l-diving')) return;
+  const i = chosen >= 0 ? chosen : st.sel;
+  try { sessionStorage.setItem(RET, JSON.stringify({ i })); } catch { /* storage unavailable */ }
+  if (reduced || !world) { root.classList.add('l-leaving', 'l-veil-on'); setTimeout(() => { location.href = aOpen.href; }, 300); return; }
+  const slug = await prepareDive(i);
+  if (!slug) { location.href = aOpen.href; return; }
+  try { sessionStorage.setItem('lunar:dive', slug); } catch { /* storage unavailable */ }
+  root.classList.add('l-diving');
   sound.play('descend');
-  setTimeout(() => { location.href = aOpen.href; }, vt ? 260 : 480);
+  divePoint(i);
+  tween(st, 'dive', 1, 1.9, (t) => t);
+  // the rock opens first; once the view is inside it, the project's opening grows out of that point
+  setTimeout(() => { divePoint(i); root.classList.add('l-dive-open'); sound.play('reveal'); }, 1000);
+  setTimeout(() => diveEl.querySelector('.lc-arrive').classList.add('is-ready'), 1350);
+  setTimeout(() => { location.href = aOpen.href; }, 2750);
+});
+/* and back out: from inside the rock, the opening closes into it and the view withdraws to where it was */
+async function surface(i) {
+  if (!world || reduced) return false;
+  const slug = await prepareDive(i);
+  if (!slug) return false;
+  st.sel = i; st.approach = 1; st.dive = .8;
+  diveEl.querySelector('.lc-arrive').classList.add('is-ready');
+  diveEl.classList.add('is-cut'); root.classList.add('l-diving', 'l-dive-open');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    divePoint(i); diveEl.classList.remove('is-cut');
+    root.classList.remove('l-dive-open');
+    setTimeout(() => root.classList.remove('l-diving'), 700);
+    tween(st, 'dive', 0, 1.8, inOut);
+  }));
+  return true;
+}
+addEventListener('pageshow', (e) => {
+  if (!e.persisted || !root.classList.contains('l-diving')) return;
+  const i = st.sel;
+  root.classList.remove('l-diving', 'l-dive-open');
+  if (i >= 0) surface(i).then((ok) => { if (ok) { st.dive = .8; } });
 });
 
 /* ------------------------------------------------------------ lab: the spring */
@@ -705,8 +765,22 @@ function setMeet(on, pinned = meetPinned) {
   if (on === meet.open && on === root.classList.contains('l-meeting')) return;
   meet.open = on;
 }
+// the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
+let holo = null, holoP = null;
+const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=115').then((m) => {
+  holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
+  if (holo) root.classList.add('l-holo');
+  return holo;
+}).catch(() => null) : Promise.resolve(null)));
+if (fine) addEventListener('pointermove', (e) => {
+  if (!meet.open) return;
+  const f = $('.l-meet-photo').getBoundingClientRect();
+  const x = Math.max(-1, Math.min(1, (e.clientX - f.left - f.width / 2) / 500)), y = Math.max(-1, Math.min(1, (e.clientY - f.top - f.height / 2) / 400));
+  meet.style.setProperty('--hx', `${(x * 9).toFixed(2)}deg`); meet.style.setProperty('--hy', `${(-y * 6).toFixed(2)}deg`);
+}, { passive: true });
 meet.addEventListener('toggle', () => {
   const on = meet.open;
+  holoGet().then((h) => { if (h) (meet.open ? h.show() : h.hide()); });
   root.classList.toggle('l-meeting', on);
   if (on) requestAnimationFrame(() => requestAnimationFrame(() => meet.classList.add('is-in')));
   else { meet.classList.remove('is-in'); meetPinned = false; }
@@ -822,12 +896,16 @@ if (world) {
   await need(st.j);
   root.classList.remove('l-veil-on');
   if (ret) {
-    tween(st, 'approach', 0, 2, inOut).then(() => { st.sel = -1; setTimeout(() => { if (focusIdx === ret.i) { focusIdx = -1; if (hover < 0) showLabel(-1); } }, 1800); });
-    setTimeout(() => showLabel(ret.i), 900);
+    // back from the case study: out through the rock, to the same asteroid, as it was when it was chosen
+    if (await surface(ret.i)) setTimeout(() => go(ret.i), 300);
+    else {
+      tween(st, 'approach', 0, 2, inOut).then(() => { st.sel = -1; setTimeout(() => { if (focusIdx === ret.i) { focusIdx = -1; if (hover < 0) showLabel(-1); } }, 1800); });
+      setTimeout(() => showLabel(ret.i), 900);
+    }
   }
   // the encounter is the heaviest place: fetch it once the surface is calm
   (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(() => world.ensure('astro'), { timeout: 6000 });
 } else requestAnimationFrame(loop);
 addEventListener('pageshow', (e) => { if (e.persisted) root.classList.remove('l-veil-on', 'l-leaving'); });
 
-window.__home = { world, st, P, go, cities, chooseCity, unselect, goTo, setIndex, showLabel, projects, jAt, yFor, get seg() { return seg; } };
+window.__home = { get holo() { return holo; }, world, st, P, go, cities, chooseCity, unselect, goTo, setIndex, showLabel, projects, jAt, yFor, get seg() { return seg; } };

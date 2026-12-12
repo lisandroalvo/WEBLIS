@@ -2,7 +2,7 @@
 // Each body has its own geology (baked by tools/asteroids.mjs), spin axis, period and drift. They have
 // inertia: a passing cursor can turn them, and they ease back to their own rotation afterwards.
 import * as THREE from 'three';
-import { icosphere, vertsAt } from './icosphere.js?v=96';
+import { icosphere, vertsAt } from './icosphere.js?v=115';
 
 /* screen-composed layout for a 16:10 frame: [nx, ny, depth z (toward the viewer), diameter m] */
 const LAYOUT = [
@@ -27,16 +27,17 @@ const randUnit = () => { const z = rnd() * 2 - 1, a = rnd() * 6.2832, s = Math.s
 
 /* triplanar geology in object space: exposed dark rock on convex faces, regolith dust settled in cavities */
 function bodyMaterial(rock, dust, uniforms) {
-  const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, fog: false });
+  const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, fog: false, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms, LIGHT, { tRD: { value: rock[0] }, tRN: { value: rock[1] }, tRA: { value: rock[2] }, tDD: { value: dust[0] }, tDN: { value: dust[1] } });
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'if (lcIn.x >= 0.) outgoingLight = lcIn;\n#include <opaque_fragment>');
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float ao; varying float vAO; varying vec3 vOP; varying vec3 vON; varying vec3 vNW; varying vec3 vWPos;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvAO = ao; vOP = position; vON = objectNormal;\n{ vec3 nI = objectNormal;\n#ifdef USE_INSTANCING\nnI = mat3(instanceMatrix) * nI;\n#endif\nvNW = normalize(mat3(modelMatrix) * nI); }\n{ vec4 wp = vec4(transformed, 1.);\n#ifdef USE_INSTANCING\nwp = instanceMatrix * wp;\n#endif\nvWPos = (modelMatrix * wp).xyz; }');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
         varying float vAO; varying vec3 vOP; varying vec3 vON; varying vec3 vNW; varying vec3 vWPos;
-        uniform sampler2D tRD, tRN, tRA, tDD, tDN; uniform float uSize, uFocus, uTone; uniform mat4 modelMatrix; uniform vec3 uSunW, uPlanetW;
+        uniform sampler2D tRD, tRN, tRA, tDD, tDN; uniform float uSize, uFocus, uTone, uDive; uniform vec3 uAcc; uniform mat4 modelMatrix; uniform vec3 uSunW, uPlanetW;
         float hh(vec3 p){ p = fract(p * .1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
         float vn3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
           return mix(mix(mix(hh(i), hh(i + vec3(1,0,0)), f.x), mix(hh(i + vec3(0,1,0)), hh(i + vec3(1,1,0)), f.x), f.y),
@@ -69,6 +70,28 @@ function bodyMaterial(rock, dust, uniforms) {
         }`)
       .replace('#include <aomap_fragment>', `
         float ambientOcclusion = vAO;
+        // entering a project: hairline fissures take the project's colour, then the surface opens like a portal
+        // from the point that faces the viewer, and the inside of the rock shows as a cavity lit by that colour
+        vec3 lcIn = vec3(-1.);
+        if (uDive > .001) {
+          vec3 cW = modelMatrix[3].xyz;
+          float face = 1. - dot(normalize(vWPos - cW), normalize(cameraPosition - cW));     // 0 facing us .. 2 behind
+          float fz = vn3(q / 5.5) * .62 + vn3(q / 1.6) * .38;
+          float wv = fwidth(fz);
+          float vein = 1. - smoothstep(wv * .6, wv * 1.8 + .004, abs(fz - .5));
+          float th = uDive * 2.3 - .55 + (fz - .5) * .55;                // the rim is ragged, following the rock
+          if (face < th) discard;
+          float rim = 1. - smoothstep(th, th + .05 + wv * 2., face);
+          float on = smoothstep(0., .4, uDive);
+          if (!gl_FrontFacing) {
+            // the hollow: unlit by the sun, a faint glow of the project's colour deepening toward the far wall
+            float deep = pow(clamp(1. - face * .5, 0., 1.), 2.);
+            lcIn = uAcc * (.012 + .16 * deep) * on * (.75 + .5 * fz) + diffuseColor.rgb * .004;
+          } else {
+            totalEmissiveRadiance += uAcc * (vein * on * .9 * (1. - .6 * smoothstep(.0, .9, face)) + rim * 3.2 * step(-.4, th));
+            diffuseColor.rgb *= 1. - .3 * smoothstep(.3, .9, uDive);
+          }
+        }
         reflectedLight.indirectDiffuse *= ambientOcclusion;
         reflectedLight.directDiffuse *= mix(1., vAO, .35);
         // attention: a soft fill from the viewer's side, like a bounce card, when the cursor is near
@@ -115,7 +138,7 @@ export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, plan
     ['position', 'normal', 'ao'].forEach((k) => gc.setAttribute(k, g.getAttribute(k)));
     gc.setIndex(coarse); gc.boundingSphere = g.boundingSphere;
     const lay = LAYOUT[i] || [0, 0, 0, 16];
-    const U = { uSize: { value: lay[3] / 2 }, uFocus: { value: 0 }, uTone: { value: (.9 + rnd() * .22) * 6.5 } };
+    const U = { uSize: { value: lay[3] / 2 }, uFocus: { value: 0 }, uTone: { value: (.9 + rnd() * .22) * 6.5 }, uDive: { value: 0 }, uAcc: { value: new THREE.Color(1, .8, .55) } };
     const mesh = new THREE.Mesh(g, bodyMaterial(rock, dust, U));
     mesh.scale.setScalar(lay[3] / 2);
     mesh.frustumCulled = false;
@@ -138,7 +161,7 @@ export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, plan
 
   /* debris: fragments shaped like their parents (coarse meshes), and a few scanned rocks drifting close to the lens */
   const debris = [];
-  const fragMat = bodyMaterial(rock, dust, { uSize: { value: 3 }, uFocus: { value: 0 }, uTone: { value: 5 } });
+  const fragMat = bodyMaterial(rock, dust, { uSize: { value: 3 }, uFocus: { value: 0 }, uTone: { value: 5 }, uDive: { value: 0 }, uAcc: { value: new THREE.Color() } });
   const kinds = [0, 2, 6, 8].map((i) => ({ geo: bodies[i].coarse, mat: fragMat, list: [] }));
   const near = rocks.map((R) => ({ geo: R.far, mat: R.mat, list: [] }));
   const addDebris = (n, at, spread, sizeRange, stream, pool = kinds) => {

@@ -5,9 +5,9 @@
    cross-document view transitions, that composition and the project's name carry across from the homepage.
    Images then reveal through masks as they are reached, with a little depth between layers. No 3D here: the
    world is unloaded while reading and rebuilt, at the same asteroid, on the way back. */
-import { sound } from './audio.js?v=96';
+import { sound } from './audio.js?v=115';
 
-const PROJECTS = {"dek-noi": {"kind": "phones", "shots": ["assets/lunar/previews/dek-noi-1.webp", "assets/lunar/previews/dek-noi-2.webp", "assets/lunar/previews/dek-noi-3.webp"], "field": "Retail operations", "num": "01", "name": "Dek Noi Dashboard", "i": 0}, "dek-noi-rewards": {"kind": "phones", "shots": ["assets/lunar/previews/dek-noi-rewards-1.webp", "assets/lunar/previews/dek-noi-rewards-2.webp", "assets/lunar/previews/dek-noi-rewards-3.webp"], "field": "Loyalty programme", "num": "02", "name": "Dek Noi Rewards", "i": 1}, "gifts-for-good": {"kind": "desk", "shots": ["assets/lunar/previews/gifts-for-good-1.webp", "assets/lunar/previews/gifts-for-good-2.webp"], "field": "Gifting platform", "num": "03", "name": "Gifts for Good", "i": 2}, "volindo": {"kind": "stack", "shots": ["assets/lunar/previews/volindo-1.webp", "assets/lunar/previews/volindo-2.webp"], "field": "Travel platform", "num": "04", "name": "Volindo", "i": 3}, "mediary": {"kind": "stack", "shots": ["assets/lunar/previews/mediary-1.webp", "assets/lunar/previews/mediary-2.webp"], "field": "Healthcare AI", "num": "05", "name": "Mediary", "i": 4}, "bankshift": {"kind": "phones", "shots": ["assets/lunar/previews/bankshift-1.webp", "assets/lunar/previews/bankshift-2.webp", "assets/lunar/previews/bankshift-3.webp"], "field": "Mobile banking", "num": "06", "name": "Bankshift", "i": 5}, "second-servings": {"kind": "phones", "shots": ["assets/lunar/previews/second-servings-1.webp", "assets/lunar/previews/second-servings-2.webp", "assets/lunar/previews/second-servings-3.webp"], "field": "Food-sharing app", "num": "07", "name": "Second Servings", "i": 6}, "captain": {"kind": "cover", "shots": ["assets/lunar/previews/captain-1.webp", "assets/lunar/previews/captain-2.webp"], "field": "Skincare commerce", "num": "08", "name": "Captain", "i": 7}, "kitchen-tune-up": {"kind": "resp", "shots": ["assets/lunar/previews/kitchen-tune-up-1.webp", "assets/lunar/previews/kitchen-tune-up-2.webp", "assets/lunar/previews/kitchen-tune-up-3.webp"], "field": "Responsive website", "num": "09", "name": "Kitchen Tune-Up", "i": 8}, "travelers": {"kind": "phones", "shots": ["assets/lunar/previews/travelers-1.webp", "assets/lunar/previews/travelers-2.webp", "assets/lunar/previews/travelers-3.webp"], "field": "Travel community app", "num": "10", "name": "Travelers", "i": 9}};
+import { PROJECTS, topHTML, heroHTML } from './case-hero.js?v=115';
 const root = document.documentElement;
 const slug = location.pathname.split('/').pop().replace('-case-study.html', '');
 const P = PROJECTS[slug];
@@ -15,15 +15,17 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 root.classList.add('lc');
+// arriving through the asteroid: the opening is already composed on screen, so it appears in place, not again
+let dived = false;
+try { dived = sessionStorage.getItem('lunar:dive') === slug; sessionStorage.removeItem('lunar:dive'); } catch { /* storage unavailable */ }
+if (dived) root.classList.add('lc-dived', 'lc-ready');
 
 /* ---------------- the top bar: the same as the homepage, with one consistent way back */
 const order = Object.keys(PROJECTS).sort((a, b) => PROJECTS[a].i - PROJECTS[b].i);
 const next = order[(order.indexOf(slug) + 1) % order.length];
 const top = document.createElement('div');
 top.className = 'lc-top';
-top.innerHTML = `<a class="lc-mark" href="index.html">Lisandro Alvo</a>
-  <a class="lc-exit" href="index.html#work" data-exit><span class="lc-exit-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M19 12H6M11 7l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span>Back to the field</span></a>
-  <button class="lc-sound" type="button" aria-pressed="false" aria-label="Sound off"><i></i><i></i><i></i><i></i><i></i></button>`;
+top.innerHTML = topHTML();
 document.body.prepend(top);
 $$('body > header').forEach((h) => h.classList.add('lc-old-header'));
 const sBtn = $('.lc-sound', top);
@@ -53,14 +55,7 @@ if (P) {
   const h = document.createElement('section');
   h.className = 'lc-arrive'; h.dataset.kind = P.kind;
   h.setAttribute('aria-label', `${P.name}, ${P.field}`);
-  const words = P.name.split(' ');
-  h.innerHTML = `<div class="lc-arrive-text">
-      <p class="lc-k"><span>${P.num}</span> · ${P.field}</p>
-      <p class="lc-name" aria-hidden="true">${words.map((w, i) => `<span class="lc-w" style="--d:${i}"><span>${w}</span></span>`).join(' ')}</p>
-      <a class="lc-begin" href="#lc-read"><span class="lc-begin-line" aria-hidden="true"><i></i></span><span>Read the case study</span></a>
-    </div>
-    <div class="lc-stage" aria-hidden="true"><div class="lc-plate" data-kind="${P.kind}">${P.shots.map((s, i) => `<span class="lc-shot lc-shot-${i + 1}" style="--depth:${[.06, .14, .24][i] || .1}"><img src="${s}" alt="" decoding="async" fetchpriority="${i ? 'auto' : 'high'}"></span>`).join('')}</div></div>
-    <div class="lc-horizon" aria-hidden="true"></div>`;
+  h.innerHTML = heroHTML(P);
   main.prepend(h);
   const anchor = document.createElement('span'); anchor.id = 'lc-read'; anchor.className = 'lc-anchor';
   h.after(anchor);
@@ -85,6 +80,18 @@ if (P) {
     };
     addEventListener('scroll', onScroll, { passive: true });
   }
+}
+
+/* ---------------- the cursor, as everywhere else in the world: the project's screens lean toward it, each by its
+   own depth, and the project's light in the air follows; nothing moves that the visitor is trying to read */
+if (P && !reduced && matchMedia('(pointer: fine)').matches) {
+  const h = $('.lc-arrive');
+  let mx = 0, my = 0, raf = 0;
+  h.addEventListener('pointermove', (e) => {
+    mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1;
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; h.style.setProperty('--mx', mx.toFixed(3)); h.style.setProperty('--my', my.toFixed(3)); });
+  }, { passive: true });
+  h.addEventListener('pointerleave', () => { h.style.setProperty('--mx', 0); h.style.setProperty('--my', 0); });
 }
 
 /* ---------------- reading: images reveal through masks as they are reached */

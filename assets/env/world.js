@@ -3,14 +3,14 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=96';
-import { COMPOSITIONS } from './compositions.js?v=96';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=96';
-import { createField } from './field.js?v=96';
-import { createDust } from './dust.js?v=96';
-import { createPebbles } from './pebbles.js?v=96';
-import { createEarth } from './earth.js?v=96';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=96';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=115';
+import { COMPOSITIONS } from './compositions.js?v=115';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=115';
+import { createField } from './field.js?v=115';
+import { createDust } from './dust.js?v=115';
+import { createPebbles } from './pebbles.js?v=115';
+import { createEarth } from './earth.js?v=115';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=115';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -426,7 +426,7 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=96');
+        const { createAstronaut } = await import('./astronaut.js?v=115');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -436,7 +436,7 @@ export async function createWorld(canvas, opts = {}) {
         a.group.visible = false; scene.add(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=96');
+      const mod = await import('./station.js?v=115');
       if (!places.metals) places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex));
       if (name === 'station') {
         const s = mod.createStation(places.metals, { sunDir });
@@ -475,7 +475,7 @@ export async function createWorld(canvas, opts = {}) {
     sx: 0, sy: 0, syaw: 0, spitch: 0, meet: 0,                         // plain: parallax and look
     oyaw: 0, opitch: 0, odist: 0, ox: 0, oy: 0,              // field: orbit, dolly, parallax
     look: -1, lookK: 0,                                       // attention toward a body
-    sel: -1, approach: 0,                                     // the chosen body, and how close we are
+    sel: -1, approach: 0, dive: 0,                                     // the chosen body, and how close we are
   };
   const G0 = new THREE.Vector3(0, 12, 430);                    // gallery viewpoint, field-local
   const Fw = (v) => v.clone().applyMatrix4(field.group.matrixWorld);
@@ -671,6 +671,21 @@ export async function createWorld(canvas, opts = {}) {
         A.pos.lerp(P.pos, e); A.tgt.lerp(P.tgt, e);
         focus += (A.pos.distanceTo(Fw(field.bodies[st.sel].pos)) - focus) * Math.min(1, e * 1.5);
         dof = Math.max(dof, .55 + .45 * e);
+      }
+      // into the project: the view turns square onto the body and passes through it as its surface opens
+      if (seg.id === 'work' && st.sel >= 0) {
+        const D = st.dive;
+        field.bodies.forEach((B) => { B.U.uDive.value = B.i === st.sel ? D : 0; });
+        if (D > 0) {
+          const Bc = Fw(field.bodies[st.sel].pos), R = field.bodies[st.sel].radius * FS;
+          const ein = D * D * D * (D * (6 * D - 15) + 10);
+          const dir = tmp2.subVectors(Bc, A.pos).normalize();
+          A.tgt.lerp(Bc, smooth(Math.min(1, D * 1.6)));
+          A.pos.lerp(tmp.copy(Bc).addScaledVector(dir, R * .4), ein * .985);
+          view.fov += 12 * ein;
+          focus += (A.pos.distanceTo(Bc) * .9 - focus) * Math.min(1, D * 2);
+          dof = dof + (.25 - dof) * D;
+        }
       }
       view.focus = focus; view.dof = dof;
     }
@@ -876,6 +891,8 @@ export async function createWorld(canvas, opts = {}) {
   return {
     renderer, camera, scene, state: st, comp: C, uniforms: U, terrain: T, sand, pebbles, dust, field, timing,
     resize, frame, groundAt, bodiesAt, bodyScreen, torqueFor, rayAt, ensure, places,
+    /** the colour a project's body opens with */
+    accent(i, hex) { field.bodies[i]?.U.uAcc.value.set(hex); },
     /** a world point on screen */
     project,
     /** Earth: load its maps, turn it toward a place (or let it drift), and find a place on screen */
