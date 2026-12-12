@@ -15,44 +15,140 @@
 <link rel="preload" as="image" href="assets/lunar/poster.jpg">
 <link rel="modulepreload" href="assets/vendor/three/three.module.min.js">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
-<link rel="stylesheet" href="assets/lunar/home.css?v=51">
+<link rel="stylesheet" href="assets/lunar/home.css?v=63">
 </head>
 <body>
+<a class="l-skiplink" href="#l-index">Skip to the list of work</a>
 <div class="l-world" aria-hidden="true"><canvas class="l-canvas"></canvas></div>
 <div class="l-surface" aria-hidden="true"></div>
+<div class="l-veil" aria-hidden="true"></div>
 
 <header class="l-top">
-  <a class="l-mark" href="index.html" data-sound="tap">Lisandro Alvo</a>
+  <a class="l-mark" href="#home" data-go="home">Lisandro Alvo</a>
   <nav class="l-nav" aria-label="Primary">
-    <a href="#work" data-enter-work>Work</a>
-    <a href="classic.html#about">About</a>
-    <a href="mailto:lisandroalvo2@gmail.com">Contact</a>
+    <a href="#work" data-go="work">Work</a>
+    <a href="#about" data-go="about">About</a>
+    <a href="#lab" data-go="lab">Lab</a>
+    <a href="#contact" data-go="contact">Contact</a>
     <span class="l-rule" aria-hidden="true"></span>
+    <button class="l-skip" type="button" aria-pressed="false" title="Jump between chapters without the flights">Skip flights</button>
     <button class="l-sound" type="button" aria-pressed="false" aria-label="Sound off" data-sound-click="none"><span class="l-sound-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
   </nav>
 </header>
 
-<main class="l-intro" aria-labelledby="l-title">
-  <p class="l-eyebrow"><span class="l-line"><span>Product · Design · Code</span></span></p>
-  <h1 id="l-title" class="l-title"><span class="l-vh">Lisandro Alvo. </span><span class="l-line"><span>Ideas in.</span></span><span class="l-line"><span>Working products out.</span></span></h1>
-  <p class="l-lede"><span class="l-line"><span>A space to design, build and explore digital products with intent, craft and curiosity.</span></span></p>
-  <a class="l-explore" href="#work" data-enter-work><span class="l-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span>Explore work</span></a>
+<!-- where you are on the journey -->
+<div class="l-rail" aria-hidden="true">
+  <ol>
+    <li data-ch="home"><span>01</span></li>
+    <li data-ch="work"><span>02</span></li>
+    <li data-ch="about"><span>03</span></li>
+    <li data-ch="lab"><span>04</span></li>
+    <li data-ch="contact"><span>05</span></li>
+  </ol>
+  <span class="l-rail-bar"><i></i></span>
+</div>
+
+<main class="l-track">
+  <!-- 01 · the surface -->
+  <section id="home" class="l-ch" data-seg="home" aria-labelledby="l-title">
+    <div class="l-panel l-p-home">
+      <p class="l-eyebrow">Product · Design · Code</p>
+      <h1 id="l-title" class="l-title"><span class="l-vh">Lisandro Alvo. </span><span class="l-line">Ideas in.</span> <span class="l-line">Working products out.</span></h1>
+      <p class="l-lede">A space to design, build and explore digital products with intent, craft and curiosity.</p>
+      <a class="l-explore" href="#work" data-go="work"><span class="l-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span>Explore work</span></a>
+    </div>
+    <ul class="l-hints" data-for="home" aria-hidden="true">
+      <li><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor"/></svg>Touch the ground</li>
+      <li><svg viewBox="0 0 20 24" width="16" height="20"><rect x="3" y="1" width="14" height="22" rx="7" fill="none" stroke="currentColor"/><path d="M10 5v5" stroke="currentColor"/></svg>Press to dig in</li>
+      <li><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12h16M15 7l5 5-5 5" fill="none" stroke="currentColor"/></svg>Drag the sky to look</li>
+    </ul>
+    <p class="l-cue" aria-hidden="true"><span class="l-cue-line"><i></i></span><span>Scroll to begin</span></p>
+  </section>
+  <div class="l-gap" data-seg="depart" aria-hidden="true"></div>
+
+  <!-- 02 · the field of work -->
+  <section id="work" class="l-ch" data-seg="work" aria-labelledby="l-work-title">
+    <div class="l-panel l-p-work">
+      <p class="l-eyebrow">02 · Work</p>
+      <h2 id="l-work-title" class="l-h2">Selected work</h2>
+      <p class="l-small">Ten shipped products, from neighbourhood retail to clinical AI. Each body in the field is one of them.</p>
+      <button class="l-selected" type="button" aria-controls="l-index" aria-expanded="false"><span class="l-dash" aria-hidden="true"></span><span>Index</span><span class="l-count">10</span></button>
+    </div>
+    <ul class="l-hints" data-for="work" aria-hidden="true">
+      <li><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Hover a body</li>
+      <li><svg viewBox="0 0 20 24" width="16" height="20"><rect x="3" y="1" width="14" height="22" rx="7" fill="none" stroke="currentColor"/><path d="M10 5v5" stroke="currentColor"/></svg>Drag to orbit</li>
+      <li><span class="l-key">Click</span>Approach</li>
+    </ul>
+  </section>
+  <div class="l-gap" data-seg="beyond" aria-hidden="true"></div>
+  <div class="l-gap" data-seg="approach" aria-hidden="true"></div>
+
+  <!-- 03 · the encounter -->
+  <section id="about" class="l-ch" data-seg="about" aria-labelledby="l-about-title">
+    <div class="l-panel l-p-about">
+      <p class="l-eyebrow">03 · About · Lisandro Alvo</p>
+      <h2 id="l-about-title" class="l-h2"><span class="l-line">A designer’s eye.</span> <span class="l-line">A builder’s mindset.</span></h2>
+      <p class="l-lede">I bring design and development together to turn your ideas into products people can use, understand, and enjoy.</p>
+      <p class="l-small">I’m a UX/UI designer who stays involved beyond the prototype. I connect user journeys, design systems, and React components, working through the details from the first concept to production. Whether you’re shaping a SaaS platform, improving an existing product, or building a custom AI agent, I start with the people who will use it, then combine thoughtful design, hands-on development, and AI-assisted workflows to bring it to life.</p>
+      <ul class="l-tags"><li>UX/UI &amp; design systems</li><li>Web &amp; SaaS products</li><li>AI experiences</li></ul>
+      <p class="l-meta">CalArts · UI/UX &amp; Web Design, 2021 · Don Norman / IDF, 2022 · CoderHouse, 2022 · DaVinci Institute · Graphic Design, 2018</p>
+      <a class="l-link" href="classic.html#about">Full profile, reviews and skills <span aria-hidden="true">↗</span></a>
+    </div>
+    <ul class="l-hints" data-for="about" aria-hidden="true">
+      <li><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12h16M15 7l5 5-5 5" fill="none" stroke="currentColor"/></svg>Move to catch the light</li>
+    </ul>
+  </section>
+  <div class="l-gap" data-seg="toLab" aria-hidden="true"></div>
+
+  <!-- 04 · the lab -->
+  <section id="lab" class="l-ch" data-seg="lab" aria-labelledby="l-lab-title">
+    <div class="l-panel l-p-lab">
+      <p class="l-eyebrow">04 · Lab · Experiment B</p>
+      <h2 id="l-lab-title" class="l-h2">Tune a spring</h2>
+      <p class="l-small">Motion on this site comes from physical springs, not fixed easing curves. Drag the sample pod on the station and let it go, change its stiffness and damping, then copy the motion as a native CSS <code>linear()</code> easing.</p>
+      <div class="l-spring">
+        <label><span>Stiffness</span><input id="l-k" type="range" min="40" max="600" value="170"><output for="l-k">170</output></label>
+        <label><span>Damping</span><input id="l-d" type="range" min="4" max="60" value="18"><output for="l-d">18</output></label>
+        <div class="l-spring-presets"><button type="button" data-k="300" data-d="22">Snappy</button><button type="button" data-k="120" data-d="12">Soft</button><button type="button" data-k="60" data-d="8">Loose</button></div>
+        <div class="l-spring-act"><button type="button" class="l-btn" data-drop>Release the pod</button><button type="button" class="l-btn" data-copy-easing>Copy easing</button></div>
+        <p class="l-spring-out" aria-live="polite"></p>
+      </div>
+      <div class="l-also">
+        <p class="l-eyebrow">Also in the lab</p>
+        <ul>
+          <li><a href="classic.html#lab">Compile a brand <span>Experiment A · name in, tokens out</span></a></li>
+          <li><a href="https://www.figma.com/community/file/1355905122597778169/ultimate-icon-library-6000-icons" target="_blank" rel="noopener">Ultimate Icon Library <span>6,000+ icons · Figma</span></a></li>
+          <li><a href="https://www.figma.com/community/file/1127337642917829801/12-vector-illustrations-business-and-financies" target="_blank" rel="noopener">Vector Illustrations <span>12 illustrations · Figma</span></a></li>
+          <li><a href="https://www.figma.com/community/plugin/1578276123835942218/component-radar" target="_blank" rel="noopener">Component Radar <span>Figma plugin</span></a></li>
+          <li><a href="https://www.figma.com/community/file/1547882793933735525/splitspace" target="_blank" rel="noopener">SplitSpace <span>Design system · Figma</span></a></li>
+          <li><a href="https://www.youtube.com/@Licha-UXUI" target="_blank" rel="noopener">Learn UI/UX Design <span>YouTube channel</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <ul class="l-hints" data-for="lab" aria-hidden="true">
+      <li><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="9" r="4" fill="none" stroke="currentColor"/><path d="M12 13v8M9 18l3 3 3-3" fill="none" stroke="currentColor"/></svg>Drag the pod</li>
+    </ul>
+  </section>
+  <div class="l-gap" data-seg="toContact" aria-hidden="true"></div>
+
+  <!-- 05 · contact -->
+  <section id="contact" class="l-ch" data-seg="contact" aria-labelledby="l-contact-title">
+    <div class="l-panel l-p-contact">
+      <p class="l-eyebrow">05 · Contact</p>
+      <h2 id="l-contact-title" class="l-h2">Let’s connect.</h2>
+      <p class="l-lede">I’m always open to discussing new projects, creative ideas, or opportunities.</p>
+      <ul class="l-channels">
+        <li><a href="mailto:lisandroalvo2@gmail.com" data-tx><span class="l-ch-k">Email</span><span class="l-ch-v">lisandroalvo2@gmail.com</span></a><button type="button" class="l-copy" data-copy="lisandroalvo2@gmail.com">Copy</button></li>
+        <li><a href="https://linkedin.com/in/lisandroalvo" target="_blank" rel="noopener" data-tx><span class="l-ch-k">LinkedIn</span><span class="l-ch-v">in/lisandroalvo</span></a></li>
+        <li><a href="https://wa.me/525573949035" target="_blank" rel="noopener" data-tx><span class="l-ch-k">WhatsApp</span><span class="l-ch-v">Message directly</span></a></li>
+      </ul>
+      <a class="l-link l-again" href="#home" data-go="home" data-jump><span aria-hidden="true">↑</span> Return to the beginning</a>
+    </div>
+  </section>
 </main>
 
-<ul class="l-hints" aria-hidden="true">
-  <li class="h-surface"><svg viewBox="0 0 20 24" width="16" height="20"><rect x="3" y="1" width="14" height="22" rx="7" fill="none" stroke="currentColor"/><path d="M10 5v5" stroke="currentColor"/></svg>Drag to explore</li>
-  <li class="h-surface"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor"/></svg>Touch the ground</li>
-  <li class="h-surface"><span class="l-key">W</span>Enter work</li>
-  <li class="h-orbit"><svg viewBox="0 0 20 24" width="16" height="20"><rect x="3" y="1" width="14" height="22" rx="7" fill="none" stroke="currentColor"/><path d="M10 5v5" stroke="currentColor"/></svg>Drag to orbit</li>
-  <li class="h-orbit"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Hover a body</li>
-  <li class="h-orbit"><span class="l-key">Esc</span>Back to the surface</li>
-</ul>
-
-<button class="l-selected" type="button" aria-controls="work" aria-expanded="false"><span class="l-dash" aria-hidden="true"></span><span>Selected work</span><span class="l-count">10</span></button>
-<button class="l-back" type="button" data-leave-work><span class="l-dash" aria-hidden="true"></span><span>Surface</span></button>
-
-<!-- the conventional index, always available: also the page's content without WebGL -->
-<section id="work" class="l-index" aria-labelledby="l-index-title">
+<!-- the plain index of work, always available; also the page's content without WebGL -->
+<section id="l-index" class="l-index" aria-labelledby="l-index-title">
   <h2 id="l-index-title" class="l-index-title">Selected work</h2>
   <ol class="l-list">
     <li><a href="dek-noi-case-study.html" data-img="assets/dek-noi/overview-cover-small.webp" data-field="Retail operations" data-i="0"><span class="l-num">01</span><span class="l-name">Dek Noi Dashboard</span><span class="l-field">Retail operations</span></a></li>
@@ -76,18 +172,23 @@
   <span class="l-label-name"></span>
   <span class="l-label-field"></span>
   <figure class="l-label-img"><img alt="" decoding="async"></figure>
-  <span class="l-label-cta">Enter project</span>
+  <span class="l-label-cta">Select to approach</span>
 </div>
 
-<!-- arriving at a project -->
-<div class="l-arrive" aria-hidden="true">
+<!-- a chosen project: the camera has come close; the case study is one clear step away -->
+<div class="l-arrive" role="dialog" aria-labelledby="l-arrive-name" hidden>
   <span class="l-arrive-num"></span>
-  <span class="l-arrive-name"><span></span></span>
+  <h3 id="l-arrive-name" class="l-arrive-name"></h3>
   <span class="l-arrive-field"></span>
+  <figure class="l-arrive-img"><img alt="" decoding="async"></figure>
+  <div class="l-arrive-act">
+    <a class="l-btn l-btn-main" href="#">Open case study <span aria-hidden="true">→</span></a>
+    <button class="l-btn" type="button" data-unselect>Back to the field</button>
+  </div>
 </div>
 
 <p class="l-status l-vh" aria-live="polite"></p>
-<noscript><style>.l-index{opacity:1!important;visibility:visible!important;pointer-events:auto!important}.l-intro,.l-hints,.l-selected,.l-back{display:none}</style></noscript>
-<script type="module" src="assets/lunar/home.js?v=51"></script>
+<noscript><style>.l-world,.l-gap,.l-hints,.l-cue,.l-rail,.l-skip,.l-label,.l-arrive{display:none!important}.l-panel,.l-index{opacity:1!important;visibility:visible!important;pointer-events:auto!important;position:relative!important;transform:none!important}</style></noscript>
+<script type="module" src="assets/lunar/home.js?v=63"></script>
 </body>
 </html>

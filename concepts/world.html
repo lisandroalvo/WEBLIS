@@ -9,9 +9,9 @@
   const q = new URLSearchParams(location.search);
   addEventListener('error', (e) => { document.getElementById('e').textContent += e.message + '\n'; });
   try {
-    const { createWorld } = await import('../assets/env/world.js?v=51');
+    const { createWorld } = await import('../assets/env/world.js?v=63');
     const w = window.__w = await createWorld(document.getElementById('c'), { capture: true, scale: +(q.get('s') || 1) });
-    if (q.has('k')) w.set({ k: +q.get('k') });
+    if (q.has('j')) w.set({ j: +q.get('j') });
     const t0 = performance.now();
     window.__step = (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) { window.__t = (window.__t || 1) + dt; w.frame(window.__t); } };
     window.__step(3);

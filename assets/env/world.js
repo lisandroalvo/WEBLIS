@@ -3,12 +3,13 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=51';
-import { COMPOSITIONS } from './compositions.js?v=51';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=51';
-import { createField } from './field.js?v=51';
-import { createDust } from './dust.js?v=51';
-import { createPebbles } from './pebbles.js?v=51';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=63';
+import { COMPOSITIONS } from './compositions.js?v=63';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=63';
+import { createField } from './field.js?v=63';
+import { createDust } from './dust.js?v=63';
+import { createPebbles } from './pebbles.js?v=63';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=63';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -113,7 +114,7 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D tScene, tDepth;
 uniform mat4 uInvVP; uniform vec3 uCam, uSun, uPlanet, uFog;
-uniform float uPlanetSize, uTime, uExposure, uVeil, uGrain, uNear, uFar;
+uniform float uPlanetSize, uTime, uExposure, uVeil, uGrain, uNear, uFar, uSat, uGround;
 uniform vec3 uDof;                     // focus distance (m), blur scale (px), amount 0..1
 uniform vec2 uRes, uSunUv; uniform float uSunOn;
 float h21(vec2 p){ uvec2 q = uvec2(ivec2(p)); uint h = q.x * 1597334677u ^ q.y * 3812015801u; h = (h ^ (h >> 15)) * 2246822519u; h ^= h >> 13; return float(h) / 4294967295.; }
@@ -203,7 +204,7 @@ void main(){
   vec3 sky = stars(d) + planet(d);
   float sd = max(dot(d, uSun), 0.);
   sky += vec3(1., .97, .92) * (smoothstep(.99997, .99999, sd) * 60. + pow(sd, 30000.) * 2. + pow(sd, 2500.) * .22 + pow(sd, 260.) * .05 + pow(sd, 30.) * .008);
-  sky += vec3(.07, .06, .055) * exp(-abs(d.y) * 40.) * smoothstep(900., 100., uCam.y);
+  sky += vec3(.07, .06, .055) * exp(-abs(d.y) * 40.) * smoothstep(900., 100., uCam.y) * uGround;
   float cov = clamp(s.a, 0., 1.);
   vec3 c = s.rgb + sky * (1. - cov);
   float sv = 0.;
@@ -215,7 +216,7 @@ void main(){
   c *= uExposure;
   c = aces(c);
   float L = dot(c, vec3(.2126, .7152, .0722));
-  c = mix(c, vec3(L), .42);
+  c = mix(c, vec3(L), uSat);
   c *= mix(vec3(.9, .96, 1.08), vec3(1.06, 1., .9), smoothstep(.04, .55, L));        // charcoal-blue shadows, warm stone light
   vec2 p = vUv - .5; p.x *= uRes.x / uRes.y;
   c *= 1. - .32 * smoothstep(.45, 1.15, length(p));
@@ -288,11 +289,12 @@ export async function createWorld(canvas, opts = {}) {
   }
   // large stones framing the open ground in the foreground corners, as in the reference
   [[-6.2, -9.5, 1.5], [7.4, -12, 1.4], [-11, -22, 2.2], [13, -30, 2.8]].forEach(([x, z, s]) => put(cx + x, cz + z, s, false));
+  const plain = [terrain];
   rocks.forEach((R, k) => ['near', 'far'].forEach((band) => {
     const list = place[band][k]; if (!list.length) return;
     const im = new THREE.InstancedMesh(band === 'near' ? R.near : R.far, R.mat, list.length);
     list.forEach((m, i) => im.setMatrixAt(i, m));
-    im.castShadow = band === 'near'; im.receiveShadow = true; im.frustumCulled = false; scene.add(im);
+    im.castShadow = band === 'near'; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); plain.push(im);
   }));
 
   // two hero stones in the foreground corners: full-resolution scans and 2K textures
@@ -309,8 +311,9 @@ export async function createWorld(canvas, opts = {}) {
     return m;
   }));
 
+  plain.push(...hero);
   const pebbles = createPebbles({ rocks, heightAt: T.h, region: sand, sand, count: narrow ? 80 : 150 });
-  pebbles.objects.forEach((o) => scene.add(o));
+  pebbles.objects.forEach((o) => { scene.add(o); plain.push(o); });
 
   /* light: one low sun, earthshine and regolith bounce as fill */
   const sun = new THREE.DirectionalLight(0xffdcb4, C.sunI);
@@ -318,20 +321,31 @@ export async function createWorld(canvas, opts = {}) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(narrow ? 2048 : 4096, narrow ? 2048 : 4096);
   sun.shadow.bias = -.0002; sun.shadow.normalBias = .05; sun.shadow.radius = 2.5; sun.shadow.blurSamples = 12;
-  {
-    const mid = eye0.clone().addScaledVector(fwd0, 60);
+  /* the shadow map is fitted to wherever the visitor is: the near plain, or one of the places in space */
+  function fitShadow(points, mid) {
     sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(sunDir, 2000);
     const lv = new THREE.Matrix4().lookAt(sun.position, sun.target.position, new THREE.Vector3(0, 1, 0)).setPosition(sun.position).invert();
     const box = new THREE.Box3();
-    for (const [d, r] of [[8, 14], [40, 40], [140, 90]]) {
-      const c = eye0.clone().addScaledVector(fwd0, d);
-      for (const ox of [-r, r]) for (const oz of [-r, r]) for (const y of [T.h(c.x, c.z) - 8, T.h(c.x, c.z) + 14]) box.expandByPoint(new THREE.Vector3(c.x + ox, y, c.z + oz).applyMatrix4(lv));
-    }
+    for (const p of points) box.expandByPoint(p.clone().applyMatrix4(lv));
     const cam = sun.shadow.camera;
     cam.left = box.min.x; cam.right = box.max.x; cam.bottom = box.min.y; cam.top = box.max.y; cam.near = -box.max.z - 50; cam.far = -box.min.z + 50;
-    cam.updateProjectionMatrix();
+    cam.updateProjectionMatrix(); sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
   }
-  scene.add(new THREE.HemisphereLight(new THREE.Color(.045, .058, .085), new THREE.Color(.17, .15, .13), C.fill ?? 1.));
+  const plainShadowPts = [];
+  for (const [d, r] of [[8, 14], [40, 40], [140, 90]]) {
+    const c = eye0.clone().addScaledVector(fwd0, d);
+    for (const ox of [-r, r]) for (const oz of [-r, r]) for (const y of [T.h(c.x, c.z) - 8, T.h(c.x, c.z) + 14]) plainShadowPts.push(new THREE.Vector3(c.x + ox, y, c.z + oz));
+  }
+  const plainMid = eye0.clone().addScaledVector(fwd0, 60);
+  const sphereShadow = (c, r) => { const pts = []; for (const x of [-r, r]) for (const y of [-r, r]) for (const z of [-r, r]) pts.push(c.clone().add(new THREE.Vector3(x, y, z))); return pts; };
+  let shadowAt = 'plain';
+  fitShadow(plainShadowPts, plainMid);
+  const hemi = new THREE.HemisphereLight(new THREE.Color(.045, .058, .085), new THREE.Color(.17, .15, .13), C.fill ?? 1.);
+  scene.add(hemi);
+  // planetshine: the big world lights everything in space from its side, faint and blue
+  const planetLight = new THREE.DirectionalLight(0x8fb0ff, 0);
+  planetLight.position.copy(new THREE.Vector3(...C.planet.dir).normalize().multiplyScalar(1000));
+  scene.add(planetLight);
 
   /* the field, hanging in the sky; its local +z looks back toward the plain */
   const fDir = new THREE.Vector3(Math.sin(head + C.field.az) * Math.cos(C.field.el), Math.sin(C.field.el), -Math.cos(head + C.field.az) * Math.cos(C.field.el));
@@ -344,6 +358,59 @@ export async function createWorld(canvas, opts = {}) {
   field.group.updateMatrixWorld(true);
   scene.add(field.group);
 
+  /* ---------- the places beyond the field ---------- */
+  const fieldBack = new THREE.Vector3(0, 0, 1).applyQuaternion(field.group.quaternion);          // toward the plain
+  const away = fieldBack.clone().negate();
+  const side = new THREE.Vector3().crossVectors(away, new THREE.Vector3(0, 1, 0)).normalize();
+  const A0 = F.clone().addScaledVector(away, 1150).addScaledVector(side, -70).add(new THREE.Vector3(0, 60, 0));
+  const S0 = A0.clone().addScaledVector(away, 330).addScaledVector(side, 120).add(new THREE.Vector3(0, -25, 0));
+  const R0 = S0.clone().addScaledVector(away, 160).addScaledVector(side, -150).add(new THREE.Vector3(0, 70, 0));
+  const planetW = new THREE.Vector3(...C.planet.dir).normalize();
+  // each place faces the arriving camera with the sun to one side, so it is modelled by light, never a silhouette
+  const sunH = new THREE.Vector3(sunDir.x, 0, sunDir.z).normalize();
+  const frontOf = (a, y = 0) => sunH.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), a).add(new THREE.Vector3(0, y, 0));
+  // the station and the relay turn their backs to the planet, so it hangs behind them, lit by the sun from the side
+  const awayP = (mix, y) => new THREE.Vector3(-planetW.x, 0, -planetW.z).normalize().lerp(sunH, mix).normalize().add(new THREE.Vector3(0, y, 0));
+  const aLook = A0.clone().add(frontOf(.95)), sLook = S0.clone().add(awayP(.55, .1)), rLook = R0.clone().add(awayP(.4, -.05));
+  const places = { astro: null, station: null, relay: null, metals: null };
+  const loading = {};
+  async function ensure(name) {
+    if (places[name]) return places[name];
+    if (loading[name]) return loading[name];
+    loading[name] = (async () => {
+      if (name === 'astro') {
+        const { createAstronaut } = await import('./astronaut.js?v=63');
+        const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
+        a.group.position.copy(A0);
+        // it faces back toward the field, turned a little so the sun rakes across the helmet
+        a.group.lookAt(aLook);
+        a.group.updateMatrixWorld(true);
+        a.group.visible = false; scene.add(a.group);
+        return (places.astro = a);
+      }
+      const mod = await import('./station.js?v=63');
+      if (!places.metals) places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex));
+      if (name === 'station') {
+        const s = mod.createStation(places.metals, { sunDir });
+        s.group.position.copy(S0);
+        s.group.lookAt(sLook);
+        s.group.updateMatrixWorld(true);
+        s.orient(sunDir.clone().applyQuaternion(s.group.quaternion.clone().invert()));
+        s.group.visible = false; scene.add(s.group);
+        return (places.station = s);
+      }
+      if (name === 'relay') {
+        const r = mod.createRelay(places.metals, { sunDir });
+        r.group.position.copy(R0);
+        r.group.lookAt(rLook);
+        r.group.updateMatrixWorld(true);
+        r.group.visible = false; scene.add(r.group);
+        return (places.relay = r);
+      }
+    })();
+    return loading[name];
+  }
+
   const dust = createDust({
     heightAt: T.h, field: field.group, sun: sunDir,
     area: [sc.x, sc.z - 4, 34, 46],
@@ -355,7 +422,8 @@ export async function createWorld(canvas, opts = {}) {
   const camera = new THREE.PerspectiveCamera(C.fov, 1, .1, 30000);
   // st: everything the page drives. k = 0 on the plain, 1 among the bodies
   const st = {
-    k: 0,
+    j: 0, k: 0,                                              // j: the journey 0..1; k: how far into space (derived)
+    look2: new THREE.Vector2(),                              // pointer, -1..1, for the places in space
     sx: 0, sy: 0, syaw: 0, spitch: 0,                         // plain: parallax and look
     oyaw: 0, opitch: 0, odist: 0, ox: 0, oy: 0,              // field: orbit, dolly, parallax
     look: -1, lookK: 0,                                       // attention toward a body
@@ -406,38 +474,141 @@ export async function createWorld(canvas, opts = {}) {
     return { pos: bp.clone().addScaledVector(from, d).add(shift), tgt: bp.clone().add(shift), dist: d };
   }
   const A = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() }, Bp = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
+  /* frames for the places in space exist from the start, so flights can be planned before their models arrive */
+  const frameAt = (pos, look) => { const o = new THREE.Object3D(); o.position.copy(pos); o.lookAt(look); o.updateMatrixWorld(true); return o; };
+  const aF = frameAt(A0, aLook), sF = frameAt(S0, sLook), rF = frameAt(R0, rLook);
+  const L = (f, x, y, z) => f.localToWorld(new THREE.Vector3(x, y, z));
+  const curve = (pts, u) => new THREE.CatmullRomCurve3(pts, false, 'centripetal', .5).getPoint(Math.max(0, Math.min(1, u)));
+  const view = { fov: C.fov, near: .1, focus: 400, dof: 0, exposure: C.exposure, sat: .42, ground: 1, reveal: 0, near01: 0 };
+  const helmetW = new THREE.Vector3(), camRight = new THREE.Vector3(), camUp = new THREE.Vector3();
+
+  /* the encounter: u 0 = a speck in open space, 1 = at the helmet */
+  function astroPose(u, dwell, out) {
+    const e = flight(u), portrait = camera.aspect < .9;
+    const d = Math.exp(Math.log(70) + (Math.log(portrait ? 1.4 : .98) - Math.log(70)) * e) * (1 - .1 * dwell);
+    const az = .85 * (1 - e) + .05 - .05 * dwell + st.look2.x * .07 * e, el = .24 * (1 - e) + .03 + st.look2.y * .04 * e;
+    const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).transformDirection(aF.matrixWorld);
+    if (places.astro) places.astro.helmetWorld(helmetW); else helmetW.copy(L(aF, 0, 1.725, .03));
+    const body = L(aF, 0, 1.0, 0);
+    const w = sstep(6, 1.1, d);
+    const centre = body.clone().lerp(helmetW, w);
+    out.pos.copy(centre).addScaledVector(dir, d);
+    // the face sits in the right third (low centre on a phone), leaving the left for the words
+    camRight.crossVectors(dir.clone().negate(), up).normalize(); camUp.crossVectors(camRight, dir.clone().negate()).normalize();
+    out.tgt.copy(centre);
+    if (portrait) out.tgt.addScaledVector(camUp, -.2 * d * w); else out.tgt.addScaledVector(camRight, -.15 * d * w);
+    view.fov = C.fov + (34 - C.fov) * e; view.near = Math.max(.008, Math.min(.1, d * .03));
+    view.focus = d; view.dof = .45 * sstep(.35, .9, e);
+    return out;
+  }
+  function labPose(u, out) {
+    const a = u * .09 + st.look2.x * .05;
+    const base = new THREE.Vector3(12.5, 2.4 + st.look2.y * .4, 23).applyAxisAngle(up, a);
+    out.pos.copy(L(sF, base.x, base.y, base.z));
+    const portrait = camera.aspect < .9;
+    out.tgt.copy(L(sF, portrait ? .6 : -3.6, portrait ? -2.6 : 0, 1.6));
+    view.fov = 40; view.near = .05; view.focus = out.pos.distanceTo(L(sF, .6, -1.1, 2.6)); view.dof = .35;
+    return out;
+  }
+  function contactPose(u, out) {
+    const a = -u * .07 + st.look2.x * .04;
+    const base = new THREE.Vector3(-8, -2 + st.look2.y * .3, 30).applyAxisAngle(up, a);
+    out.pos.copy(L(rF, base.x, base.y, base.z));
+    const portrait = camera.aspect < .9;
+    out.tgt.copy(L(rF, portrait ? 0 : 5, portrait ? 6 : 5.5, 0));
+    view.fov = 42; view.near = .1; view.focus = out.pos.distanceTo(L(rF, 0, 3.2, 0)); view.dof = .28;
+    return out;
+  }
+  function pushOut(p) {
+    // keep flights out of the bodies themselves
+    const inv = field.group.matrixWorld.clone().invert(), q = p.clone().applyMatrix4(inv);
+    for (const B of field.bodies) { const dd = q.distanceTo(B.pos), m = B.radius * 1.9 + 4; if (dd < m) q.add(tmp.subVectors(q, B.pos).setLength(m - dd)); }
+    return p.copy(q.applyMatrix4(field.group.matrixWorld));
+  }
+  const tA = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() }, tB = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
   function placeCamera(t) {
+    const { seg, u } = locate(st.j);
+    st.k = span(st.j, 'depart');
+    view.fov = C.fov; view.near = .1; view.dof = 0; view.focus = 400;
     const k = st.k;
-    if (k <= 0) surfacePose(t, A);
-    else if (k >= 1) galleryPose(t, A);
-    else {
-      // rise: lift off the plain, turn toward the field, and travel up into it
-      surfacePose(t, A); galleryPose(t, Bp);
-      const e = smooth(k);
-      const P0 = A.pos, P3 = Bp.pos;
-      const P1 = P0.clone().add(tmp.set(0, 160, 0)).addScaledVector(fDir, 120);
-      const P2 = P3.clone().addScaledVector(tmp2.subVectors(P0, P3).normalize(), 520).add(tmp.set(0, -40, 0));
-      const u = 1 - e;
-      const pos = P0.clone().multiplyScalar(u * u * u).addScaledVector(P1, 3 * u * u * e).addScaledVector(P2, 3 * u * e * e).addScaledVector(P3, e * e * e);
-      const lk = smooth(clamp01((k - .02) / .55));
-      const tgt = A.tgt.clone().lerp(F, lk).lerp(Bp.tgt, smooth(clamp01((k - .5) / .5)));
-      A.pos.copy(pos); A.tgt.copy(tgt);
+    switch (seg.id) {
+      case 'home': surfacePose(t, A); break;
+      case 'depart': {
+        surfacePose(t, tA); galleryPose(t, tB);
+        const e = flight(u);
+        const pts = [tA.pos, L0(12, -.25, .95), L0(42, -2.4, 2.1), L0(125, 0, 21), eye0.clone().lerp(F, .45).add(new THREE.Vector3(0, 40, 0)), tB.pos];
+        const tg = [tA.tgt, L0(60, 0, 1.1), L0(170, 0, 7), eye0.clone().addScaledVector(planetW, 2600), F.clone(), tB.tgt];
+        A.pos.copy(curve(pts, e)); A.tgt.copy(curve(tg, sstep(0, 1, e)));
+        view.fov = C.fov + 7 * Math.sin(Math.PI * e) ** 2;
+        break;
+      }
+      case 'work': {
+        const o = st.odist; st.odist = o - .06 * u; galleryPose(t, A); st.odist = o;
+        break;
+      }
+      case 'beyond': {
+        const o = st.odist; st.odist = o - .06; galleryPose(t, tA); st.odist = o;
+        astroPose(0, 0, tB);
+        const e = flight(u);
+        const pts = [tA.pos, Fw(new THREE.Vector3(30, 18, 205)), Fw(new THREE.Vector3(-18, 2, -40)), Fw(new THREE.Vector3(12, -14, -330)), tB.pos];
+        // leaving the field the camera turns to the planet, then finds the speck of the astronaut against it
+        const tg = [tA.tgt, Fw(new THREE.Vector3(0, 0, -40)), A0.clone().lerp(F, .5).addScaledVector(planetW, 2600), A0.clone().addScaledVector(planetW, 900), tB.tgt];
+        A.pos.copy(pushOut(curve(pts, e))); A.tgt.copy(curve(tg, e));
+        view.fov = C.fov + 4 * Math.sin(Math.PI * e) ** 2;
+        break;
+      }
+      case 'approach': astroPose(u, 0, A); break;
+      case 'about': astroPose(1, u, A); break;
+      case 'toLab': {
+        astroPose(1, 1, tA); const fov0 = view.fov; labPose(0, tB);
+        const e = flight(u);
+        const pts = [tA.pos, L(aF, 1.2, 3.4, 7.5), A0.clone().lerp(S0, .5).addScaledVector(side, 70).add(new THREE.Vector3(0, 35, 0)), L(sF, 34, -13, 30), tB.pos];
+        const tg = [tA.tgt, L(aF, 0, 1.4, 0), S0.clone(), L(sF, 8, 2, 0), tB.tgt];
+        A.pos.copy(curve(pts, e)); A.tgt.copy(curve(tg, sstep(0, .9, e)));
+        view.fov = fov0 + (40 - fov0) * sstep(0, .5, e) + 5 * Math.sin(Math.PI * e) ** 2;
+        view.near = .02 + .08 * sstep(0, .15, e); view.dof = 0;
+        break;
+      }
+      case 'lab': labPose(u, A); break;
+      case 'toContact': {
+        labPose(1, tA); contactPose(0, tB);
+        const e = flight(u);
+        const pts = [tA.pos, L(sF, 5, 17, 27), S0.clone().lerp(R0, .5).addScaledVector(side, -30).add(new THREE.Vector3(0, 30, 0)), L(rF, 15, 9, 44), tB.pos];
+        const tg = [tA.tgt, L(sF, 0, 5, 0), R0.clone(), L(rF, 0, 2, 0), tB.tgt];
+        A.pos.copy(curve(pts, e)); A.tgt.copy(curve(tg, e));
+        view.fov = 40 + 2 * e + 5 * Math.sin(Math.PI * e) ** 2; view.dof = 0;
+        break;
+      }
+      case 'contact': contactPose(u, A); break;
     }
-    let focus = A.pos.distanceTo(F), dof = 0;
-    if (k > .6) {
-      dof = smooth(clamp01((k - .6) / .4)) * .55;
-      if (st.look >= 0) focus += (A.pos.distanceTo(Fw(field.bodies[st.look].pos)) - focus) * st.lookK;
+    // depth of field and selection in the field of work
+    if (seg.id === 'work' || (seg.id === 'depart' && u > .6) || (seg.id === 'beyond' && u < .3)) {
+      let focus = A.pos.distanceTo(F), dof = 0;
+      if (k > .6) {
+        dof = smooth(clamp01((k - .6) / .4)) * .55 * (seg.id === 'beyond' ? 1 - u / .3 : 1);
+        if (st.look >= 0) focus += (A.pos.distanceTo(Fw(field.bodies[st.look].pos)) - focus) * st.lookK;
+      }
+      if (seg.id === 'work' && st.sel >= 0 && st.approach > 0) {
+        const e = smooth(st.approach), P = approachPose(A);
+        A.pos.lerp(P.pos, e); A.tgt.lerp(P.tgt, e);
+        focus += (A.pos.distanceTo(Fw(field.bodies[st.sel].pos)) - focus) * Math.min(1, e * 1.5);
+        dof = Math.max(dof, .55 + .45 * e);
+      }
+      view.focus = focus; view.dof = dof;
     }
-    if (st.sel >= 0 && st.approach > 0) {
-      const e = smooth(st.approach), P = approachPose(A);
-      A.pos.lerp(P.pos, e); A.tgt.lerp(P.tgt, e);
-      focus += (A.pos.distanceTo(Fw(field.bodies[st.sel].pos)) - focus) * Math.min(1, e * 1.5);
-      dof = Math.max(dof, .55 + .45 * e);
-    }
+    // the look of each place: exposure and grade follow the journey, so the suit and station are not blown out
+    const sp = span(st.j, 'beyond', 'approach');
+    view.exposure = C.exposure * (1 - .56 * sstep(0, .7, sp)) * (1 + .05 * span(st.j, 'toLab', 'lab'));
+    view.sat = .42 - .14 * sstep(.4, 1, span(st.j, 'approach')) + .08 * span(st.j, 'toLab');
+    view.ground = 1 - span(st.j, 'depart');
+    view.reveal = sstep(.62, 1, span(st.j, 'approach')) ;
+    view.near01 = sstep(.45, 1, span(st.j, 'approach'));
+    if (camera.fov !== view.fov || camera.near !== view.near) { camera.fov = camera.aspect < 1 ? view.fov * (1 + .75 * (1 - camera.aspect)) : view.fov; camera.near = view.near; camera.updateProjectionMatrix(); }
     camera.position.copy(A.pos); camera.lookAt(A.tgt);
     camera.updateMatrixWorld();
-    cam.focus = focus; cam.dof = dof;
+    cam.focus = view.focus; cam.dof = view.dof;
   }
+  const L0 = (d, s, h) => { const p = eye0.clone().addScaledVector(fwd0, d).addScaledVector(new THREE.Vector3(-fwd0.z, 0, fwd0.x), s); p.y = T.h(p.x, p.z) + h; return p; };
 
   /* ---------- targets and passes ---------- */
   let W = 1, H = 1, quality = 1;
@@ -450,7 +621,7 @@ export async function createWorld(canvas, opts = {}) {
     tScene: { value: null }, tDepth: { value: msaa.depthTexture }, uInvVP: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
     uSun: { value: sunDir }, uPlanet: { value: new THREE.Vector3(...C.planet.dir).normalize() }, uPlanetSize: { value: C.planet.size }, uFog: { value: FOG },
     uTime: { value: 0 }, uExposure: { value: C.exposure }, uNear: { value: camera.near }, uFar: { value: camera.far }, uDof: { value: new THREE.Vector3() },
-    uRes: { value: new THREE.Vector2() }, uVeil: { value: 0 }, uGrain: { value: .018 }, uSunUv: { value: new THREE.Vector2() }, uSunOn: { value: 0 },
+    uRes: { value: new THREE.Vector2() }, uVeil: { value: 0 }, uGrain: { value: .018 }, uSunUv: { value: new THREE.Vector2() }, uSunOn: { value: 0 }, uSat: { value: .42 }, uGround: { value: 1 },
   };
   const compMat = new THREE.ShaderMaterial({ vertexShader: COMPOSITE_VS, fragmentShader: COMPOSITE_FS, uniforms: U, depthTest: false, depthWrite: false });
   const blendScene = new THREE.Scene(), compScene = new THREE.Scene();
@@ -464,7 +635,6 @@ export async function createWorld(canvas, opts = {}) {
     renderer.setPixelRatio(1); renderer.setSize(W, H, false);
     msaa.setSize(W, H); acc.forEach((a) => a.setSize(W, H));
     camera.aspect = W / H;
-    camera.fov = W / H < 1 ? C.fov * (1 + .75 * (1 - W / H)) : C.fov;     // portrait: a wider lens
     camera.updateProjectionMatrix();
     field.layout(W / H);
     U.uRes.value.set(W, H); n = 0; dirty = true;
@@ -510,23 +680,52 @@ export async function createWorld(canvas, opts = {}) {
     U.uSunOn.value = sp.z < 1 && Math.abs(sp.x) < 1.2 && Math.abs(sp.y) < 1.2 ? 1 : 0;
     U.uSunUv.value.set(sp.x * .5 + .5, sp.y * .5 + .5);
     U.uDof.value.set(cam.focus, 15 * H / 1000, cam.dof);
+    U.uExposure.value = view.exposure; U.uSat.value = view.sat; U.uGround.value = view.ground; U.uNear.value = camera.near;
     renderer.setRenderTarget(null); renderer.render(compScene, ortho);
   }
 
   let last = 0;
   /** t: seconds */
+  let lastSeg = '';
   function frame(t, input = {}) {
     const dt = Math.min(.05, Math.max(0, t - (last || t))); last = t;
     pollTimers();
+    const j = st.j, { seg } = locate(j);
+    // what is drawn: each place only while the visitor can see it
+    const onPlain = j < SEG.work.j0 + .004;
+    const inField = j < SEG.approach.j0 + (SEG.approach.j1 - SEG.approach.j0) * .3;
+    for (const o of plain) o.visible = onPlain;
+    dust.objects.forEach((o) => { o.visible = onPlain; });
+    field.group.visible = inField;
+    if (places.astro) places.astro.group.visible = j > SEG.beyond.j0 + (SEG.beyond.j1 - SEG.beyond.j0) * .4 && j < SEG.lab.j0;
+    if (places.station) places.station.group.visible = j > SEG.approach.j0;
+    if (places.relay) places.relay.group.visible = j > SEG.toLab.j0;
+    hemi.intensity = (C.fill ?? 1) * (1 - .55 * span(j, 'depart') + 1.6 * span(j, 'toContact'));
+    planetLight.intensity = .5 * span(j, 'depart') + 1.1 * span(j, 'toContact');
     // simulation
     const touch = input.touch || null;
-    field.lod(!narrow || st.k > .45);
-    field.update(dt, t, { touch, still });
-    const sandMoved = sand.step(dt);
-    sandU.tSand.value = sand.texture;
-    if (pebbles.update(dt)) shadowDirty = true;
-    dust.update(dt, t, { scale: H / (2 * Math.tan(camera.fov * Math.PI / 360)), still });
-    const animating = !still || sandMoved || dirty || st.k % 1 !== 0;
+    if (inField) { field.lod(!narrow || st.k > .45); field.update(dt, t, { touch, still }); }
+    let sandMoved = false;
+    if (onPlain) {
+      sandMoved = sand.step(dt);
+      sandU.tSand.value = sand.texture;
+      if (pebbles.update(dt)) shadowDirty = true;
+      dust.update(dt, t, { scale: H / (2 * Math.tan(camera.fov * Math.PI / 360)), still });
+    }
+    if (places.astro?.group.visible) places.astro.update(dt, t, { near: view.near01, reveal: view.reveal, look: st.look2 });
+    if (places.station?.group.visible) places.station.update(dt, t);
+    if (places.relay?.group.visible) places.relay.update(dt, t, { on: seg.id === 'contact' ? 1 : 0 });
+    // the shadow map follows the visitor from place to place
+    const sAt = j < SEG.beyond.j0 + .01 ? 'plain' : j < (SEG.toLab.j0 + SEG.toLab.j1) / 2 ? 'astro' : j < (SEG.toContact.j0 + SEG.toContact.j1) / 2 ? 'station' : 'relay';
+    if (sAt !== shadowAt) {
+      shadowAt = sAt;
+      if (sAt === 'plain') fitShadow(plainShadowPts, plainMid);
+      else { const c = sAt === 'astro' ? L(aF, 0, 1.1, 0) : sAt === 'station' ? S0 : L(rF, 0, 3, 0); const r = sAt === 'astro' ? 1.6 : sAt === 'station' ? 34 : 22; fitShadow(sphereShadow(c, r), c); }
+      shadowDirty = true;
+    }
+    if (sAt !== 'plain') shadowDirty = true;              // the astronaut drifts, the pod swings, the dish turns
+    if (seg.id !== lastSeg) { lastSeg = seg.id; dirty = true; }
+    const animating = !still || sandMoved || dirty || st.k % 1 !== 0 || sAt !== 'plain';
     if (animating) live = true;
     const q = beginTimer();
     if (dirty || live || n < ACCUM) { renderScene(t); dirty = false; }
@@ -590,7 +789,20 @@ export async function createWorld(canvas, opts = {}) {
   resize();
   return {
     renderer, camera, scene, state: st, comp: C, uniforms: U, terrain: T, sand, pebbles, dust, field, timing,
-    resize, frame, groundAt, bodiesAt, bodyScreen, torqueFor, rayAt,
+    resize, frame, groundAt, bodiesAt, bodyScreen, torqueFor, rayAt, ensure, places,
+    /** a world point on screen */
+    project(v) { const r = canvas.getBoundingClientRect(), p = v.clone().project(camera); return { x: r.left + (p.x * .5 + .5) * r.width, y: r.top + (-p.y * .5 + .5) * r.height, behind: p.z > 1 }; },
+    podWorld() { const S = places.station; return S ? S.group.localToWorld(S.spring.pos.clone()) : null; },
+    /** drag the pod: the cursor ray meets a plane through the pod, facing the camera */
+    dragPod(x, y) {
+      const S = places.station; if (!S) return;
+      const R = rayAt(x, y), pw = S.group.localToWorld(S.spring.pos.clone()), n = new THREE.Vector3(); camera.getWorldDirection(n);
+      const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, S.group.localToWorld(S.rest.clone()));
+      const hit = new THREE.Vector3(); if (!R.intersectPlane(pl, hit)) return;
+      const local = S.group.worldToLocal(hit), off = local.sub(S.rest); if (off.length() > 3.2) off.setLength(3.2);
+      S.spring.target.copy(S.rest).add(off); S.spring.held = true; void pw;
+    },
+    releasePod() { const S = places.station; if (S) S.spring.held = false; },
     get quality() { return quality; },
     setQuality(q) { if (Math.abs(q - quality) < .01) return; quality = q; resize(); },
     set(p) { Object.assign(st, p); dirty = true; },
