@@ -3,13 +3,14 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=69';
-import { COMPOSITIONS } from './compositions.js?v=69';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=69';
-import { createField } from './field.js?v=69';
-import { createDust } from './dust.js?v=69';
-import { createPebbles } from './pebbles.js?v=69';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=69';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=81';
+import { COMPOSITIONS } from './compositions.js?v=81';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=81';
+import { createField } from './field.js?v=81';
+import { createDust } from './dust.js?v=81';
+import { createPebbles } from './pebbles.js?v=81';
+import { createEarth } from './earth.js?v=81';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=81';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -114,7 +115,8 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D tScene, tDepth;
 uniform mat4 uInvVP; uniform vec3 uCam, uSun, uPlanet, uFog;
-uniform float uPlanetSize, uTime, uExposure, uVeil, uGrain, uNear, uFar, uSat, uGround;
+uniform float uPlanetSize, uTime, uExposure, uVeil, uGrain, uNear, uFar, uSat, uGround, uEarth, uCloudT;
+uniform sampler2D tDay, tNightCloud; uniform mat3 uEarthRot;
 uniform vec3 uDof;                     // focus distance (m), blur scale (px), amount 0..1
 uniform vec2 uRes, uSunUv; uniform float uSunOn;
 float h21(vec2 p){ uvec2 q = uvec2(ivec2(p)); uint h = q.x * 1597334677u ^ q.y * 3812015801u; h = (h ^ (h >> 15)) * 2246822519u; h ^= h >> 13; return float(h) / 4294967295.; }
@@ -141,6 +143,29 @@ vec3 stars(vec3 d){
   c += vec3(.85, .86, .9) * band * (fbm(d * 7.) * .6 + fbm(d * 30.) * .25) * .012;
   return c * .55;
 }
+vec3 earth(vec3 n, vec3 d, vec3 rt, vec3 up, float mu){
+  // as the visitor turns to it, the planet is Earth: real maps, lit from the right so day and night both show
+  vec3 g = uEarthRot * n;
+  float lon = atan(g.x, g.z), lat = asin(clamp(g.y, -1., 1.));
+  vec2 uv = vec2(lon / 6.2831853 + .5, lat / 3.1415927 + .5);
+  // the longitude seam: take derivatives from whichever of two wrapped coordinates is continuous here
+  float ua = uv.x, ub = fract(uv.x + .5);
+  vec2 dx = vec2(dFdx(ua), dFdx(uv.y)), dy = vec2(dFdy(ua), dFdy(uv.y));
+  if (abs(dFdx(ub)) + abs(dFdy(ub)) < abs(dx.x) + abs(dy.x)) { dx.x = dFdx(ub); dy.x = dFdy(ub); }
+  vec3 day = textureGrad(tDay, uv, dx, dy).rgb;
+  vec2 nc = textureGrad(tNightCloud, uv, dx, dy).rg;
+  // the clouds drift a little over the ground, and shade it
+  float cl = textureGrad(tNightCloud, uv + vec2(uCloudT * .00012, 0.), dx, dy).g;
+  vec3 sunE = normalize(rt * .62 + up * .2 - uPlanet * .85);
+  float ndl = dot(n, sunE), dayK = smoothstep(-.12, .22, ndl);
+  vec3 c = day * mix(.06, 1.15, dayK) * (1. - cl * .35 * dayK);
+  c = mix(c, vec3(.92, .94, .97) * (.05 + 1.05 * dayK), cl * .85);
+  vec3 lights = vec3(1., .72, .4) * pow(nc.r, 2.2) * 1.6;
+  c += lights * (1. - smoothstep(-.18, .05, ndl)) * (1. - cl * .8);
+  c += vec3(.35, .55, 1.) * pow(1. - mu, 3.) * .6 * smoothstep(-.25, .4, ndl);      // the air at the limb
+  c += vec3(1., .9, .75) * pow(max(0., dot(reflect(-sunE, n), -d)), 60.) * .25 * dayK * (1. - cl) * step(dot(day, vec3(1.)), .25);   // sunglint
+  return c;
+}
 vec3 planet(vec3 d){
   float ca = dot(d, uPlanet);
   if (ca < cos(uPlanetSize * 1.12)) return vec3(0.);
@@ -150,6 +175,7 @@ vec3 planet(vec3 d){
   float r = length(q);
   vec3 ln = normalize(rt * q.x + up * q.y);
   float limbLit = smoothstep(-.2, .7, dot(ln, normalize(uSun - uPlanet * dot(uSun, uPlanet))));
+  limbLit = mix(limbLit, smoothstep(-.5, .5, dot(ln, normalize(rt * .62 + up * .2))) * 1.6, uEarth);
   if (r > 1.) {
     // the atmosphere seen edge-on: a thin blue line on the sunlit limb
     float h = r - 1.;
@@ -176,6 +202,7 @@ vec3 planet(vec3 d){
   float mu = sqrt(1. - r * r);
   c += vec3(.3, .5, .95) * pow(1. - mu, 4.) * .45 * smoothstep(-.1, .4, ndl);           // scattering toward the limb
   c += vec3(1., .9, .75) * pow(max(0., dot(reflect(-sunP, n), -d)), 80.) * .35 * (1. - land) * (1. - cloud) * lit;   // the sun glinting on an ocean
+  if (uEarth > 0.) c = mix(c, earth(n, d, rt, up, mu), uEarth);
   return c;
 }
 vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
@@ -363,15 +390,31 @@ export async function createWorld(canvas, opts = {}) {
   const away = fieldBack.clone().negate();
   const side = new THREE.Vector3().crossVectors(away, new THREE.Vector3(0, 1, 0)).normalize();
   const A0 = F.clone().addScaledVector(away, 1150).addScaledVector(side, -70).add(new THREE.Vector3(0, 60, 0));
-  const S0 = A0.clone().addScaledVector(away, 330).addScaledVector(side, 120).add(new THREE.Vector3(0, -25, 0));
-  const R0 = S0.clone().addScaledVector(away, 160).addScaledVector(side, -150).add(new THREE.Vector3(0, 70, 0));
   const planetW = new THREE.Vector3(...C.planet.dir).normalize();
   // each place faces the arriving camera with the sun to one side, so it is modelled by light, never a silhouette
   const sunH = new THREE.Vector3(sunDir.x, 0, sunDir.z).normalize();
   const frontOf = (a, y = 0) => sunH.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), a).add(new THREE.Vector3(0, y, 0));
-  // the station and the relay turn their backs to the planet, so it hangs behind them, lit by the sun from the side
+  // the station turns its back to the planet, so it hangs behind it, lit by the sun from the side
   const awayP = (mix, y) => new THREE.Vector3(-planetW.x, 0, -planetW.z).normalize().lerp(sunH, mix).normalize().add(new THREE.Vector3(0, y, 0));
-  const aLook = A0.clone().add(frontOf(.95)), sLook = S0.clone().add(awayP(.55, .1)), rLook = R0.clone().add(awayP(.4, -.05));
+  const aLook = A0.clone().add(frontOf(.95));
+  const frameAt = (pos, look) => { const o = new THREE.Object3D(); o.position.copy(pos); o.lookAt(look); o.updateMatrixWorld(true); return o; };
+  const L = (f, x, y, z) => f.localToWorld(new THREE.Vector3(x, y, z));
+  const aF = frameAt(A0, aLook);
+  // one installation: the station works a short way off the astronaut's left shoulder, so it is in view through the
+  // approach and in the visor; the relay dish stands on a mast on the station's own truss
+  const S0 = L(aF, ...(C.stationAt || [-44, -7, 22]));
+  const sF = frameAt(S0, S0.clone().add(awayP(.55, .1)));
+  const RELAY_ON = new THREE.Vector3(-12, 22.1, 0);            // station-local: the mast's foot sits on top of the truss
+  const rF = new THREE.Object3D();
+  {
+    const h0 = awayP(.55, 0), h1 = awayP(.4, 0);
+    const yaw = Math.atan2(h0.x * h1.z - h0.z * h1.x, h0.dot(h1)) * -1;
+    rF.position.copy(L(sF, RELAY_ON.x, RELAY_ON.y, RELAY_ON.z));
+    rF.quaternion.copy(sF.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw));
+    rF.updateMatrixWorld(true);
+  }
+  const R0 = rF.position.clone();
+  const earth = createEarth({ tex, DIR, planetDir: planetW, planetSize: C.planet.size });
   const places = { astro: null, station: null, relay: null, metals: null };
   const loading = {};
   async function ensure(name) {
@@ -379,21 +422,22 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=69');
+        const { createAstronaut } = await import('./astronaut.js?v=81');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
         a.group.lookAt(aLook);
         a.group.updateMatrixWorld(true);
+        a.setStation(L(sF, 0, 3, 0), L(sF, 0, 1, 0).sub(S0), 30);
         a.group.visible = false; scene.add(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=69');
+      const mod = await import('./station.js?v=81');
       if (!places.metals) places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex));
       if (name === 'station') {
         const s = mod.createStation(places.metals, { sunDir });
         s.group.position.copy(S0);
-        s.group.lookAt(sLook);
+        s.group.quaternion.copy(sF.quaternion);
         s.group.updateMatrixWorld(true);
         s.orient(sunDir.clone().applyQuaternion(s.group.quaternion.clone().invert()));
         s.group.visible = false; scene.add(s.group);
@@ -402,7 +446,7 @@ export async function createWorld(canvas, opts = {}) {
       if (name === 'relay') {
         const r = mod.createRelay(places.metals, { sunDir });
         r.group.position.copy(R0);
-        r.group.lookAt(rLook);
+        r.group.quaternion.copy(rF.quaternion);
         r.group.updateMatrixWorld(true);
         r.group.visible = false; scene.add(r.group);
         return (places.relay = r);
@@ -475,9 +519,6 @@ export async function createWorld(canvas, opts = {}) {
   }
   const A = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() }, Bp = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
   /* frames for the places in space exist from the start, so flights can be planned before their models arrive */
-  const frameAt = (pos, look) => { const o = new THREE.Object3D(); o.position.copy(pos); o.lookAt(look); o.updateMatrixWorld(true); return o; };
-  const aF = frameAt(A0, aLook), sF = frameAt(S0, sLook), rF = frameAt(R0, rLook);
-  const L = (f, x, y, z) => f.localToWorld(new THREE.Vector3(x, y, z));
   const curve = (pts, u) => new THREE.CatmullRomCurve3(pts, false, 'centripetal', .5).getPoint(Math.max(0, Math.min(1, u)));
   const view = { fov: C.fov, near: .1, focus: 400, dof: 0, exposure: C.exposure, sat: .42, ground: 1, reveal: 0, near01: 0 };
   const helmetW = new THREE.Vector3(), camRight = new THREE.Vector3(), camUp = new THREE.Vector3();
@@ -485,7 +526,7 @@ export async function createWorld(canvas, opts = {}) {
   /* the encounter: u 0 = a speck in open space, 1 = at the helmet */
   function astroPose(u, dwell, out) {
     const e = flight(u), portrait = camera.aspect < .9;
-    const d = Math.exp(Math.log(70) + (Math.log(portrait ? 1.12 : .98) - Math.log(70)) * e) * (1 - .1 * dwell);
+    const d = Math.exp(Math.log(70) + (Math.log(portrait ? 2.9 : 2.35) - Math.log(70)) * e) * (1 - .08 * dwell);
     const az = .85 * (1 - e) + .05 - .05 * dwell + st.look2.x * .07 * e, el = .24 * (1 - e) + .03 + st.look2.y * .04 * e;
     const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).transformDirection(aF.matrixWorld);
     if (places.astro) places.astro.helmetWorld(helmetW); else helmetW.copy(L(aF, 0, 1.725, .03));
@@ -493,23 +534,23 @@ export async function createWorld(canvas, opts = {}) {
     const w = sstep(6, 1.1, d);
     const centre = body.clone().lerp(helmetW, w);
     out.pos.copy(centre).addScaledVector(dir, d);
-    // the face sits in the right third (low centre on a phone), leaving the left for the words
     camRight.crossVectors(dir.clone().negate(), up).normalize(); camUp.crossVectors(camRight, dir.clone().negate()).normalize();
     out.tgt.copy(centre);
-    if (portrait) out.tgt.addScaledVector(camUp, -.2 * d * w); else out.tgt.addScaledVector(camRight, -.15 * d * w);
+    // the astronaut stands in the right third (high on a phone), leaving the left for the words and the middle for photographs
+    if (portrait) out.tgt.addScaledVector(camUp, -.3 * d * w); else out.tgt.addScaledVector(camRight, -.3 * d * w);
     view.fov = C.fov + (34 - C.fov) * e; view.near = Math.max(.008, Math.min(.1, d * .03));
     view.focus = d; view.dof = .45 * sstep(.35, .9, e);
     return out;
   }
   function labPose(u, out) {
-    const a = u * .09 + st.look2.x * .05;
+    const a = .38 + u * .09 + st.look2.x * .05;
     const base = new THREE.Vector3(12.5, 2.4 + st.look2.y * .4, 23).applyAxisAngle(up, a);
     out.pos.copy(L(sF, base.x, base.y, base.z));
     const portrait = camera.aspect < .9;
-    out.tgt.copy(L(sF, portrait ? .6 : -3.6, portrait ? -2.6 : 0, 1.6));
+    out.tgt.copy(L(sF, portrait ? .6 : -3.6, portrait ? -6 : 0, 1.6));
     if (!portrait) {                                   // the station sits right of the words
       const fwd = out.tgt.clone().sub(out.pos), dist = fwd.length(); fwd.normalize();
-      out.tgt.addScaledVector(camRight.crossVectors(fwd, up).normalize(), -.2 * dist);
+      out.tgt.addScaledVector(camRight.crossVectors(fwd, up).normalize(), -.3 * dist);
     }
     view.fov = 40; view.near = .05; view.focus = out.pos.distanceTo(L(sF, .6, -1.1, 2.6)); view.dof = .35;
     return out;
@@ -521,6 +562,21 @@ export async function createWorld(canvas, opts = {}) {
     const portrait = camera.aspect < .9;
     out.tgt.copy(L(rF, portrait ? 0 : 5, portrait ? 6 : 5.5, 0));
     view.fov = 42; view.near = .1; view.focus = out.pos.distanceTo(L(rF, 0, 3.2, 0)); view.dof = .28;
+    return out;
+  }
+  /* Earth: over the astronaut's shoulder, the planet fills the sky; the globe sits right of the words */
+  const eRt = new THREE.Vector3(), eUp = new THREE.Vector3();
+  function earthPose(u, out) {
+    if (places.astro) places.astro.helmetWorld(helmetW); else helmetW.copy(L(aF, 0, 1.725, .03));
+    const portrait = camera.aspect < .9;
+    eRt.crossVectors(planetW, up).normalize(); eUp.crossVectors(eRt, planetW).normalize();
+    const back = 3.2 + u * .35;
+    out.pos.copy(helmetW).addScaledVector(planetW, -back).addScaledVector(eRt, portrait ? -.5 : -1.55).addScaledVector(eUp, portrait ? 1.25 : .62);
+    out.pos.addScaledVector(eRt, st.look2.x * .12).addScaledVector(eUp, st.look2.y * .08);
+    const aim = planetW.clone();
+    if (portrait) aim.addScaledVector(eUp, .2); else aim.addScaledVector(eRt, -.16).addScaledVector(eUp, .04);
+    out.tgt.copy(out.pos).addScaledVector(aim.normalize(), 100);
+    view.fov = portrait ? 52 : 62; view.near = .05; view.focus = 4000; view.dof = .5;
     return out;
   }
   function pushOut(p) {
@@ -563,24 +619,37 @@ export async function createWorld(canvas, opts = {}) {
       }
       case 'approach': astroPose(u, 0, A); break;
       case 'about': astroPose(1, u, A); break;
-      case 'toLab': {
-        astroPose(1, 1, tA); const fov0 = view.fov; labPose(0, tB);
+      case 'toEarth': {
+        astroPose(1, 1, tA); const fov0 = view.fov; earthPose(0, tB); const fE = view.fov;
         const e = flight(u);
-        const pts = [tA.pos, L(aF, 1.2, 3.4, 7.5), A0.clone().lerp(S0, .5).addScaledVector(side, 70).add(new THREE.Vector3(0, 35, 0)), L(sF, 34, -13, 30), tB.pos];
-        const tg = [tA.tgt, L(aF, 0, 1.4, 0), S0.clone(), L(sF, 8, 2, 0), tB.tgt];
+        // back off the visor and over the shoulder, turning from the astronaut to the planet behind it
+        const mid = helmetW.clone().addScaledVector(planetW, -2.2).addScaledVector(eRt, 1.6).addScaledVector(eUp, 1.1);
+        A.pos.copy(curve([tA.pos, L(aF, .9, 2.1, 1.6), mid, tB.pos], e));
+        A.tgt.copy(curve([tA.tgt, helmetW.clone().addScaledVector(planetW, 6), tB.pos.clone().addScaledVector(planetW, 60), tB.tgt], sstep(0, .95, e)));
+        view.fov = fov0 + (fE - fov0) * sstep(.1, .9, e); view.near = .02 + .03 * e; view.dof = .5 * sstep(.6, 1, e); view.focus = 4000;
+        break;
+      }
+      case 'earth': earthPose(u, A); break;
+      case 'toLab': {
+        earthPose(1, tA); const fov0 = view.fov; labPose(0, tB);
+        const e = flight(u);
+        // past the astronaut and across the gap to the station it works beside
+        const pts = [tA.pos, L(aF, -2.5, 3.2, 4.5), L(aF, -16, 6, 16), L(sF, 30, 4, 34), tB.pos];
+        const tg = [tA.tgt, L(aF, -8, 2.5, 2), S0.clone(), L(sF, 6, 2, 0), tB.tgt];
         A.pos.copy(curve(pts, e)); A.tgt.copy(curve(tg, sstep(0, .9, e)));
-        view.fov = fov0 + (40 - fov0) * sstep(0, .5, e) + 5 * Math.sin(Math.PI * e) ** 2;
-        view.near = .02 + .08 * sstep(0, .15, e); view.dof = 0;
+        view.fov = fov0 + (40 - fov0) * sstep(0, .6, e) + 4 * Math.sin(Math.PI * e) ** 2;
+        view.near = .05; view.dof = 0;
         break;
       }
       case 'lab': labPose(u, A); break;
       case 'toContact': {
         labPose(1, tA); contactPose(0, tB);
         const e = flight(u);
-        const pts = [tA.pos, L(sF, 5, 17, 27), S0.clone().lerp(R0, .5).addScaledVector(side, -30).add(new THREE.Vector3(0, 30, 0)), L(rF, 15, 9, 44), tB.pos];
-        const tg = [tA.tgt, L(sF, 0, 5, 0), R0.clone(), L(rF, 0, 2, 0), tB.tgt];
+        // up the relay's mast, from the station's truss to the dish
+        const pts = [tA.pos, L(sF, 4, 8, 28), L(rF, -14, -12, 36), tB.pos];
+        const tg = [tA.tgt, L(sF, -9, 8, 0), L(rF, 0, -2, 0), tB.tgt];
         A.pos.copy(curve(pts, e)); A.tgt.copy(curve(tg, e));
-        view.fov = 40 + 2 * e + 5 * Math.sin(Math.PI * e) ** 2; view.dof = 0;
+        view.fov = 40 + 2 * e + 4 * Math.sin(Math.PI * e) ** 2; view.dof = 0;
         break;
       }
       case 'contact': contactPose(u, A); break;
@@ -603,7 +672,7 @@ export async function createWorld(canvas, opts = {}) {
     // the look of each place: exposure and grade follow the journey, so the suit and station are not blown out
     const sp = span(st.j, 'beyond', 'approach');
     view.exposure = C.exposure * (1 - .56 * sstep(0, .7, sp)) * (1 + .05 * span(st.j, 'toLab', 'lab'));
-    view.sat = .42 - .14 * sstep(.4, 1, span(st.j, 'approach')) + .08 * span(st.j, 'toLab');
+    view.sat = .42 - .14 * sstep(.4, 1, span(st.j, 'approach')) + .22 * span(st.j, 'toEarth') - .14 * span(st.j, 'toLab');
     view.ground = 1 - span(st.j, 'depart');
     view.reveal = sstep(.62, 1, span(st.j, 'approach')) ;
     view.near01 = sstep(.45, 1, span(st.j, 'approach'));
@@ -626,6 +695,7 @@ export async function createWorld(canvas, opts = {}) {
     uSun: { value: sunDir }, uPlanet: { value: new THREE.Vector3(...C.planet.dir).normalize() }, uPlanetSize: { value: C.planet.size }, uFog: { value: FOG },
     uTime: { value: 0 }, uExposure: { value: C.exposure }, uNear: { value: camera.near }, uFar: { value: camera.far }, uDof: { value: new THREE.Vector3() },
     uRes: { value: new THREE.Vector2() }, uVeil: { value: 0 }, uGrain: { value: .018 }, uSunUv: { value: new THREE.Vector2() }, uSunOn: { value: 0 }, uSat: { value: .42 }, uGround: { value: 1 },
+    uEarth: earth.uniforms.uEarth, uCloudT: earth.uniforms.uCloudT, tDay: earth.uniforms.tDay, tNightCloud: earth.uniforms.tNightCloud, uEarthRot: earth.uniforms.uEarthRot,
   };
   const compMat = new THREE.ShaderMaterial({ vertexShader: COMPOSITE_VS, fragmentShader: COMPOSITE_FS, uniforms: U, depthTest: false, depthWrite: false });
   const blendScene = new THREE.Scene(), compScene = new THREE.Scene();
@@ -702,8 +772,11 @@ export async function createWorld(canvas, opts = {}) {
     dust.objects.forEach((o) => { o.visible = onPlain; });
     field.group.visible = inField;
     if (places.astro) places.astro.group.visible = j > SEG.beyond.j0 + (SEG.beyond.j1 - SEG.beyond.j0) * .4 && j < SEG.lab.j0;
-    if (places.station) places.station.group.visible = j > SEG.about.j1 - .002 && j < SEG.contact.j0;
-    if (places.relay) places.relay.group.visible = j > SEG.lab.j1 - .002;
+    // the station and its relay are one installation: in view from the approach to the end
+    const inst = j > SEG.beyond.j0 + (SEG.beyond.j1 - SEG.beyond.j0) * .4;
+    if (places.station) places.station.group.visible = inst;
+    if (places.relay) places.relay.group.visible = inst;
+    earth.update(dt, t, sstep(.15, .85, span(j, 'toEarth')));
     hemi.intensity = (C.fill ?? 1) * (1 - .55 * span(j, 'depart') + 1.6 * span(j, 'toContact'));
     planetLight.intensity = .5 * span(j, 'depart') + 1.1 * span(j, 'toContact');
     // simulation
@@ -720,11 +793,11 @@ export async function createWorld(canvas, opts = {}) {
     if (places.station?.group.visible) places.station.update(dt, t);
     if (places.relay?.group.visible) places.relay.update(dt, t, { on: seg.id === 'contact' ? 1 : 0 });
     // the shadow map follows the visitor from place to place
-    const sAt = j < SEG.beyond.j0 + .01 ? 'plain' : j < (SEG.toLab.j0 + SEG.toLab.j1) / 2 ? 'astro' : j < (SEG.toContact.j0 + SEG.toContact.j1) / 2 ? 'station' : 'relay';
+    const sAt = j < SEG.beyond.j0 + .01 ? 'plain' : j < (SEG.toLab.j0 + SEG.toLab.j1) / 2 ? 'astro' : 'station';
     if (sAt !== shadowAt) {
       shadowAt = sAt;
       if (sAt === 'plain') fitShadow(plainShadowPts, plainMid);
-      else { const c = sAt === 'astro' ? L(aF, 0, 1.1, 0) : sAt === 'station' ? S0 : L(rF, 0, 3, 0); const r = sAt === 'astro' ? 1.6 : sAt === 'station' ? 34 : 22; fitShadow(sphereShadow(c, r), c); }
+      else { const c = sAt === 'astro' ? L(aF, 0, 1.1, 0) : L(sF, -4, 10, 0); const r = sAt === 'astro' ? 1.6 : 38; fitShadow(sphereShadow(c, r), c); }
       shadowDirty = true;
     }
     // the astronaut drifts, the pod swings, the dish turns: their shadows refresh at half rate, which the eye does not catch
@@ -791,12 +864,22 @@ export async function createWorld(canvas, opts = {}) {
     return omega.applyQuaternion(inv).multiplyScalar(.22);          // the cursor grips lightly: a quarter of a real drag
   }
 
+  function project(v) { const r = canvas.getBoundingClientRect(), p = v.clone().project(camera); return { x: r.left + (p.x * .5 + .5) * r.width, y: r.top + (-p.y * .5 + .5) * r.height, behind: p.z > 1 }; }
   resize();
   return {
     renderer, camera, scene, state: st, comp: C, uniforms: U, terrain: T, sand, pebbles, dust, field, timing,
     resize, frame, groundAt, bodiesAt, bodyScreen, torqueFor, rayAt, ensure, places,
     /** a world point on screen */
-    project(v) { const r = canvas.getBoundingClientRect(), p = v.clone().project(camera); return { x: r.left + (p.x * .5 + .5) * r.width, y: r.top + (-p.y * .5 + .5) * r.height, behind: p.z > 1 }; },
+    project,
+    /** Earth: load its maps, turn it toward a place (or let it drift), and find a place on screen */
+    earth: {
+      load: () => earth.load(), focus: (lat, lon) => earth.focus(lat, lon), view: earth.view,
+      screen(lat, lon) {
+        const d = new THREE.Vector3(), facing = earth.place(lat, lon, d);
+        const p = camera.position.clone().addScaledVector(d, 1000), q = project(p);
+        return { x: q.x, y: q.y, facing, behind: q.behind };
+      },
+    },
     podWorld() { const S = places.station; return S ? S.group.localToWorld(S.spring.pos.clone()) : null; },
     /** drag the pod: the cursor ray meets a plane through the pod, facing the camera */
     dragPod(x, y) {

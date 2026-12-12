@@ -15,7 +15,7 @@
 <link rel="preload" as="image" href="assets/lunar/poster.jpg">
 <link rel="modulepreload" href="assets/vendor/three/three.module.min.js">
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
-<link rel="stylesheet" href="assets/lunar/home.css?v=69">
+<link rel="stylesheet" href="assets/lunar/home.css?v=81">
 </head>
 <body>
 <a class="l-skiplink" href="#l-index">Skip to the list of work</a>
@@ -28,6 +28,7 @@
   <nav class="l-nav" aria-label="Primary">
     <a href="#work" data-go="work">Work</a>
     <a href="#about" data-go="about">About</a>
+    <a href="#earth" data-go="earth">Earth</a>
     <a href="#lab" data-go="lab">Lab</a>
     <a href="#contact" data-go="contact">Contact</a>
     <span class="l-rule" aria-hidden="true"></span>
@@ -42,8 +43,9 @@
     <li data-ch="home"><span>01</span></li>
     <li data-ch="work"><span>02</span></li>
     <li data-ch="about"><span>03</span></li>
-    <li data-ch="lab"><span>04</span></li>
-    <li data-ch="contact"><span>05</span></li>
+    <li data-ch="earth"><span>04</span></li>
+    <li data-ch="lab"><span>05</span></li>
+    <li data-ch="contact"><span>06</span></li>
   </ol>
   <span class="l-rail-bar"><i></i></span>
 </div>
@@ -56,6 +58,16 @@
       <h1 id="l-title" class="l-title"><span class="l-vh">Lisandro Alvo. </span><span class="l-line">Ideas in.</span> <span class="l-line">Working products out.</span></h1>
       <p class="l-lede">A space to design, build and explore digital products with intent, craft and curiosity.</p>
       <a class="l-explore" href="#work" data-go="work"><span class="l-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span>Explore work</span></a>
+      <details class="l-meet">
+        <summary><span class="l-meet-face" aria-hidden="true"><img src="assets/lunar/photos/office.webp" alt="" width="820" height="1098" decoding="async"></span><span>Meet Lisandro</span></summary>
+        <div class="l-meet-body">
+          <figure><img src="assets/lunar/photos/office.webp" width="820" height="1098" loading="lazy" decoding="async" alt="Lisandro Alvo at his design and development workspace"></figure>
+          <div>
+            <p class="l-meet-k">Human centered. AI enabled. Built end to end.</p>
+            <p>I’m Lisandro. I help companies turn complex challenges into useful software, SaaS platforms, and custom AI agents. From strategy and UX to development and launch.</p>
+          </div>
+        </div>
+      </details>
     </div>
     <ul class="l-hints" data-for="home" aria-hidden="true">
       <li><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor"/></svg>Touch the ground</li>
@@ -93,9 +105,30 @@
       <ul class="l-tags"><li>UX/UI &amp; design systems</li><li>Web &amp; SaaS products</li><li>AI experiences</li></ul>
       <p class="l-meta">CalArts · UI/UX &amp; Web Design, 2021 · Don Norman / IDF, 2022 · CoderHouse, 2022 · DaVinci Institute · Graphic Design, 2018</p>
       <a class="l-link" href="classic.html#about">Full profile, reviews and skills <span aria-hidden="true">↗</span></a>
+      <div class="l-photos">
+        <figure class="l-photo l-photo-a"><img src="assets/lunar/photos/washington.webp" width="760" height="1013" loading="lazy" decoding="async" alt="Lisandro Alvo standing on the steps of the United States Supreme Court in Washington, DC"><figcaption>Washington, DC</figcaption></figure>
+        <figure class="l-photo l-photo-b"><img src="assets/lunar/photos/camera.webp" width="560" height="996" loading="lazy" decoding="async" alt="Lisandro Alvo outdoors with a camera, mountains and a lake behind him"><figcaption>Camera in hand</figcaption></figure>
+      </div>
     </div>
     <ul class="l-hints" data-for="about" aria-hidden="true">
       <li><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12h16M15 7l5 5-5 5" fill="none" stroke="currentColor"/></svg>Move to catch the light</li>
+    </ul>
+  </section>
+  <div class="l-gap" data-seg="toEarth" aria-hidden="true"></div>
+
+  <!-- 04 · Earth: the organizations behind the work, where they are -->
+  <section id="earth" class="l-ch" data-seg="earth" aria-labelledby="l-earth-title">
+    <div class="l-panel l-p-earth">
+      <p class="l-eyebrow">04 · Earth</p>
+      <h2 id="l-earth-title" class="l-h2">Work without borders</h2>
+      <p class="l-small">The organizations behind the work, connected across the world. Choose one to turn the planet toward it.</p>
+      <p class="l-stats"><span><b data-earth-count>16</b> organizations</span><span><b data-earth-countries>6</b> countries</span></p>
+      <ul class="l-orgs" aria-label="Organizations"></ul>
+      <p class="l-note">Each place is the organization’s listed office or headquarters, at city level, or one provided by Lisandro.<br>Earth imagery: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener">Solar System Scope</a>, CC BY 4.0, based on NASA data.</p>
+    </div>
+    <ul class="l-hints" data-for="earth" aria-hidden="true">
+      <li><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Hover a place</li>
+      <li><span class="l-key">Click</span>Turn the planet to it</li>
     </ul>
   </section>
   <div class="l-gap" data-seg="toLab" aria-hidden="true"></div>
@@ -103,26 +136,51 @@
   <!-- 04 · the lab -->
   <section id="lab" class="l-ch" data-seg="lab" aria-labelledby="l-lab-title">
     <div class="l-panel l-p-lab">
-      <p class="l-eyebrow">04 · Lab · Experiment B</p>
-      <h2 id="l-lab-title" class="l-h2">Tune a spring</h2>
-      <p class="l-small">Motion on this site comes from physical springs, not fixed easing curves. Drag the sample pod on the station and let it go, change its stiffness and damping, then copy the motion as a native CSS <code>linear()</code> easing.</p>
-      <div class="l-spring">
-        <label><span>Stiffness</span><input id="l-k" type="range" min="40" max="600" value="170"><output for="l-k">170</output></label>
-        <label><span>Damping</span><input id="l-d" type="range" min="4" max="60" value="18"><output for="l-d">18</output></label>
-        <div class="l-spring-presets"><button type="button" data-k="300" data-d="22">Snappy</button><button type="button" data-k="120" data-d="12">Soft</button><button type="button" data-k="60" data-d="8">Loose</button></div>
-        <div class="l-spring-act"><button type="button" class="l-btn" data-drop>Release the pod</button><button type="button" class="l-btn" data-copy-easing>Copy easing</button></div>
-        <p class="l-spring-out" aria-live="polite"></p>
+      <p class="l-eyebrow">05 · Lab</p>
+      <h2 id="l-lab-title" class="l-h2">The tools behind the work.</h2>
+      <div class="l-tabs" role="tablist" aria-label="In the lab">
+        <button type="button" role="tab" id="l-tab-tools" aria-controls="l-pane-tools" aria-selected="true">Tools</button>
+        <button type="button" role="tab" id="l-tab-exp" aria-controls="l-pane-exp" aria-selected="false" tabindex="-1">Experiments</button>
+        <button type="button" role="tab" id="l-tab-res" aria-controls="l-pane-res" aria-selected="false" tabindex="-1">Resources</button>
       </div>
-      <div class="l-also">
-        <p class="l-eyebrow">Also in the lab</p>
-        <ul>
-          <li><a href="classic.html#lab">Compile a brand <span>Experiment A · name in, tokens out</span></a></li>
-          <li><a href="https://www.figma.com/community/file/1355905122597778169/ultimate-icon-library-6000-icons" target="_blank" rel="noopener">Ultimate Icon Library <span>6,000+ icons · Figma</span></a></li>
-          <li><a href="https://www.figma.com/community/file/1127337642917829801/12-vector-illustrations-business-and-financies" target="_blank" rel="noopener">Vector Illustrations <span>12 illustrations · Figma</span></a></li>
-          <li><a href="https://www.figma.com/community/plugin/1578276123835942218/component-radar" target="_blank" rel="noopener">Component Radar <span>Figma plugin</span></a></li>
-          <li><a href="https://www.figma.com/community/file/1547882793933735525/splitspace" target="_blank" rel="noopener">SplitSpace <span>Design system · Figma</span></a></li>
-          <li><a href="https://www.youtube.com/@Licha-UXUI" target="_blank" rel="noopener">Learn UI/UX Design <span>YouTube channel</span></a></li>
+      <div class="l-pane" role="tabpanel" id="l-pane-tools" aria-labelledby="l-tab-tools">
+        <div class="l-tools">
+          <div class="l-tools-row"><h3>Design and prototyping</h3><ul><li><button type="button" data-tool data-desc="Map user journeys, design interfaces, and connect screens into interactive prototypes." data-out="User flows · UI design · Design systems" data-group="Design and prototyping"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/figma.svg" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Figma</span></button></li><li><button type="button" data-tool data-desc="Photoshop, Illustrator, After Effects and XD: imagery, vector artwork, motion and interface concepts." data-out="Image editing · Brand assets · Motion graphics · Prototypes" data-group="Design and prototyping"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/photoshop.webp" alt="" width="18" height="18" loading="lazy" decoding="async"><img src="assets/lunar/tools/illustrator.webp" alt="" width="18" height="18" loading="lazy" decoding="async"><img src="assets/lunar/tools/aftereffects.webp" alt="" width="18" height="18" loading="lazy" decoding="async"><img src="assets/lunar/tools/xd.webp" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Adobe Creative Suite</span></button></li><li><button type="button" data-tool data-desc="" data-out="" data-group="Design and prototyping"><span class="l-tool-ic" aria-hidden="true"><b>Bq</b></span><span class="l-tool-n">Balsamiq</span></button></li><li><button type="button" data-tool data-desc="" data-out="" data-group="Design and prototyping"><span class="l-tool-ic" aria-hidden="true"><b>Wh</b></span><span class="l-tool-n">Whimsical</span></button></li><li><button type="button" data-tool data-desc="Explore visual directions through sketches and custom illustrations." data-out="Concept sketches · Illustration" data-group="Design and prototyping"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/procreate.webp" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Procreate</span></button></li><li><button type="button" data-tool data-desc="Explore three-dimensional forms and visual concepts." data-out="3D sculpting · Form exploration" data-group="Design and prototyping"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/nomad.webp" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Nomad</span></button></li></ul></div>
+          <div class="l-tools-row"><h3>Artificial intelligence</h3><ul><li><button type="button" data-tool data-desc="Explore product ideas and support development with AI, reviewing outputs against the needs of the project." data-out="Reasoning · Coding assistance" data-group="Artificial intelligence"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/claude.webp" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Claude</span></button></li><li><button type="button" data-tool data-desc="Shape custom assistant and agent workflows around the tasks your team needs help with." data-out="AI agents · Workflow design · Prototyping" data-group="Artificial intelligence"><span class="l-tool-ic" aria-hidden="true"><b>GPT</b></span><span class="l-tool-n">ChatGPT</span></button></li><li><button type="button" data-tool data-desc="Explore ideas and multimodal inputs as part of an AI-assisted workflow." data-out="Research support · Multimodal exploration" data-group="Artificial intelligence"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/gemini.webp" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Gemini</span></button></li><li><button type="button" data-tool data-desc="Build and explore app concepts quickly, then refine the experience around real requirements." data-out="App prototypes · MVP exploration" data-group="Artificial intelligence"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/lovable.webp" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Lovable</span></button></li><li><button type="button" data-tool data-desc="Explore video concepts to communicate product stories and creative ideas." data-out="Video concepts · Storytelling" data-group="Artificial intelligence"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/sora.webp" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Sora</span></button></li><li><button type="button" data-tool data-desc="Explore visual concepts and art directions for a project." data-out="Concept imagery · Art direction" data-group="Artificial intelligence"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/midjourney.webp" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Midjourney</span></button></li><li><button type="button" data-tool data-desc="Use an AI-assisted development workflow to move from an idea to working code." data-out="Coding assistance · Iteration" data-group="Artificial intelligence"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/windsurf.webp" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Windsurf</span></button></li></ul></div>
+          <div class="l-tools-row"><h3>Engineering and development</h3><ul><li><button type="button" data-tool data-desc="Organize code changes and collaborate throughout development." data-out="Version control · Code review" data-group="Engineering and development"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/github.webp" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">GitHub</span></button></li><li><button type="button" data-tool data-desc="" data-out="" data-group="Engineering and development"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/docker.svg" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Docker</span></button></li><li><button type="button" data-tool data-desc="" data-out="" data-group="Engineering and development"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/supabase.svg" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Supabase</span></button></li><li><button type="button" data-tool data-desc="" data-out="" data-group="Engineering and development"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/vercel.svg" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Vercel</span></button></li><li><button type="button" data-tool data-desc="Develop, debug, and refine the code behind a working experience." data-out="Development · Debugging" data-group="Engineering and development"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/vscode.svg" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">VS Code</span></button></li><li><button type="button" data-tool data-desc="" data-out="" data-group="Engineering and development"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/storybook.svg" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Storybook</span></button></li><li><button type="button" data-tool data-desc="Build the structure of a website, turn designs into responsive layouts, and connect interactions and data." data-out="Accessible markup · Responsive layouts · Interactive features" data-group="Engineering and development"><span class="l-tool-ic" aria-hidden="true"><b>&lt;/&gt;</b></span><span class="l-tool-n">HTML, CSS &amp; JavaScript</span></button></li></ul></div>
+          <div class="l-tools-row"><h3>Productivity and workflow</h3><ul><li><button type="button" data-tool data-desc="Keep project knowledge, requirements, and decisions connected." data-out="Documentation · Project planning" data-group="Productivity and workflow"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/notion.webp" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Notion</span></button></li><li><button type="button" data-tool data-desc="Break down work into clear priorities and track delivery with the team." data-out="Backlogs · Delivery planning" data-group="Productivity and workflow"><span class="l-tool-ic" aria-hidden="true"><img src="assets/lunar/tools/jira.webp" alt="" width="18" height="18" loading="lazy" decoding="async"></span><span class="l-tool-n">Jira</span></button></li></ul></div>
+        </div>
+        <p class="l-tool-say" aria-live="polite"><span class="l-tool-k">Select a tool</span><span class="l-tool-d">The right tools depend on the goals. The focus is always the experience being created.</span><span class="l-tool-o"></span></p>
+      </div>
+      <div class="l-pane" role="tabpanel" id="l-pane-exp" aria-labelledby="l-tab-exp" hidden>
+        <h3 class="l-h3">Experiment B · Tune a spring</h3>
+        <p class="l-small">Motion on this site comes from physical springs, not fixed easing curves. Drag the sample pod on the station and let it go, change its stiffness and damping, then copy the motion as a native CSS <code>linear()</code> easing.</p>
+        <div class="l-spring">
+          <label><span>Stiffness</span><input id="l-k" type="range" min="40" max="600" value="170"><output for="l-k">170</output></label>
+          <label><span>Damping</span><input id="l-d" type="range" min="4" max="60" value="18"><output for="l-d">18</output></label>
+          <div class="l-spring-presets"><button type="button" data-k="300" data-d="22">Snappy</button><button type="button" data-k="120" data-d="12">Soft</button><button type="button" data-k="60" data-d="8">Loose</button></div>
+          <div class="l-spring-act"><button type="button" class="l-btn" data-drop>Release the pod</button><button type="button" class="l-btn" data-copy-easing>Copy easing</button></div>
+          <p class="l-spring-out" aria-live="polite"></p>
+        </div>
+        <a class="l-link" href="classic.html#lab">Experiment A · Compile a brand: name in, tokens out <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="l-pane" role="tabpanel" id="l-pane-res" aria-labelledby="l-tab-res" hidden>
+        <h3 class="l-h3">Recognition &amp; impact</h3>
+        <p class="l-small">Contributing to the design community through open resources and tools.</p>
+        <ul class="l-res">
+          <li><a href="https://www.figma.com/community/file/1355905122597778169/ultimate-icon-library-6000-icons" target="_blank" rel="noopener"><figure><img src="assets/lunar/resources/icon-library.webp" alt="Ultimate Icon Library cover" loading="lazy" decoding="async"></figure><span class="l-res-n">Ultimate Icon Library</span><span class="l-res-d">6,000+ professionally designed icons</span><span class="l-res-m">359 users · Free</span></a></li>
+          <li><a href="https://www.figma.com/community/file/1127337642917829801/12-vector-illustrations-business-and-financies" target="_blank" rel="noopener"><figure><img src="assets/lunar/resources/illustrations.webp" alt="Vector Illustrations cover" loading="lazy" decoding="async"></figure><span class="l-res-n">Vector Illustrations</span><span class="l-res-d">12 comprehensive illustration packs</span><span class="l-res-m">592 users · Free</span></a></li>
+          <li><a href="https://www.figma.com/community/plugin/1578276123835942218/component-radar" target="_blank" rel="noopener"><figure><img src="assets/lunar/resources/component-radar.webp" alt="Component Radar plugin cover" loading="lazy" decoding="async"></figure><span class="l-res-n">Component Radar</span><span class="l-res-d">Find instances across projects</span><span class="l-res-m">15 users · Free</span></a></li>
+          <li><a href="https://www.figma.com/community/file/1547882793933735525/splitspace" target="_blank" rel="noopener"><figure><img src="assets/lunar/resources/splitspace.webp" alt="SplitSpace design system cover" loading="lazy" decoding="async"></figure><span class="l-res-n">SplitSpace</span><span class="l-res-d">Design system for consistent UIs</span><span class="l-res-m">3 users · Free</span></a></li>
         </ul>
+        <h3 class="l-h3 l-yt-h">Learn UI/UX Design</h3>
+        <p class="l-small">Tutorials, tips, and insights on UI/UX design, Figma workflows, and design systems.</p>
+        <ul class="l-yt">
+          <li><a href="https://www.youtube.com/watch?v=Brt41HgtBGI" target="_blank" rel="noopener"><figure><img src="assets/lunar/resources/yt-Brt41HgtBGI.webp" alt="" loading="lazy" decoding="async"><i aria-hidden="true"></i></figure><span>Figma Auto Layout Update: Fill Container &amp; Hug Contents Made Easy</span></a></li>
+          <li><a href="https://www.youtube.com/watch?v=_WgMz5M90Ow" target="_blank" rel="noopener"><figure><img src="assets/lunar/resources/yt-_WgMz5M90Ow.webp" alt="" loading="lazy" decoding="async"><i aria-hidden="true"></i></figure><span>Make Your Designs Accessible with Stark in Figma!</span></a></li>
+          <li><a href="https://www.youtube.com/watch?v=l3ZJYI_Pzn4" target="_blank" rel="noopener" lang="es"><figure><img src="assets/lunar/resources/yt-l3ZJYI_Pzn4.webp" alt="" loading="lazy" decoding="async"><i aria-hidden="true"></i></figure><span>Figma Sites es real: ¿vale la pena dejar Webflow o Framer?</span></a></li>
+        </ul>
+        <a class="l-link" href="https://www.youtube.com/@Licha-UXUI" target="_blank" rel="noopener">The channel on YouTube <span aria-hidden="true">↗</span></a>
       </div>
     </div>
     <ul class="l-hints" data-for="lab" aria-hidden="true">
@@ -134,7 +192,7 @@
   <!-- 05 · contact -->
   <section id="contact" class="l-ch" data-seg="contact" aria-labelledby="l-contact-title">
     <div class="l-panel l-p-contact">
-      <p class="l-eyebrow">05 · Contact</p>
+      <p class="l-eyebrow">06 · Contact</p>
       <h2 id="l-contact-title" class="l-h2">Let’s connect.</h2>
       <p class="l-lede">I’m always open to discussing new projects, creative ideas, or opportunities.</p>
       <ul class="l-channels">
@@ -151,16 +209,16 @@
 <section id="l-index" class="l-index" aria-labelledby="l-index-title">
   <h2 id="l-index-title" class="l-index-title">Selected work</h2>
   <ol class="l-list">
-    <li><a href="dek-noi-case-study.html" data-img="assets/dek-noi/overview-cover-small.webp" data-field="Retail operations" data-i="0"><span class="l-num">01</span><span class="l-name">Dek Noi Dashboard</span><span class="l-field">Retail operations</span></a></li>
-    <li><a href="dek-noi-rewards-case-study.html" data-img="assets/dek-noi-rewards/dashboard-cover-small.webp" data-field="Loyalty programme" data-i="1"><span class="l-num">02</span><span class="l-name">Dek Noi Rewards</span><span class="l-field">Loyalty programme</span></a></li>
-    <li><a href="gifts-for-good-case-study.html" data-img="assets/gifts-for-good/dashboard-hd-preview.webp" data-field="Gifting platform" data-i="2"><span class="l-num">03</span><span class="l-name">Gifts for Good</span><span class="l-field">Gifting platform</span></a></li>
-    <li><a href="volindo-case-study.html" data-img="assets/volindo/search-hd-preview.webp" data-field="Travel platform" data-i="3"><span class="l-num">04</span><span class="l-name">Volindo</span><span class="l-field">Travel platform</span></a></li>
-    <li><a href="mediary-case-study.html" data-img="assets/mediary/workspace-hd-preview.webp" data-field="Healthcare AI" data-i="4"><span class="l-num">05</span><span class="l-name">Mediary</span><span class="l-field">Healthcare AI</span></a></li>
-    <li><a href="bankshift-case-study.html" data-img="assets/bankshift/overview-small.webp" data-field="Mobile banking" data-i="5"><span class="l-num">06</span><span class="l-name">Bankshift</span><span class="l-field">Mobile banking</span></a></li>
-    <li><a href="second-servings-case-study.html" data-img="assets/second-servings/overview-small.webp" data-field="Food-sharing app" data-i="6"><span class="l-num">07</span><span class="l-name">Second Servings</span><span class="l-field">Food-sharing app</span></a></li>
-    <li><a href="captain-case-study.html" data-img="assets/recovered/Mask%20group%20(2).png" data-field="Skincare commerce" data-i="7"><span class="l-num">08</span><span class="l-name">Captain</span><span class="l-field">Skincare commerce</span></a></li>
-    <li><a href="kitchen-tune-up-case-study.html" data-img="assets/recovered/Large%20Desktop%20-%201440PX.png" data-field="Responsive website" data-i="8"><span class="l-num">09</span><span class="l-name">Kitchen Tune-Up</span><span class="l-field">Responsive website</span></a></li>
-    <li><a href="travelers-case-study.html" data-img="assets/recovered/App%201.png" data-field="Travel community app" data-i="9"><span class="l-num">10</span><span class="l-name">Travelers</span><span class="l-field">Travel community app</span></a></li>
+    <li><a href="dek-noi-case-study.html" data-plate="phones" data-shots="assets/lunar/previews/dek-noi-1.webp,assets/lunar/previews/dek-noi-2.webp,assets/lunar/previews/dek-noi-3.webp" data-field="Retail operations" data-i="0"><span class="l-num">01</span><span class="l-name">Dek Noi Dashboard</span><span class="l-field">Retail operations</span></a></li>
+    <li><a href="dek-noi-rewards-case-study.html" data-plate="phones" data-shots="assets/lunar/previews/dek-noi-rewards-1.webp,assets/lunar/previews/dek-noi-rewards-2.webp,assets/lunar/previews/dek-noi-rewards-3.webp" data-field="Loyalty programme" data-i="1"><span class="l-num">02</span><span class="l-name">Dek Noi Rewards</span><span class="l-field">Loyalty programme</span></a></li>
+    <li><a href="gifts-for-good-case-study.html" data-plate="desk" data-shots="assets/lunar/previews/gifts-for-good-1.webp,assets/lunar/previews/gifts-for-good-2.webp" data-field="Gifting platform" data-i="2"><span class="l-num">03</span><span class="l-name">Gifts for Good</span><span class="l-field">Gifting platform</span></a></li>
+    <li><a href="volindo-case-study.html" data-plate="stack" data-shots="assets/lunar/previews/volindo-1.webp,assets/lunar/previews/volindo-2.webp" data-field="Travel platform" data-i="3"><span class="l-num">04</span><span class="l-name">Volindo</span><span class="l-field">Travel platform</span></a></li>
+    <li><a href="mediary-case-study.html" data-plate="stack" data-shots="assets/lunar/previews/mediary-1.webp,assets/lunar/previews/mediary-2.webp" data-field="Healthcare AI" data-i="4"><span class="l-num">05</span><span class="l-name">Mediary</span><span class="l-field">Healthcare AI</span></a></li>
+    <li><a href="bankshift-case-study.html" data-plate="phones" data-shots="assets/lunar/previews/bankshift-1.webp,assets/lunar/previews/bankshift-2.webp,assets/lunar/previews/bankshift-3.webp" data-field="Mobile banking" data-i="5"><span class="l-num">06</span><span class="l-name">Bankshift</span><span class="l-field">Mobile banking</span></a></li>
+    <li><a href="second-servings-case-study.html" data-plate="phones" data-shots="assets/lunar/previews/second-servings-1.webp,assets/lunar/previews/second-servings-2.webp,assets/lunar/previews/second-servings-3.webp" data-field="Food-sharing app" data-i="6"><span class="l-num">07</span><span class="l-name">Second Servings</span><span class="l-field">Food-sharing app</span></a></li>
+    <li><a href="captain-case-study.html" data-plate="cover" data-shots="assets/lunar/previews/captain-1.webp,assets/lunar/previews/captain-2.webp" data-field="Skincare commerce" data-i="7"><span class="l-num">08</span><span class="l-name">Captain</span><span class="l-field">Skincare commerce</span></a></li>
+    <li><a href="kitchen-tune-up-case-study.html" data-plate="resp" data-shots="assets/lunar/previews/kitchen-tune-up-1.webp,assets/lunar/previews/kitchen-tune-up-2.webp,assets/lunar/previews/kitchen-tune-up-3.webp" data-field="Responsive website" data-i="8"><span class="l-num">09</span><span class="l-name">Kitchen Tune-Up</span><span class="l-field">Responsive website</span></a></li>
+    <li><a href="travelers-case-study.html" data-plate="phones" data-shots="assets/lunar/previews/travelers-1.webp,assets/lunar/previews/travelers-2.webp,assets/lunar/previews/travelers-3.webp" data-field="Travel community app" data-i="9"><span class="l-num">10</span><span class="l-name">Travelers</span><span class="l-field">Travel community app</span></a></li>
   </ol>
   <button class="l-index-close" type="button">Close</button>
 </section>
@@ -171,7 +229,7 @@
   <span class="l-label-num"></span>
   <span class="l-label-name"></span>
   <span class="l-label-field"></span>
-  <figure class="l-label-img"><img alt="" decoding="async"></figure>
+  <div class="l-plate l-label-img" aria-hidden="true"></div>
   <span class="l-label-cta">Select to approach</span>
 </div>
 
@@ -180,15 +238,27 @@
   <span class="l-arrive-num"></span>
   <h3 id="l-arrive-name" class="l-arrive-name"></h3>
   <span class="l-arrive-field"></span>
-  <figure class="l-arrive-img"><img alt="" decoding="async"></figure>
+  <div class="l-plate l-arrive-img" role="img"></div>
   <div class="l-arrive-act">
-    <a class="l-btn l-btn-main" href="#">Open case study <span aria-hidden="true">→</span></a>
+    <a class="l-btn l-btn-main" href="#">View case study <span aria-hidden="true">→</span></a>
     <button class="l-btn" type="button" data-unselect>Back to the field</button>
   </div>
 </div>
 
+<!-- Earth: a marker for each organization, and the one in view -->
+<div class="l-pins" aria-hidden="true"></div>
+<div class="l-org" aria-live="polite" hidden>
+  <figure class="l-org-logo"><img alt="" decoding="async"></figure>
+  <h3 class="l-org-name"></h3>
+  <p class="l-org-field"></p>
+  <p class="l-org-place"></p>
+  <p class="l-org-basis"></p>
+  <p class="l-org-work"></p>
+</div>
+
 <p class="l-status l-vh" aria-live="polite"></p>
 <noscript><style>.l-world,.l-gap,.l-hints,.l-cue,.l-rail,.l-skip,.l-label,.l-arrive{display:none!important}.l-panel,.l-index{opacity:1!important;visibility:visible!important;pointer-events:auto!important;position:relative!important;transform:none!important}</style></noscript>
-<script type="module" src="assets/lunar/home.js?v=69"></script>
+<script src="assets/company-locations.js?v=81"></script>
+<script type="module" src="assets/lunar/home.js?v=81"></script>
 </body>
 </html>

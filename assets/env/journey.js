@@ -8,6 +8,8 @@ export const SEGMENTS = [
   { id: 'beyond', len: 300 },
   { id: 'approach', len: 360 },
   { id: 'about', len: 220, dwell: true, chapter: 'about' },
+  { id: 'toEarth', len: 220 },
+  { id: 'earth', len: 260, dwell: true, chapter: 'earth' },
   { id: 'toLab', len: 300 },
   { id: 'lab', len: 230, dwell: true, chapter: 'lab' },
   { id: 'toContact', len: 260 },

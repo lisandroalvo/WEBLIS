@@ -10,8 +10,8 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=69';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=69';
+import { sound } from './audio.js?v=81';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=81';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -33,7 +33,14 @@ sound.arm(); sound.wire();
 
 /* ------------------------------------------------------------ projects */
 const links = $$('.l-list a');
-const projects = links.map((a) => ({ href: a.getAttribute('href'), img: a.dataset.img, field: a.dataset.field, name: $('.l-name', a).textContent, num: $('.l-num', a).textContent }));
+const projects = links.map((a) => ({ href: a.getAttribute('href'), plate: a.dataset.plate, shots: a.dataset.shots.split(','), field: a.dataset.field, name: $('.l-name', a).textContent, num: $('.l-num', a).textContent }));
+/* each project's preview is art-directed to its medium: phones fan out, a desktop carries its phone, pages stack */
+function plate(el, p) {
+  el.className = el.className.replace(/\bis-\w+/g, '').trim();
+  el.dataset.kind = p.plate;
+  el.innerHTML = p.shots.map((s, i) => `<span class="l-shot l-shot-${i + 1}"><img src="${s}" alt="" decoding="async"></span>`).join('');
+  return Promise.all(p.shots.map(loadImg)).then(() => el.classList.add('is-ready'));
+}
 links.forEach((a, i) => a.parentElement.style.setProperty('--i', i));
 
 /* ------------------------------------------------------------ the world */
@@ -42,7 +49,7 @@ const canvas = $('.l-canvas');
 const webgl = (() => { try { return !q.has('nogl') && !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=69');
+    const { createWorld } = await import('../env/world.js?v=81');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -60,7 +67,7 @@ function tween(obj, key, to, dur, ease = (t) => t) {
 
 /* ------------------------------------------------------------ the track */
 const ORDER = CHAPTERS.map((c) => c.chapter);                       // home, work, about, lab, contact
-const ANCHOR = { home: 0, work: .3, about: .3, lab: .3, contact: .25 };   // where in its stretch each chapter is "arrived"
+const ANCHOR = { home: 0, work: .3, about: .3, earth: .3, lab: .3, contact: .25 };   // where in its stretch each chapter is "arrived"
 const els = $$('.l-track [data-seg]');
 let skip = reduced || localStorage.getItem('lunar:skip') === '1';
 let tops = [], maxY = 0;
@@ -90,15 +97,15 @@ function need(j) {
   if (!world) return Promise.resolve();
   const p = [];
   if (j > SEG.beyond.j0 + (SEG.beyond.j1 - SEG.beyond.j0) * .3) p.push(world.ensure('astro'));
-  if (j > SEG.approach.j1) p.push(world.ensure('station'));
-  if (j > SEG.lab.j0) p.push(world.ensure('relay'));
+  if (j > SEG.beyond.j0 + (SEG.beyond.j1 - SEG.beyond.j0) * .3) p.push(world.ensure('station'), world.ensure('relay'));
+  if (j > SEG.about.j1) p.push(world.earth.load());
   return Promise.race([Promise.all(p).catch((e) => console.warn('[place]', e)), wait(9000)]);
 }
 function prefetch(j) {
   if (!world) return;
   if (j > SEG.depart.j0 + .01) world.ensure('astro');
-  if (j > SEG.beyond.j0) world.ensure('station');
-  if (j > SEG.approach.j1) world.ensure('relay');
+  if (j > SEG.work.j0) { world.ensure('station'); world.ensure('relay'); }
+  if (j > SEG.approach.j0) world.earth.load();
 }
 
 /* the camera's position on the journey follows the scroll on a spring; jumps are cut behind a veil */
@@ -252,12 +259,12 @@ if (world) {
   surface.addEventListener('pointerup', up); surface.addEventListener('pointercancel', up);
   addEventListener('keydown', (e) => {
     if (e.target.closest('input, textarea')) return;
-    if (e.key === 'Escape') { if (indexOpen) setIndex(false); else if (chosen >= 0) unselect(); }
+    if (e.key === 'Escape') { if (indexOpen) setIndex(false); else if (chosen >= 0) unselect(); else if (orgSel) chooseCity(null); }
   });
 }
 
 /* ------------------------------------------------------------ work: hover and labels */
-const label = $('.l-label'), limg = $('.l-label-img img'), lfig = $('.l-label-img'), status = $('.l-status');
+const label = $('.l-label'), lfig = $('.l-label-img'), status = $('.l-status');
 const imgCache = new Map();
 const loadImg = (src) => { if (!imgCache.has(src)) imgCache.set(src, new Promise((res) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(true); im.onerror = () => res(false); im.src = src; })); return imgCache.get(src); };
 function showLabel(i) {
@@ -270,9 +277,9 @@ function showLabel(i) {
   $('.l-label-name', label).textContent = p.name;
   $('.l-label-field', label).textContent = p.field;
   $('.l-label-cta', label).textContent = P.touch ? 'Tap again to approach' : 'Select to approach';
-  lfig.classList.remove('has-img');
-  label.classList.remove('is-on'); void label.offsetWidth; label.classList.add('is-on');
-  loadImg(p.img).then((ok) => { if (shown === i && ok) { limg.src = p.img; lfig.classList.add('has-img'); } });
+  label.classList.remove('is-on'); void label.offsetWidth;
+  plate(lfig, p).then(() => { if (shown === i) label.classList.add('is-on'); });
+  setTimeout(() => { if (shown === i) label.classList.add('is-on'); }, 260);
   const s = world.bodyScreen(i);
   sound.play('body', { x: s.x, i, size: world.field.bodies[i].size, dist: s.z });
   status.textContent = `${p.num} ${p.name}, ${p.field}`;
@@ -332,7 +339,7 @@ links.forEach((a, i) => {
 });
 
 /* choosing a project: the camera comes close, the others make way, and the case study is one clear step away */
-const arrive = $('.l-arrive'), aImg = $('.l-arrive-img img'), aOpen = $('.l-arrive .l-btn-main');
+const arrive = $('.l-arrive'), aFig = $('.l-arrive-img'), aOpen = $('.l-arrive .l-btn-main');
 const RET = 'lunar:return';
 async function go(i) {
   if (selecting || i < 0) return;
@@ -342,8 +349,8 @@ async function go(i) {
   showLabel(-1); setHover(-1);
   st.sel = i; look.vy = look.vp = 0;
   $('.l-arrive-num').textContent = p.num; $('#l-arrive-name').textContent = p.name; $('.l-arrive-field').textContent = p.field;
-  aOpen.href = p.href; aImg.alt = `${p.name}: preview`;
-  loadImg(p.img).then((ok) => { if (ok) aImg.src = p.img; });
+  aOpen.href = p.href; aFig.setAttribute('aria-label', `${p.name}: interface preview`);
+  plate(aFig, p);
   sound.play('select', { x: world.bodyScreen(i).x });
   arrive.hidden = false;
   setTimeout(() => { if (st.sel === i) root.classList.add('l-arrived'); }, reduced ? 0 : 1100);
@@ -406,6 +413,44 @@ $('[data-copy-easing]').addEventListener('click', async () => {
   sound.play('tap');
 });
 
+
+/* ------------------------------------------------------------ lab: tabs, and the tools behind the work */
+const tabs = $$('.l-tabs [role="tab"]');
+function showTab(t, focus = false) {
+  tabs.forEach((b) => { const on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(`#${b.getAttribute('aria-controls')}`).hidden = !on; });
+  if (focus) t.focus();
+  $('.l-p-lab').scrollTop = 0;
+  sound.play('press', { x: innerWidth * .25 });
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => showTab(t));
+  t.addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+    e.preventDefault(); showTab(tabs[(i + d + tabs.length) % tabs.length], true);
+  });
+});
+const say = $('.l-tool-say'), sayK = $('.l-tool-k', say), sayD = $('.l-tool-d', say), sayO = $('.l-tool-o', say);
+const sayDefault = [sayK.textContent, sayD.textContent];
+let toolHeld = null;
+function sayTool(b) {
+  const t = b || toolHeld;
+  say.classList.toggle('is-tool', !!t);
+  if (!t) { sayK.textContent = sayDefault[0]; sayD.textContent = sayDefault[1]; sayO.textContent = ''; return; }
+  sayK.textContent = `${$('.l-tool-n', t).textContent} · ${t.dataset.group}`;
+  sayD.textContent = t.dataset.desc || '';
+  sayO.textContent = t.dataset.out || '';
+}
+$$('[data-tool]').forEach((b) => {
+  b.addEventListener('pointerenter', () => { sayTool(b); sound.play('tap', { x: b.getBoundingClientRect().left }); });
+  b.addEventListener('pointerleave', () => sayTool(null));
+  b.addEventListener('focus', () => sayTool(b)); b.addEventListener('blur', () => sayTool(null));
+  b.addEventListener('click', () => {
+    toolHeld = toolHeld === b ? null : b;
+    $$('[data-tool]').forEach((x) => x.setAttribute('aria-pressed', x === toolHeld));
+    sayTool(toolHeld); sound.play('press', { x: b.getBoundingClientRect().left });
+  });
+});
+
 /* ------------------------------------------------------------ contact */
 function transmit(x = innerWidth * .3) { world?.places.relay?.transmit(); sound.play('transmit', { x }); }
 $$('[data-tx]').forEach((a) => { a.addEventListener('pointerenter', () => transmit()); a.addEventListener('focus', () => transmit()); });
@@ -413,6 +458,101 @@ $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = 'Select it'; }
   transmit(); setTimeout(() => { b.textContent = 'Copy'; }, 1800);
 }));
+
+
+/* ------------------------------------------------------------ earth: the organizations, where they are */
+// from the original portfolio's verified company list (assets/company-locations.js): place, industry, the basis
+// for the location, and the case study where one exists. Nothing here is inferred.
+const LOC = window.portfolioLocations;
+const caseFor = (name) => projects.find((p) => p.name.toLowerCase() === name.toLowerCase());
+const cities = [];
+if (LOC) for (const c of LOC.companies) {
+  const C = LOC.cities[c.city]; if (!C) continue;
+  let g = cities.find((x) => x.id === c.city);
+  if (!g) { g = { id: c.city, name: C[0], country: C[1], lon: C[2], lat: C[3], prec: C[4] || 'city', orgs: [] }; cities.push(g); }
+  g.orgs.push({ ...c, work: caseFor(c.name) });
+}
+const pinsEl = $('.l-pins'), orgCard = $('.l-org'), orgList = $('.l-orgs');
+const esc = (t) => String(t).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const logoSrc = (o) => encodeURI(o.logo);
+let orgSel = null, orgHover = null;
+if (LOC) {
+  $('[data-earth-count]').textContent = LOC.companies.length;
+  $('[data-earth-countries]').textContent = new Set(cities.map((c) => c.country)).size;
+  for (const g of cities) {
+    g.pin = document.createElement('button');
+    g.pin.type = 'button'; g.pin.className = 'l-pin'; g.pin.tabIndex = -1;
+    g.pin.innerHTML = `<i></i><span>${esc(g.name)}</span>`;
+    g.pin.addEventListener('pointerenter', () => hoverCity(g));
+    g.pin.addEventListener('pointerleave', () => hoverCity(null));
+    g.pin.addEventListener('click', () => chooseCity(orgSel === g ? null : g));
+    pinsEl.append(g.pin);
+  }
+  for (const c of LOC.companies) {
+    const g = cities.find((x) => x.id === c.city); if (!g) continue;
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.innerHTML = `<span>${esc(c.name)}</span><small>${esc(g.name)}</small>`;
+    b.addEventListener('click', () => chooseCity(orgSel === g ? null : g, c.name));
+    b.addEventListener('pointerenter', () => hoverCity(g)); b.addEventListener('pointerleave', () => hoverCity(null));
+    b.addEventListener('focus', () => hoverCity(g)); b.addEventListener('blur', () => hoverCity(null));
+    li.append(b); orgList.append(li); (g.items ||= []).push(b);
+  }
+}
+function showCity(g, lead) {
+  if (!g) { orgCard.classList.remove('is-on'); orgCard.dataset.city = ''; return; }
+  if (orgCard.dataset.city !== g.id + (lead || '')) {
+    orgCard.dataset.city = g.id + (lead || '');
+    const where = g.prec === 'city' ? 'city' : g.prec;
+    const orgs = lead ? [...g.orgs].sort((a, b) => (b.name === lead) - (a.name === lead)) : g.orgs;
+    orgCard.innerHTML = `<p class="l-org-place">${esc(g.name === g.country ? g.country : `${g.name} · ${g.country}`)}</p>` + orgs.map((o) => `
+      <div class="l-org-one">
+        <figure class="l-org-logo"><img src="${logoSrc(o)}" alt="${esc(o.name)} logo" decoding="async"></figure>
+        <h3 class="l-org-name">${esc(o.name)}</h3>
+        <p class="l-org-field">${esc(o.industry)}</p>
+        <p class="l-org-basis">${esc(o.basis)} · approximate ${esc(where)} location${o.source ? ` · <a href="${esc(o.source)}" target="_blank" rel="noopener">source</a>` : ''}</p>
+        ${o.work ? `<a class="l-org-work" href="${esc(o.work.href)}">Case study · ${esc(o.work.name)} <span aria-hidden="true">→</span></a>` : ''}
+      </div>`).join('');
+  }
+  orgCard.hidden = false; void orgCard.offsetWidth; orgCard.classList.add('is-on');
+  orgCard.classList.toggle('is-held', orgSel === g);
+}
+function hoverCity(g) {
+  if (g === orgHover) return;
+  orgHover = g;
+  cities.forEach((c) => c.pin?.classList.toggle('is-hover', c === g));
+  if (g && g !== orgSel) sound.play('tap', { x: g.sx ?? innerWidth / 2 });
+  showCity(g || orgSel, g ? null : orgSel?.lead);
+}
+function chooseCity(g, lead = null) {
+  orgSel = g; if (g) g.lead = lead;
+  cities.forEach((c) => { c.pin?.classList.toggle('is-on', c === g); c.items?.forEach((b) => b.setAttribute('aria-pressed', c === g)); });
+  root.classList.toggle('l-org-held', !!g);
+  if (g) { world?.earth.focus(g.lat, g.lon); sound.play('select', { x: innerWidth * .6 }); status.textContent = `${g.name}: ${g.orgs.map((o) => o.name).join(', ')}`; }
+  else { world?.earth.focus(null); sound.play('breath-out'); }
+  showCity(g || orgHover, lead);
+}
+const earthQ = matchMedia('(max-width: 760px)');
+function placePins() {
+  if (!world || !cities.length) return;
+  const vis = sstep(.75, 1, span01('toEarth')) * (1 - sstep(0, .18, span01('toLab')));
+  root.classList.toggle('l-pins-on', vis > .02);
+  if (vis <= .02) { if (orgCard.classList.contains('is-on') && !orgSel) showCity(null); return; }
+  for (const g of cities) {
+    const s = world.earth.screen(g.lat, g.lon);
+    g.sx = s.x; g.sy = s.y;
+    const a = s.behind ? 0 : sstep(.05, .3, s.facing) * vis;
+    g.pin.style.transform = `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0)`;
+    g.pin.style.opacity = a.toFixed(3);
+    g.pin.style.pointerEvents = a > .3 ? 'auto' : 'none';
+  }
+  const g = orgHover || orgSel;
+  if (g && !earthQ.matches) {
+    const w = orgCard.offsetWidth, h = orgCard.offsetHeight, left = g.sx + 30 + w > innerWidth - 24;
+    orgCard.style.setProperty('--ox', `${Math.round(clamp(left ? g.sx - 30 - w : g.sx + 30, 16, innerWidth - w - 16))}px`);
+    orgCard.style.setProperty('--oy', `${Math.round(clamp(g.sy - 36, 90, innerHeight - h - 40))}px`);
+  }
+}
+const span01 = (id) => clamp((st.j - SEG[id].j0) / (SEG[id].j1 - SEG[id].j0), 0, 1);
 
 /* ------------------------------------------------------------ the frame loop */
 const panels = Object.fromEntries(ORDER.map((c) => [c, $(`.l-p-${c}`)]));
@@ -427,7 +567,7 @@ function setChapter(ch) {
   if (ch) {
     panels[ch]?.classList.add('is-on'); if (fine || ch === 'home') hints[ch]?.classList.add('is-on'); root.classList.add(`l-on-${ch}`);
     current = ch;
-    sound.place({ about: 'suit', lab: 'station', contact: 'comms' }[ch] || null);
+    sound.place({ about: 'suit', earth: 'suit', lab: 'station', contact: 'comms' }[ch] || null);
     navLinks.forEach((a) => (a.dataset.go === ch ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     railItems.forEach((li) => li.classList.toggle('is-on', li.dataset.ch === ch));
     const want = ch === 'home' ? '' : `#${ch}`;
@@ -478,6 +618,7 @@ function loop(now) {
     if (seg.id === 'home' && lastSeg === 'depart') sound.play('fall');
     if (lastSeg === 'work' && chosen >= 0) unselect(true);
     if (lastSeg === 'work' && shown >= 0) showLabel(-1);
+    if (lastSeg === 'earth' && orgSel && seg.id !== 'earth') chooseCity(null);
     lastSeg = seg.id;
   }
 
@@ -518,7 +659,7 @@ function loop(now) {
   if (!springApplied && world.places.station) applySpring();
   if (seg.id === 'contact' || seg.id === 'toContact') world.places.relay?.aimAt(st.look2.x, st.look2.y);
   world.frame(now / 1000, { touch });
-  placeLabel();
+  placeLabel(); placePins();
   sound.scene(clamp(st.k, 0, 1));
   // adaptive quality, from measured GPU time where the browser reports it
   qT += dt;
@@ -566,4 +707,4 @@ if (world) {
 } else requestAnimationFrame(loop);
 addEventListener('pageshow', (e) => { if (e.persisted) root.classList.remove('l-veil-on', 'l-leaving'); });
 
-window.__home = { world, st, P, go, unselect, goTo, setIndex, showLabel, projects, jAt, yFor, get seg() { return seg; } };
+window.__home = { world, st, P, go, cities, chooseCity, unselect, goTo, setIndex, showLabel, projects, jAt, yFor, get seg() { return seg; } };

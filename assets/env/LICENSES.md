@@ -20,11 +20,11 @@ All third-party assets here come from Poly Haven and are released under **CC0 1.
 |---|---|---|---|---|
 | `astronaut/suit.bin`, `astronaut/color.webp`, `astronaut/bump.webp`, `astronaut/spec.webp` | Z-2 Spacesuit (3D model) | [NASA 3D Resources](https://science.nasa.gov/3d-resources/) | NASA media guidelines: free to use; NASA is credited as the source. Use here does not imply NASA endorsement. | Draco decoded offline (`tools/astronaut.mjs`, Google draco3d 1.5.7, Apache-2.0), re-oriented and quantised; textures converted to WebP; NASA insignia and the mission patch painted out |
 
-## The face
+## Earth
 
-| File(s) | What it is | Made with |
-|---|---|---|
-| `astronaut/face.bin`, `astronaut/face.webp` | The site owner's face, from the owner's own photograph, as a relief mesh inside the helmet | `tools/face.py` (numpy, SciPy, Pillow) from landmarks and segmentation masks produced locally with MediaPipe Tasks Vision 0.10.14 (Apache-2.0). The source photo is not in the repository. |
+| File(s) | Asset | Source | Licence | Changes |
+|---|---|---|---|---|
+| `earth/day.webp`, `earth/night-clouds.webp` | Earth day map, night lights and clouds (8K) | [Solar System Scope textures](https://www.solarsystemscope.com/textures/), based on NASA imagery | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): Solar System Scope is credited here and on the page | Resized to 4096 × 2048; night lights and clouds packed into the red and green channels of one WebP |
 
 ## Original work (this repository)
 
@@ -35,7 +35,8 @@ All third-party assets here come from Poly Haven and are released under **CC0 1.
 | `sand.js`, `dust.js`, `pebbles.js`, `field.js` | Interactive regolith heightfield, dust, loose pebbles and the field of bodies | Original code |
 | `world.js`, `terrain.js`, `compositions.js` | The renderer and the scene definitions | Three.js r187 (MIT, `assets/vendor/three/LICENSE`) |
 | `journey.js` | The scroll timeline: chapters, flights and their lengths | Original code |
-| `astronaut.js` | The suit's materials, the glass visor and the face's lighting | Original code |
+| `astronaut.js` | The suit's materials and its gold-coated mirror visor, reflecting the sun, the planet, the stars and the station | Original code |
+| `earth.js` | Earth's rotation, turning to a chosen place, and placing markers on screen | Original code |
 | `station.js` | The orbital station (Lab), its sprung pod, and the relay dish (Contact) | Original code, procedural geometry |
 
 ## Rebuilding the generated files
@@ -44,3 +45,14 @@ All third-party assets here come from Poly Haven and are released under **CC0 1.
 node tools/asteroids.mjs
 node tools/bake-terrain.mjs plain
 ```
+
+## Page imagery (`assets/lunar/`)
+
+| Folder | What it is | Source |
+|---|---|---|
+| `photos/` | The owner's own photographs (office, Washington DC, outdoors) | The original portfolio (`My picture/`), resized to WebP |
+| `previews/` | Crops of each project's own interface designs for the Work previews | The case studies' original images (`assets/<project>/`, `assets/recovered/`) |
+| `resources/` | Figma community covers and the three YouTube videos' own thumbnails | The original portfolio (`Reward /`) and the owner's YouTube channel (i.ytimg.com) |
+| `tools/figma.svg`, `docker.svg`, `supabase.svg`, `vercel.svg`, `storybook.svg` | Brand icons | [Simple Icons](https://simpleicons.org) 16.40.0, CC0 1.0; trademarks belong to their owners |
+| `tools/vscode.svg` | VS Code icon | [Devicon](https://devicon.dev), MIT (as used by the original portfolio) |
+| `tools/*.webp` | The other tool icons | The original portfolio's own icon set (`Skills logos/`), extracted and resized |

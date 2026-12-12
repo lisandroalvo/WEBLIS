@@ -1,59 +1,55 @@
-// The astronaut: NASA's Z-2 suit (NASA 3D Resources; NASA logos removed), with a face made from Lisandro's portrait.
-// The suit's opaque visor is cut away and replaced by real glass: a clear inner shell and a gold sun-visor coating that
-// thins as the camera arrives, while a warm helmet light rises on the face.
+// The astronaut: NASA's Z-2 suit (NASA 3D Resources; NASA logos removed), anonymous behind a mirrored visor.
+// The suit's own visor is cut away and replaced by a gold-coated mirror that reflects the real surroundings: the sun,
+// the planet, the stars and the station nearby. As the camera arrives its coating warms and the reflections sharpen.
 import * as THREE from 'three';
 
 const HELMET = new THREE.Vector3(0, 1.725, .03);     // helmet centre, suit-local (metres; feet at 0, facing +z)
 const VISOR_R = .236;
 
 const SUIT_HEAD = `varying vec3 vLoc;`;
-const FACE_VS = `
-varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vLoc;
-void main(){ vUv = uv; vLoc = position; vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
-const FACE_FS = `
-precision highp float;
-uniform sampler2D tFace; uniform vec3 uSun, uPlanet, uKey; uniform float uReveal, uSunVis;
-varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vLoc;
-void main(){
-  vec4 t = texture2D(tFace, vUv);
-  if (t.a < .5) discard;
-  vec3 n = normalize(vN);
-  if (!gl_FrontFacing) n = -n;
-  vec3 alb = t.rgb;
-  // the photograph already carries soft, natural light; keep its modelling and add the helmet's own light on top
-  // a soft key from the helmet's interior lamp (above, to one side), falling away toward the silhouette
-  float wrap = max(dot(n, uKey) * .7 + .3, 0.);
-  float key = .18 + .82 * wrap;
-  // the helmet closes in around the head: hair, ears and neck sink into its shadow
-  float r = length(vLoc.xy * vec2(1., .82));
-  float enclose = mix(.25, 1., smoothstep(.15, .07, r)) * mix(.45, 1., smoothstep(-.12, -.06, vLoc.y));
-  float sun = smoothstep(.0, .7, dot(n, uSun)) * uSunVis;
-  vec3 c = alb * (vec3(1., .87, .74) * key * (.05 + .95 * uReveal) * enclose + vec3(1., .93, .84) * sun * .32 * enclose + vec3(.25, .4, .8) * max(dot(n, uPlanet), 0.) * .05);
-  gl_FragColor = vec4(c, 1.);
-}`;
 const VISOR_VS = `
 varying vec3 vN; varying vec3 vP; varying vec3 vL;
 void main(){ vL = position; vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
 const VISOR_FS = `
 precision highp float;
-uniform vec3 uSun, uPlanet; uniform float uTint, uTime, uR, uPlanetSize;
+uniform vec3 uSun, uPlanet, uStation, uStUp; uniform float uTint, uTime, uR, uPlanetSize, uStSize, uReveal;
 varying vec3 vN; varying vec3 vP; varying vec3 vL;
 float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fb(vec3 p){ return n3(p) * .5 + n3(p * 2.1) * .25 + n3(p * 4.3) * .125; }
 vec3 env(vec3 r){
   vec3 c = vec3(0.);
   float s = max(dot(r, uSun), 0.);
   c += vec3(1., .95, .88) * (pow(s, 1400.) * 60. + pow(s, 90.) * 1.2 + pow(s, 8.) * .05);
+  // the planet: oceans, land and weather on its sunlit side, a blue rim of air
   float pa = dot(r, uPlanet), ps = cos(uPlanetSize);
   if (pa > ps) {
     float k = (pa - ps) / (1. - ps);
-    float lit = smoothstep(-.3, .5, dot(normalize(r - uPlanet), normalize(uSun - uPlanet * dot(uSun, uPlanet))));
-    float edge = smoothstep(0., .06, k);                                             // a soft limb: the glass is curved and scuffed
-    c += (mix(vec3(.008, .014, .028), vec3(.05, .09, .2), lit) + vec3(.35, .55, 1.) * exp(-k * 18.) * .35 * lit) * edge;
+    vec3 q = normalize(r - uPlanet * pa);
+    float lit = smoothstep(-.3, .5, dot(q, normalize(uSun - uPlanet * dot(uSun, uPlanet))));
+    vec3 sp = r * 6. + vec3(uTime * .004, 0, 0);
+    float land = smoothstep(.52, .6, fb(sp * .8 + 3.)), cloud = smoothstep(.5, .75, fb(sp * 1.7 + 9.));
+    vec3 alb = mix(mix(vec3(.02, .05, .12), vec3(.16, .15, .1), land), vec3(.75, .78, .82), cloud * .8);
+    c += (alb * (.04 + lit * .9) + vec3(.35, .55, 1.) * exp(-k * 14.) * .35 * lit) * smoothstep(0., .05, k);
+  }
+  // the station nearby: a long truss, its modules and four wide solar wings, catching the sun
+  float sd = dot(r, uStation);
+  if (sd > .2) {
+    vec3 sx = normalize(cross(uStUp, uStation)), sy = cross(uStation, sx);
+    vec2 q = vec2(dot(r, sx), dot(r, sy)) / max(sd, .2) / uStSize;
+    float truss = step(abs(q.y), .035) * step(abs(q.x), 1.);
+    float mods = step(length(q * vec2(.45, 1.)), .09);
+    vec2 w = vec2(abs(abs(q.x) - 1.04), abs(abs(q.y) - .5));
+    float wing = step(w.x, .07) * step(w.y, .44);
+    float m = max(max(truss, mods), wing);
+    vec3 sc = mix(vec3(.75, .72, .66), vec3(.25, .2, .1) + vec3(.5, .35, .15) * step(.5, fract(q.y * 9.)), wing);
+    c = mix(c, sc * (.6 + 1.4 * max(dot(uSun, uStation) * -.5 + .5, .3)), m * smoothstep(.2, .5, sd));
   }
   vec3 p = r * 140.; vec3 i = floor(p); float h = h31(i);
   if (h > .985) c += vec3(.9) * pow((h - .985) / .015, 3.) * smoothstep(.5, .1, length(fract(p) - .5)) * .6;
-  // the suit itself and the station's light below: a soft warm floor in the reflection
-  c += vec3(.5, .46, .42) * smoothstep(.0, -.8, r.y) * .32;                       // the white suit below, curved in the glass
+  c += vec3(.5, .46, .42) * smoothstep(.0, -.8, r.y) * .4;                         // the white suit below, curved in the glass
   c += vec3(.05, .08, .16) * smoothstep(-.2, .9, dot(r, uPlanet));                  // the planet's blue spill across the sky
   return c;
 }
@@ -64,30 +60,29 @@ void main(){
   if (e > 1.) discard;
   vec3 V = normalize(cameraPosition - vP), N = normalize(vN);
   if (dot(N, V) < 0.) N = -N;
+  // a faint waviness in the coating bends the reflections, as real visors do
+  N = normalize(N + (vec3(n3(vL * 60.), n3(vL * 60. + 5.), n3(vL * 60. + 9.)) - .5) * .012);
   float f = .04 + .96 * pow(1. - max(dot(N, V), 0.), 5.);
   vec3 R = reflect(-V, N);
-  vec3 gold = vec3(1., .76, .38);
-  float refl = mix(f * 1.4 + .1, .8 + .2 * f, uTint);
-  vec3 col = env(R) * mix(vec3(1.), gold * 1.15, uTint) * refl;
-  // a faint scuff and dust film catch the light on the glass
+  // the gold coating: a mirror at grazing angles, a warm tint head on; it brightens a little as the visitor arrives
+  vec3 gold = mix(vec3(1., .74, .36), vec3(1., .86, .62), uTint);
+  float refl = mix(.85, 1.1, f) * (.9 + .25 * uReveal);
+  vec3 col = env(R) * gold * refl;
+  col += gold * vec3(.05, .035, .015) * (1. - f) * (1. + uReveal);                                                     // the coating's own faint body colour
   float dust = h31(floor(vL * 900.)) * .5 + .5;
-  col += vec3(1., .95, .9) * pow(max(dot(R, uSun), 0.), 12.) * .02 * dust;
-  float a = clamp(refl + uTint * .2, 0., 1.);
-  // where the glass meets its seal it darkens, and the face behind falls into that shade
+  col += vec3(1., .95, .9) * pow(max(dot(R, uSun), 0.), 12.) * .03 * dust;
+  // where the glass meets its seal it darkens
   float seal = smoothstep(.55, 1., e);
-  col *= 1. - .5 * seal; a = mix(a, .85, seal * .8);
-  a *= smoothstep(1., .94, e);
-  gl_FragColor = vec4(col / max(a, 1e-3), a);
+  col *= 1. - .55 * seal;
+  float a = smoothstep(1., .94, e);
+  gl_FragColor = vec4(col, a);
 }`;
 
 export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir }) {
     const T = (n, s) => tex(`${DIR}astronaut/${n}.webp`, s).then((t) => { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; });
-  const [sb, fb, col, bump, spec, face] = await Promise.all([
-    fetchBin(`${DIR}astronaut/suit.bin`), fetchBin(`${DIR}astronaut/face.bin`),
-    T('color', true), T('bump'), T('spec'),
-    tex(`${DIR}astronaut/face.webp`, true),
+  const [sb, col, bump, spec] = await Promise.all([
+    fetchBin(`${DIR}astronaut/suit.bin`), T('color', true), T('bump'), T('spec'),
   ]);
-  face.wrapS = face.wrapT = THREE.ClampToEdgeWrapping; face.anisotropy = 8;
 
   /* ---- the suit ---- */
   const h = new Float32Array(sb, 0, 8), nv = h[0], ni = h[1], lo = h.slice(2, 5), hi = h.slice(5, 8);
@@ -107,9 +102,10 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
   g.computeBoundingSphere();
 
   const U = {
-    uReveal: { value: 0 }, uSunVis: { value: 1 }, uTint: { value: 1 }, uTime: { value: 0 },
-    uSun: { value: sunDir }, uPlanet: { value: planetDir }, uKey: { value: new THREE.Vector3(0, .5, 1).normalize() },
-    uR: { value: VISOR_R }, uPlanetSize: { value: .46 }, tSpec: { value: spec }, tFace: { value: face },
+    uReveal: { value: 0 }, uTint: { value: 1 }, uTime: { value: 0 },
+    uSun: { value: sunDir }, uPlanet: { value: planetDir },
+    uStation: { value: new THREE.Vector3(1, 0, 0) }, uStUp: { value: new THREE.Vector3(0, 1, 0) }, uStSize: { value: .2 },
+    uR: { value: VISOR_R }, uPlanetSize: { value: .46 }, tSpec: { value: spec },
     uGlow: { value: new THREE.Vector3() },
   };
   const suitMat = new THREE.MeshStandardMaterial({ map: col, bumpMap: bump, bumpScale: 2.2, roughness: .85, metalness: 0, side: THREE.DoubleSide, color: 0xe8e2d8 });
@@ -133,21 +129,7 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
   suit.castShadow = suit.receiveShadow = true;
   U.uGlow.value.copy(HELMET).add(new THREE.Vector3(0, .02, .02));
 
-  /* ---- the face: depth-shaped surface carrying the portrait ---- */
-  const fh = new Float32Array(fb, 0, 3), fnv = fh[0], fni = fh[1];
-  const fg = new THREE.BufferGeometry();
-  fg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(fb, 12, fnv * 3), 3));
-  fg.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(fb, 12 + fnv * 12, fnv * 2), 2));
-  fg.setIndex(new THREE.BufferAttribute(new Uint16Array(fb, 12 + fnv * 20, fni), 1));
-  fg.computeVertexNormals();
-  // the portrait's uv origin is bottom-left; three's default flipY handles the image the right way up
-  const faceMat = new THREE.ShaderMaterial({ vertexShader: FACE_VS, fragmentShader: FACE_FS, uniforms: U, side: THREE.DoubleSide });
-  const faceMesh = new THREE.Mesh(fg, faceMat);
-  faceMesh.position.copy(HELMET).add(new THREE.Vector3(.003, -.018, -.03));
-  faceMesh.scale.setScalar(.79);
-  faceMesh.castShadow = false; faceMesh.receiveShadow = false;
-
-  /* ---- the visor: clear shell with a gold coating ---- */
+  /* ---- the visor: a gold-coated mirror ---- */
   const vg = new THREE.SphereGeometry(VISOR_R, 64, 48, Math.PI / 2 - .9, 1.8, Math.PI / 2 - .8, 1.6);
   const visorMat = new THREE.ShaderMaterial({
     vertexShader: VISOR_VS, fragmentShader: VISOR_FS, uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -157,7 +139,7 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
   visor.position.copy(HELMET); visor.renderOrder = 5;
 
   const body = new THREE.Group();
-  body.add(suit, faceMesh, visor);
+  body.add(suit, visor);
   const group = new THREE.Group();
   group.add(body);
   // pivot the drift about the chest, not the feet
@@ -165,13 +147,15 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
   const pivot = new THREE.Group(); pivot.position.set(0, 1.1, 0); pivot.add(body); group.add(pivot);
 
   const state = { yaw: 0, look: new THREE.Vector2(), calm: 0 };
-  const tmp = new THREE.Vector3();
+  const sTmp = new THREE.Vector3();
   return {
     group, uniforms: U, helmet: HELMET,
     /** world position of a point given in suit-local metres */
     toWorld: (v, out = new THREE.Vector3()) => out.copy(v).applyMatrix4(body.matrixWorld),
     helmetWorld: (out = new THREE.Vector3()) => out.copy(HELMET).applyMatrix4(body.matrixWorld),
     /** dt, t (s); near: 0 far .. 1 at the helmet; reveal 0..1; look: pointer -1..1 */
+    /** world position and up of the station, so the visor can mirror it */
+    setStation(pos, up, size) { U.uStation.value.copy(pos).sub(this.helmetWorld(sTmp)).normalize(); U.uStUp.value.copy(up); U.uStSize.value = size / Math.max(pos.distanceTo(sTmp), 1); },
     update(dt, t, { near = 0, reveal = 0, look = null } = {}) {
       U.uTime.value = t;
       // drifting in free space: a slow turn and roll that settle as the visitor arrives
@@ -184,10 +168,8 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
         Math.sin(t * .09 + .4) * .1 * wander);
       pivot.position.y = 1.1 + Math.sin(t * .23) * .05 * wander;
       U.uReveal.value = reveal;
-      U.uTint.value = 1 - smoothstepJS(.15, .85, reveal) * .93;
-      U.uKey.value.set(.25 + state.look.x * .2, .55, 1).normalize().transformDirection(body.matrixWorld);
+      U.uTint.value = smoothstepJS(.15, .85, reveal);
       group.updateMatrixWorld(true);
-      U.uSunVis.value = .55;
     },
   };
 }
