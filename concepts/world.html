@@ -9,7 +9,7 @@
   const q = new URLSearchParams(location.search);
   addEventListener('error', (e) => { document.getElementById('e').textContent += e.message + '\n'; });
   try {
-    const { createWorld } = await import('../assets/env/world.js?v=63');
+    const { createWorld } = await import('../assets/env/world.js?v=69');
     const w = window.__w = await createWorld(document.getElementById('c'), { capture: true, scale: +(q.get('s') || 1) });
     if (q.has('j')) w.set({ j: +q.get('j') });
     const t0 = performance.now();

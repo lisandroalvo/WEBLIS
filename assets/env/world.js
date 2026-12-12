@@ -3,13 +3,13 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=63';
-import { COMPOSITIONS } from './compositions.js?v=63';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=63';
-import { createField } from './field.js?v=63';
-import { createDust } from './dust.js?v=63';
-import { createPebbles } from './pebbles.js?v=63';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=63';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=69';
+import { COMPOSITIONS } from './compositions.js?v=69';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=69';
+import { createField } from './field.js?v=69';
+import { createDust } from './dust.js?v=69';
+import { createPebbles } from './pebbles.js?v=69';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=69';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -379,7 +379,7 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=63');
+        const { createAstronaut } = await import('./astronaut.js?v=69');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -388,7 +388,7 @@ export async function createWorld(canvas, opts = {}) {
         a.group.visible = false; scene.add(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=63');
+      const mod = await import('./station.js?v=69');
       if (!places.metals) places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex));
       if (name === 'station') {
         const s = mod.createStation(places.metals, { sunDir });
@@ -485,7 +485,7 @@ export async function createWorld(canvas, opts = {}) {
   /* the encounter: u 0 = a speck in open space, 1 = at the helmet */
   function astroPose(u, dwell, out) {
     const e = flight(u), portrait = camera.aspect < .9;
-    const d = Math.exp(Math.log(70) + (Math.log(portrait ? 1.4 : .98) - Math.log(70)) * e) * (1 - .1 * dwell);
+    const d = Math.exp(Math.log(70) + (Math.log(portrait ? 1.12 : .98) - Math.log(70)) * e) * (1 - .1 * dwell);
     const az = .85 * (1 - e) + .05 - .05 * dwell + st.look2.x * .07 * e, el = .24 * (1 - e) + .03 + st.look2.y * .04 * e;
     const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).transformDirection(aF.matrixWorld);
     if (places.astro) places.astro.helmetWorld(helmetW); else helmetW.copy(L(aF, 0, 1.725, .03));
@@ -507,6 +507,10 @@ export async function createWorld(canvas, opts = {}) {
     out.pos.copy(L(sF, base.x, base.y, base.z));
     const portrait = camera.aspect < .9;
     out.tgt.copy(L(sF, portrait ? .6 : -3.6, portrait ? -2.6 : 0, 1.6));
+    if (!portrait) {                                   // the station sits right of the words
+      const fwd = out.tgt.clone().sub(out.pos), dist = fwd.length(); fwd.normalize();
+      out.tgt.addScaledVector(camRight.crossVectors(fwd, up).normalize(), -.2 * dist);
+    }
     view.fov = 40; view.near = .05; view.focus = out.pos.distanceTo(L(sF, .6, -1.1, 2.6)); view.dof = .35;
     return out;
   }
@@ -686,7 +690,7 @@ export async function createWorld(canvas, opts = {}) {
 
   let last = 0;
   /** t: seconds */
-  let lastSeg = '';
+  let lastSeg = '', shadowTick = 0;
   function frame(t, input = {}) {
     const dt = Math.min(.05, Math.max(0, t - (last || t))); last = t;
     pollTimers();
@@ -698,8 +702,8 @@ export async function createWorld(canvas, opts = {}) {
     dust.objects.forEach((o) => { o.visible = onPlain; });
     field.group.visible = inField;
     if (places.astro) places.astro.group.visible = j > SEG.beyond.j0 + (SEG.beyond.j1 - SEG.beyond.j0) * .4 && j < SEG.lab.j0;
-    if (places.station) places.station.group.visible = j > SEG.approach.j0;
-    if (places.relay) places.relay.group.visible = j > SEG.toLab.j0;
+    if (places.station) places.station.group.visible = j > SEG.about.j1 - .002 && j < SEG.contact.j0;
+    if (places.relay) places.relay.group.visible = j > SEG.lab.j1 - .002;
     hemi.intensity = (C.fill ?? 1) * (1 - .55 * span(j, 'depart') + 1.6 * span(j, 'toContact'));
     planetLight.intensity = .5 * span(j, 'depart') + 1.1 * span(j, 'toContact');
     // simulation
@@ -723,7 +727,8 @@ export async function createWorld(canvas, opts = {}) {
       else { const c = sAt === 'astro' ? L(aF, 0, 1.1, 0) : sAt === 'station' ? S0 : L(rF, 0, 3, 0); const r = sAt === 'astro' ? 1.6 : sAt === 'station' ? 34 : 22; fitShadow(sphereShadow(c, r), c); }
       shadowDirty = true;
     }
-    if (sAt !== 'plain') shadowDirty = true;              // the astronaut drifts, the pod swings, the dish turns
+    // the astronaut drifts, the pod swings, the dish turns: their shadows refresh at half rate, which the eye does not catch
+    if (sAt !== 'plain' && (++shadowTick & 1)) shadowDirty = true;
     if (seg.id !== lastSeg) { lastSeg = seg.id; dirty = true; }
     const animating = !still || sandMoved || dirty || st.k % 1 !== 0 || sAt !== 'plain';
     if (animating) live = true;

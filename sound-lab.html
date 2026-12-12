@@ -56,7 +56,7 @@
 <div class="hover-test" id="hover"><a href="#" data-sound="tap">Work</a><a href="#" data-sound="tap">About</a><a href="#" data-sound="tap">Contact</a><a href="#" data-sound="tap">Explore work</a><a href="#" data-sound="tap">Selected work</a></div>
 
 <script type="module">
-  import { sound } from './assets/lunar/audio.js?v=63';
+  import { sound } from './assets/lunar/audio.js?v=69';
   const ROWS = [
     ['master', 'Master', 'Everything', 'Overall level of all site sound.'],
     ['ambient', 'Ambient', 'Background bed', 'Low beating tones and a faint air floor. Loops while sound is on.'],
@@ -72,6 +72,11 @@
     ['select', 'Select', 'Choosing a project', 'A low mallet over the flight swell.'],
     ['rise', 'Rise', 'Entering the field of work', 'Air rising with a slow tone.'],
     ['fall', 'Fall', 'Returning to the surface', 'The same air, settling.'],
+    ['release', 'Release', 'Letting go of the Lab pod', 'A spring\'s metallic ring, its pitch wavering as it settles.'],
+    ['transmit', 'Transmit', 'Contact channels', 'Two short tones and a breath of static as a channel opens.'],
+    ['suit', 'Suit', 'About: the astronaut', 'Breathing inside a helmet, about every five seconds, over the suit\'s fans. Loops.'],
+    ['station', 'Station', 'Lab: the station', 'Mains hum and a fan, heard through the structure. Loops.'],
+    ['comms', 'Comms', 'Contact: the relay', 'A faint carrier under static. Loops.'],
   ];
   const mix = { ...sound.mix };
   const rows = document.getElementById('rows');
@@ -87,6 +92,7 @@
     const b = r.querySelector('button');
     if (b) b.addEventListener('click', async () => {
       await start();
+      if (['suit', 'station', 'comms'].includes(key)) { const on = sound.placeName !== key; const was = sound.on; sound.on = true; sound.place(on ? key : null); sound.on = was; rows.querySelectorAll('button[data-k]').forEach((x) => { if (['suit', 'station', 'comms'].includes(x.dataset.k)) x.textContent = sound.placeName === x.dataset.k ? 'Stop' : 'Play'; }); return; }
       if (key === 'ambient') { ambOn = !ambOn; sound.ambient(ambOn); b.textContent = ambOn ? 'Stop' : 'Play'; b.setAttribute('aria-pressed', ambOn); return; }
       if (key === 'sand') {                       // a stroke: slow for a second, then a quick sweep
         const was = sound.on; sound.on = true; const t0 = performance.now();

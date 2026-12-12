@@ -11,7 +11,7 @@
    room-like noise floor. The Moon has no wind, so there is none. */
 
 const KEY = 'bti:sound', MIX = 'bti:mix';
-export const SOUNDS = ['tap', 'note', 'press', 'breath-in', 'breath-out', 'descend', 'ambient', 'sand', 'crunch', 'body', 'select', 'rise', 'fall'];
+export const SOUNDS = ['tap', 'note', 'press', 'breath-in', 'breath-out', 'descend', 'ambient', 'sand', 'crunch', 'body', 'select', 'rise', 'fall', 'release', 'transmit', 'suit', 'station', 'comms'];
 const readMix = () => { try { return JSON.parse(localStorage.getItem(MIX)) || {}; } catch { return {}; } };
 const SCALE = [0, 3, 5, 7, 10];                    // minor pentatonic, soft and unresolved
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
@@ -66,6 +66,7 @@ class Sound {
     const t = this.ctx.currentTime, g = this.master.gain;
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(1, t + .9);
     this.#ambient(); this.#emit();
+    const p = this.placeName; this.placeName = undefined; if (p) this.place(p);
   }
   disable() {
     this.on = false; localStorage.setItem(KEY, 'off'); this.#emit();
@@ -112,6 +113,41 @@ class Sound {
   scene(k) {
     if (!this.amb || !this.live || Math.abs(k - (this.k ?? -1)) < .02) return;
     this.k = k; this.amb.lp.frequency.setTargetAtTime(300 + 260 * k, this.ctx.currentTime, .6);
+  }
+
+  /* the air of each place, crossfaded as the journey moves: suit breathing at the encounter, the station's
+     hum in the Lab, faint static at the relay. Each layer is built once, the first time it is needed. */
+  place(name) {
+    if (name === this.placeName) return;
+    this.placeName = name;
+    if (!this.live) return;
+    this.layers ||= {};
+    const t = this.ctx.currentTime;
+    for (const [k, L] of Object.entries(this.layers)) L.g.gain.setTargetAtTime(k === name ? this.level(k) : 0, t, k === name ? 1.2 : .6);
+    if (name && !this.layers[name] && ['suit', 'station', 'comms'].includes(name)) { this.layers[name] = this.#layer(name); this.layers[name].g.gain.setTargetAtTime(this.level(name), t, 1.2); }
+  }
+  #layer(name) {
+    const c = this.ctx, g = c.createGain(); g.gain.value = 0; g.connect(this.bus.ambient);
+    const noise = (type, f, q, a) => { const s = c.createBufferSource(), bf = c.createBiquadFilter(), ng = c.createGain(); s.buffer = this.noise; s.loop = true; bf.type = type; bf.frequency.value = f; bf.Q.value = q; ng.gain.value = a; s.connect(bf).connect(ng).connect(g); s.start(); return { bf, ng }; };
+    if (name === 'suit') {
+      // breathing inside a helmet: air in and out, about every five seconds, close and muffled
+      const { bf, ng } = noise('bandpass', 700, .9, 0);
+      const lfo = c.createOscillator(), lg = c.createGain(), off = c.createConstantSource();
+      lfo.frequency.value = .19; lg.gain.value = .32; off.offset.value = .0;
+      const sh = c.createWaveShaper(); sh.curve = new Float32Array(256).map((_, i) => { const x = i / 127.5 - 1; return Math.max(0, x) ** 2; });
+      lfo.connect(sh).connect(lg).connect(ng.gain); lfo.start();
+      const flfo = c.createGain(); flfo.gain.value = 260; lfo.connect(flfo).connect(bf.frequency);
+      noise('lowpass', 160, .5, .25);                                   // the suit's fans, a low steady hush
+    } else if (name === 'station') {
+      // a pressurised module heard from outside, through the structure: mains hum and a fan
+      [[50, .14], [100, .06], [150.4, .025]].forEach(([f, a]) => { const o = c.createOscillator(), og = c.createGain(); o.frequency.value = f; og.gain.value = a; o.connect(og).connect(g); o.start(); });
+      noise('bandpass', 420, 2.5, .18);
+    } else if (name === 'comms') {
+      // a quiet carrier under faint static
+      noise('highpass', 2600, .6, .05);
+      const o = c.createOscillator(), og = c.createGain(); o.frequency.value = 1760; og.gain.value = .006; o.connect(og).connect(g); o.start();
+    }
+    return { g };
   }
 
   /* sand: granular. Grains are emitted at a rate that follows the speed of the touch; under them a faint
@@ -251,6 +287,31 @@ class Sound {
         o1.frequency.setValueAtTime(midi(upward ? 31 : 38), t); o1.frequency.exponentialRampToValueAtTime(midi(upward ? 38 : 31), t + d);
         og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.07, t + d * .5); og.gain.linearRampToValueAtTime(0, t + d);
         o1.connect(og); o1.start(t); o1.stop(t + d + .05); this.#hold(d);
+        break;
+      }
+      case 'release': {                                                // the pod let go: a spring's metallic ring, settling
+        if (!this.#ok(name, 250)) break;
+        const c = this.ctx, t = c.currentTime;
+        [[1, .05, 1.1], [2.76, .022, .7], [5.4, .01, .4]].forEach(([m, a, d]) => {
+          const o = c.createOscillator(), g = this.#out('ui', pan, .3), vib = c.createOscillator(), vg = c.createGain();
+          o.frequency.value = 220 * m; vib.frequency.value = 7; vg.gain.setValueAtTime(14 * m, t); vg.gain.exponentialRampToValueAtTime(.01, t + d);
+          vib.connect(vg).connect(o.frequency);
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+          o.connect(g); o.start(t); vib.start(t); o.stop(t + d + .05); vib.stop(t + d + .05);
+        });
+        this.#hold(1.1);
+        break;
+      }
+      case 'transmit': {                                               // a channel opens: two short tones and a breath of static
+        if (!this.#ok(name, 400)) break;
+        const c = this.ctx, t = c.currentTime;
+        [[1320, 0], [1760, .09]].forEach(([f, dt]) => {
+          const o = c.createOscillator(), g = this.#out('ui', pan, .25); o.type = 'sine'; o.frequency.value = f;
+          g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(.022, t + dt + .005); g.gain.setValueAtTime(.022, t + dt + .05); g.gain.linearRampToValueAtTime(0, t + dt + .06);
+          o.connect(g); o.start(t + dt); o.stop(t + dt + .08);
+        });
+        this.#grain({ f: 3200, q: .7, dur: .16, gain: .012, pan, type: 'highpass', send: .1 });
+        this.#hold(.3);
         break;
       }
       case 'descend': {

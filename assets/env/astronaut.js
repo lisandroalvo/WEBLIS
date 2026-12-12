@@ -187,10 +187,8 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
       U.uTint.value = 1 - smoothstepJS(.15, .85, reveal) * .93;
       U.uKey.value.set(.25 + state.look.x * .2, .55, 1).normalize().transformDirection(body.matrixWorld);
       group.updateMatrixWorld(true);
-      tmp.copy(sunHelmetDir(body, U.uSun.value));
       U.uSunVis.value = .55;
     },
   };
 }
 function smoothstepJS(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
-function sunHelmetDir(body, sun) { return sun; }

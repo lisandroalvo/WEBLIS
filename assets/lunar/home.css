@@ -260,8 +260,8 @@ html.l-nogl .l-index-close { display: none; }
 /* -------------------------------------------------------------- narrow */
 @media (max-width: 760px) {
   :root { --col: var(--pad); --pad: 22px; }
-  .l-mark { font-size: 12px; letter-spacing: .3em; }
-  .l-nav { gap: 15px; font-size: 12.5px; }
+  .l-mark { font-size: 11px; letter-spacing: .24em; white-space: nowrap; }
+  .l-nav { gap: 13px; font-size: 12.5px; }
   .l-rule, .l-skip { display: none; }
   .l-p-home { top: calc(var(--pad) + 74px); max-width: none; right: var(--pad); }
   .l-title { font-size: clamp(32px, 9vw, 44px); }

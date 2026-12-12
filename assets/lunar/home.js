@@ -10,8 +10,8 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=63';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=63';
+import { sound } from './audio.js?v=69';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=69';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -42,7 +42,7 @@ const canvas = $('.l-canvas');
 const webgl = (() => { try { return !q.has('nogl') && !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=63');
+    const { createWorld } = await import('../env/world.js?v=69');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -407,7 +407,7 @@ $('[data-copy-easing]').addEventListener('click', async () => {
 });
 
 /* ------------------------------------------------------------ contact */
-function transmit(x = innerWidth * .3) { world?.places.relay?.transmit(); sound.play('note', { x }); }
+function transmit(x = innerWidth * .3) { world?.places.relay?.transmit(); sound.play('transmit', { x }); }
 $$('[data-tx]').forEach((a) => { a.addEventListener('pointerenter', () => transmit()); a.addEventListener('focus', () => transmit()); });
 $$('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.textContent = 'Select it'; }
@@ -421,11 +421,13 @@ const navLinks = $$('.l-nav [data-go]'), railItems = $$('.l-rail li'), railBar =
 let shownCh = null;
 function setChapter(ch) {
   if (ch === shownCh) return;
+  if (!ch) sound.place(null);
   if (shownCh) { panels[shownCh]?.classList.remove('is-on'); hints[shownCh]?.classList.remove('is-on'); root.classList.remove(`l-on-${shownCh}`); }
   shownCh = ch;
   if (ch) {
     panels[ch]?.classList.add('is-on'); if (fine || ch === 'home') hints[ch]?.classList.add('is-on'); root.classList.add(`l-on-${ch}`);
     current = ch;
+    sound.place({ about: 'suit', lab: 'station', contact: 'comms' }[ch] || null);
     navLinks.forEach((a) => (a.dataset.go === ch ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     railItems.forEach((li) => li.classList.toggle('is-on', li.dataset.ch === ch));
     const want = ch === 'home' ? '' : `#${ch}`;
@@ -433,7 +435,7 @@ function setChapter(ch) {
   }
 }
 
-let lastT = 0, qT = 0, lastSeg = 'home', lastJ = 0;
+let lastT = 0, qT = 0, lastSeg = 'home';
 function loop(now) {
   requestAnimationFrame(loop);
   for (const w of tweens) {
@@ -518,7 +520,6 @@ function loop(now) {
   world.frame(now / 1000, { touch });
   placeLabel();
   sound.scene(clamp(st.k, 0, 1));
-  lastJ = st.j;
   // adaptive quality, from measured GPU time where the browser reports it
   qT += dt;
   if (qT > 2 && world.timing.gpu) {
