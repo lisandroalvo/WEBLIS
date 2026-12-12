@@ -2,16 +2,21 @@
    Off until the visitor turns it on; the choice persists (localStorage 'bti:sound').
 
    Vocabulary, kept deliberately small and quiet:
-   - tap:     a soft, dry touch (a felt key, a fingertip on paper), ~40 ms
+   - tap:     hover. A tiny glassy tick: a high sine that drops a few cents as it dies, ~25 ms, barely there
+   - focus:   the same tick, softer, for keyboard focus
+   - press:   click or tap. A short damped "detent": a low knock with a faint high edge, like a good switch
+   - chip:    hovering a skill. A small glass bell, one pitch per skill
+   - toggle-on / toggle-off: choosing and releasing a skill. Two soft notes, rising or falling
+   - reveal / conceal: a photograph unveiled or put away. A breath of air with a quiet chord inside it
+   - marker:  a place on Earth. A soft pluck, pitched by the place
    - note:    a muted mallet on wood, one pitch per project, ~200 ms
-   - press:   a lower, rounder touch for clicks
    - breath:  air moving, for opening and closing the index
    - descend: a slow low swell for entering a project
    Ambient: a near-silent low tone with slow beating partials, and a faint
    room-like noise floor. The Moon has no wind, so there is none. */
 
 const KEY = 'bti:sound', MIX = 'bti:mix';
-export const SOUNDS = ['tap', 'note', 'press', 'breath-in', 'breath-out', 'descend', 'ambient', 'sand', 'crunch', 'body', 'select', 'rise', 'fall', 'release', 'transmit', 'suit', 'station', 'comms'];
+export const SOUNDS = ['tap', 'focus', 'chip', 'toggle-on', 'toggle-off', 'reveal', 'conceal', 'marker', 'note', 'press', 'breath-in', 'breath-out', 'descend', 'ambient', 'sand', 'crunch', 'body', 'select', 'rise', 'fall', 'release', 'transmit', 'suit', 'station', 'comms'];
 const readMix = () => { try { return JSON.parse(localStorage.getItem(MIX)) || {}; } catch { return {}; } };
 const SCALE = [0, 3, 5, 7, 10];                    // minor pentatonic, soft and unresolved
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
@@ -219,16 +224,62 @@ class Sound {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .0015); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     o.connect(g); o.start(t); o.stop(t + dur + .02); this.#hold(dur);
   }
+  /* a small glassy voice: sine with a short downward glide, an optional upper partial, soft attack */
+  #bell(f, { gain = .02, dur = .25, pan = 0, send = .12, bus = 'ui', at = 0, attack = .004, partial = 2.76, pa = .12, glide = .985 } = {}) {
+    const c = this.ctx, t = c.currentTime + at, g = this.#out(bus, pan, send), lp = c.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(16000, f * 5); lp.Q.value = .2; lp.connect(g);
+    [[1, 1, 1], [partial, pa, .45]].forEach(([r, a, dk]) => {
+      if (a <= 0) return;
+      const o = c.createOscillator(), og = c.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(f * r, t); o.frequency.exponentialRampToValueAtTime(f * r * glide, t + dur * .6);
+      og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(gain * a, t + attack); og.gain.exponentialRampToValueAtTime(.00008, t + dur * dk);
+      o.connect(og).connect(lp); o.start(t); o.stop(t + dur + .05);
+    });
+    this.#hold(dur + at);
+  }
   play(name, o = {}) {
     if (!this.ctx || (!this.on && !o.force)) return;
     this.cur = this.level(name === 'select' ? 'select' : name);
     const pan = o.x != null ? ((o.x / innerWidth) * 2 - 1) * .5 : 0;
     switch (name) {
-      case 'tap': {
-        if (!this.#ok(name, 70)) break;
-        const v = rnd(.86, 1.12);                                   // no two touches identical
-        this.#grain({ f: rnd(3400, 4600), q: 1.6, dur: .018, gain: .05 * v, pan, send: .05, type: 'highpass' });
-        this.#tock(rnd(1150, 1350), { gain: .03 * v, dur: .028, pan });
+      case 'tap': case 'focus': {
+        if (!this.#ok('tap', 60)) break;
+        const v = rnd(.9, 1.08), soft = name === 'focus' ? .65 : 1, f = rnd(2350, 2650);
+        this.#bell(f, { gain: .0105 * v * soft, dur: .03, pan, send: .04, partial: 2.02, pa: .18, glide: .96, attack: .0012 });
+        this.#grain({ f: rnd(6500, 8000), q: .9, dur: .006, gain: .006 * v * soft, pan, send: 0, type: 'highpass' });
+        break;
+      }
+      case 'chip': {
+        if (!this.#ok(name, 90)) break;
+        const f = [1318.5, 1568, 1760][(o.i || 0) % 3];
+        this.#bell(f, { gain: .014, dur: .3, pan, send: .16, partial: 3.01, pa: .08, glide: .995, attack: .003 });
+        this.#grain({ f: 7000, q: .8, dur: .005, gain: .005, pan, send: 0, type: 'highpass' });
+        break;
+      }
+      case 'toggle-on': case 'toggle-off': {
+        if (!this.#ok('toggle', 120)) break;
+        const base = [659.3, 784, 880][(o.i || 0) % 3], up = name === 'toggle-on';
+        this.#tock(up ? 820 : 700, { gain: .02, dur: .03, pan, send: .03 });
+        this.#bell(up ? base : base * 1.5, { gain: up ? .016 : .011, dur: .32, pan, send: .2, partial: 2, pa: .1, at: .012 });
+        this.#bell(up ? base * 1.5 : base, { gain: up ? .013 : .009, dur: up ? .5 : .36, pan, send: .26, partial: 2, pa: .08, at: .085 });
+        break;
+      }
+      case 'reveal': case 'conceal': {
+        if (!this.#ok('reveal', 250)) break;
+        const c = this.ctx, t = c.currentTime, open = name === 'reveal', d = open ? .7 : .42;
+        const src = c.createBufferSource(), bf = c.createBiquadFilter(), g = this.#out('ui', pan, .35);
+        src.buffer = this.noise; src.loop = true; bf.type = 'bandpass'; bf.Q.value = 1.1;
+        bf.frequency.setValueAtTime(open ? 700 : 2600, t); bf.frequency.exponentialRampToValueAtTime(open ? 2600 : 700, t + d);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(open ? .012 : .008, t + d * .35); g.gain.linearRampToValueAtTime(0, t + d);
+        src.connect(bf).connect(g); src.start(t, Math.random() * 2); src.stop(t + d + .05);
+        if (open) [523.25, 783.99, 1174.66].forEach((f, k) => this.#bell(f, { gain: .006, dur: 1.1, pan, send: .4, partial: 2, pa: .05, at: .06 + k * .05, attack: .09, glide: 1 }));
+        this.#hold(d);
+        break;
+      }
+      case 'marker': {
+        if (!this.#ok(name, 80)) break;
+        const i = o.i || 0, n = 81 + SCALE[i % 5] + (Math.floor(i / 5) % 2) * 12;
+        this.#bell(midi(n), { gain: .012, dur: .38, pan, send: .22, partial: 4.1, pa: .05, attack: .002 });
         break;
       }
       case 'note': {
@@ -239,7 +290,12 @@ class Sound {
         break;
       }
       case 'press':
-        if (this.#ok(name, 80)) { this.#grain({ f: 900, q: 1.2, dur: .05, gain: .075, pan, type: 'lowpass' }); this.#mallet(midi(45), { gain: .045, dur: .12, pan }); }
+        if (this.#ok(name, 80)) {
+          // a detent: a short low knock with a soft felted body and a faint bright edge, no ring
+          this.#tock(rnd(560, 620), { gain: .034, dur: .045, pan, send: .05 });
+          this.#grain({ f: 1400, q: .9, dur: .022, gain: .03, pan, type: 'lowpass', send: .02 });
+          this.#grain({ f: 5200, q: 1.2, dur: .006, gain: .008, pan, type: 'highpass', send: 0 });
+        }
         break;
       case 'breath-in': case 'breath-out': {
         if (!this.#ok('breath', 200)) break;
@@ -336,12 +392,20 @@ class Sound {
       if (e.pointerType === 'touch') return;
       const el = e.target.closest(SEL); if (!el || el.contains(e.relatedTarget)) return;
       const k = el.dataset.sound || 'tap';
-      if (k === 'note') this.play('note', { x: e.clientX, i: +el.dataset.i || 0 });
-      else if (k !== 'none') this.play(k, { x: e.clientX });
+      if (k !== 'none') this.play(k, { x: e.clientX, i: +el.dataset.i || 0 });
     }, true);
     root.addEventListener('click', (e) => {
       const el = e.target.closest(SEL); if (!el || el.dataset.soundClick === 'none') return;
       this.play('press', { x: e.clientX });
+    }, true);
+  }
+  /* keyboard focus speaks the same language as hover, a little softer */
+  wireFocus(root = document) {
+    root.addEventListener('focusin', (e) => {
+      const el = e.target.closest?.('a[href], button, [data-sound], [tabindex]');
+      if (!el || !el.matches(':focus-visible') || el.dataset.sound === 'none') return;
+      const r = el.getBoundingClientRect(), k = el.dataset.sound;
+      this.play(k === 'chip' || k === 'marker' ? k : 'focus', { x: r.left + r.width / 2, i: +el.dataset.i || 0 });
     }, true);
   }
   destroy() { this.ctx?.close(); this.ctx = null; this.amb = null; }

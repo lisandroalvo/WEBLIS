@@ -10,8 +10,8 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=81';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=81';
+import { sound } from './audio.js?v=88';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=88';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -29,7 +29,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const sBtn = $('.l-sound');
 sound.onChange((on) => { root.classList.toggle('l-sound-on', on); sBtn.setAttribute('aria-pressed', on); sBtn.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); });
 sBtn.addEventListener('click', () => sound.toggle());
-sound.arm(); sound.wire();
+sound.arm(); sound.wire(); sound.wireFocus();
 
 /* ------------------------------------------------------------ projects */
 const links = $$('.l-list a');
@@ -49,7 +49,7 @@ const canvas = $('.l-canvas');
 const webgl = (() => { try { return !q.has('nogl') && !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=81');
+    const { createWorld } = await import('../env/world.js?v=88');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -217,10 +217,11 @@ if (world) {
       if (P.kind === 'pod') world.dragPod(e.clientX, e.clientY);
     }
     if (seg.id === 'lab' && !P.down) root.classList.toggle('l-over-pod', nearPod(e.clientX, e.clientY));
+    if (seg.id === 'about' && !P.down) astroHover(e.clientX, e.clientY);
     if (selecting || indexOpen) return;
     if (onPlain() && (!P.down || P.kind === 'sand')) onGround(e.clientX, e.clientY, P.down);
   }, { passive: true });
-  surface.addEventListener('pointerleave', () => { P.in = false; ground = null; });
+  surface.addEventListener('pointerleave', () => { P.in = false; ground = null; root.classList.remove('l-over-astro'); if (!dcHold) setDc(false); });
   surface.addEventListener('pointerdown', (e) => {
     if (e.button) return;
     if (indexOpen) { setIndex(false); return; }
@@ -240,6 +241,7 @@ if (world) {
       P.kind = 'pod'; world.dragPod(e.clientX, e.clientY); root.classList.add('l-dragging');
       sound.play('press', { x: e.clientX });
     } else if (seg.id === 'contact') P.kind = 'tx';
+    else if (seg.id === 'about' && overAstro(e.clientX, e.clientY)) P.kind = 'astro';
     if (P.kind && P.kind !== 'tx' && !P.touch) surface.setPointerCapture(e.pointerId);
   });
   const up = (e) => {
@@ -253,13 +255,14 @@ if (world) {
     if (P.kind === 'unselect' && P.moved <= 8 && e.type === 'pointerup') unselect();
     if (P.kind === 'pod') { world.releasePod(); sound.play('release', { x: P.x }); }
     if (P.kind === 'tx' && P.moved <= 8 && e.type === 'pointerup') transmit(P.x);
+    if (P.kind === 'astro' && P.moved <= 8 && e.type === 'pointerup') astroTap();
     if (P.touch && P.kind !== 'body') P.in = false;
     P.kind = null; ground = null;
   };
   surface.addEventListener('pointerup', up); surface.addEventListener('pointercancel', up);
   addEventListener('keydown', (e) => {
     if (e.target.closest('input, textarea')) return;
-    if (e.key === 'Escape') { if (indexOpen) setIndex(false); else if (chosen >= 0) unselect(); else if (orgSel) chooseCity(null); }
+    if (e.key === 'Escape') { if (indexOpen) setIndex(false); else if (chosen >= 0) unselect(); else if (orgSel) chooseCity(null); else if (dcOn) { dcHold = false; setDc(false); } else if (vizLock >= 0) { vizLock = vizHover = -1; vizApply(); } }
   });
 }
 
@@ -659,7 +662,7 @@ function loop(now) {
   if (!springApplied && world.places.station) applySpring();
   if (seg.id === 'contact' || seg.id === 'toContact') world.places.relay?.aimAt(st.look2.x, st.look2.y);
   world.frame(now / 1000, { touch });
-  placeLabel(); placePins();
+  placeLabel(); placePins(); placeAstro();
   sound.scene(clamp(st.k, 0, 1));
   // adaptive quality, from measured GPU time where the browser reports it
   qT += dt;
@@ -669,6 +672,80 @@ function loop(now) {
     else if (g < 7 && qv < 1) world.setQuality(Math.min(1, Math.round((qv + .1) * 100) / 100));
     qT = 0;
   }
+}
+
+/* ------------------------------------------------------------ About: the visor and the photograph */
+/* the three skills show themselves in the visor: hovering or focusing previews one, pressing keeps it */
+const vizBtns = $$('.l-tag'), vizOff = $('.l-viz-off'), vizSay = $('.l-viz-say');
+const VIZ_SAY = ['In the visor: wireframes, components, tokens and how they connect.', 'In the visor: product screens in layers, from desktop to phone.', 'In the visor: a network of nodes, with signals moving between them.'];
+let vizLock = -1, vizHover = -1;
+function vizApply() {
+  const m = vizHover >= 0 ? vizHover : vizLock;
+  if (world) world.ensure('astro').then((a) => a.setMode(m));
+  vizBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === vizLock)));
+  vizOff.hidden = vizLock < 0;
+  vizSay.textContent = m >= 0 ? VIZ_SAY[m] : '';
+}
+vizBtns.forEach((b, i) => {
+  b.dataset.sound = 'chip'; b.dataset.i = i; b.dataset.soundClick = 'none';
+  b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { vizHover = i; vizApply(); } });
+  b.addEventListener('pointerleave', () => { if (vizHover === i) { vizHover = -1; vizApply(); } });
+  b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { vizHover = i; vizApply(); } });
+  b.addEventListener('blur', () => { if (vizHover === i) { vizHover = -1; vizApply(); } });
+  b.addEventListener('click', (e) => {
+    const on = vizLock !== i; vizLock = on ? i : -1;
+    if (e.pointerType && e.pointerType !== 'mouse') vizHover = -1;           // a tap chooses; there is no hover to fall back to
+    sound.play(on ? 'toggle-on' : 'toggle-off', { x: e.clientX || innerWidth * .3, i });
+    vizApply();
+  });
+});
+vizOff.dataset.soundClick = 'none';
+vizOff.addEventListener('click', (e) => { vizLock = -1; vizHover = -1; sound.play('toggle-off', { x: e.clientX || innerWidth * .3 }); vizApply(); vizBtns[0].focus({ preventScroll: true }); });
+
+/* Washington, DC: hidden until the visitor reaches for the astronaut; a click or tap keeps it */
+const aHit = $('.l-astro-hit'), dc = $('.l-dc');
+let dcOn = false, dcHold = false, aBox = null;
+function setDc(on) {
+  if (on === dcOn) return;
+  dcOn = on; root.classList.toggle('l-dc-on', on);
+  aHit.setAttribute('aria-expanded', String(on)); dc.setAttribute('aria-hidden', String(!on));
+  sound.play(on ? 'reveal' : 'conceal', { x: aBox ? aBox.x + aBox.w / 2 : innerWidth * .7 });
+}
+const overAstro = (x, y) => !!aBox && x > aBox.x && x < aBox.x + aBox.w && y > aBox.y && y < aBox.y + aBox.h;
+function astroHover(x, y) {
+  const over = seg.id === 'about' && overAstro(x, y);
+  root.classList.toggle('l-over-astro', over);
+  if (!dcHold) setDc(over);
+}
+function astroTap() { dcHold = !dcOn || !dcHold; setDc(dcHold); }
+aHit.addEventListener('click', () => { dcHold = !dcHold; setDc(dcHold); });
+aHit.addEventListener('focus', () => { if (aHit.matches(':focus-visible')) setDc(true); });
+aHit.addEventListener('blur', () => { if (!dcHold) setDc(false); });
+function placeAstro() {
+  const a = seg.id === 'about' && world?.astroScreen ? world.astroScreen() : null;
+  if (!a || a.behind) {
+    aBox = null; aHit.style.setProperty('--ax', '-999px');
+    if (seg.id !== 'about') { if (dcOn) { dcHold = false; setDc(false); } if (vizLock >= 0 || vizHover >= 0) { vizLock = vizHover = -1; vizApply(); } }
+    return;
+  }
+  // the suit's silhouette, roughly: from above the helmet to the waist, shoulder to shoulder
+  const s = a.s, x0 = Math.min(a.hx, a.cx) - .42 * s, x1 = Math.max(a.hx, a.cx) + .42 * s, y0 = a.hy - .26 * s, y1 = Math.min(innerHeight, a.cy + .45 * s);
+  aBox = { x: Math.max(0, x0), y: Math.max(0, y0), w: Math.min(innerWidth, x1) - Math.max(0, x0), h: y1 - Math.max(0, y0) };
+  aHit.style.setProperty('--ax', aBox.x.toFixed(1) + 'px'); aHit.style.setProperty('--ay', aBox.y.toFixed(1) + 'px');
+  aHit.style.setProperty('--aw', aBox.w.toFixed(1) + 'px'); aHit.style.setProperty('--ah', aBox.h.toFixed(1) + 'px');
+  // the photograph goes beside the suit, on whichever side has room, never over the words
+  const pad = Math.max(16, innerWidth * .03);
+  if (innerWidth < 720) {
+    const w = Math.min(150, innerWidth * .38);
+    dc.style.setProperty('--dw', w + 'px'); dc.style.setProperty('--dx', (innerWidth - pad - w).toFixed(1) + 'px'); dc.style.setProperty('--dy', '112px');
+    return;
+  }
+  const w = clamp(innerWidth * .14, 170, 250), hgt = w * 1013 / 760 + 26, gap = Math.max(28, s * .12);
+  const textR = ($('.l-p-about')?.getBoundingClientRect().right || 0) + 24;
+  let x = aBox.x + aBox.w + gap;
+  if (x + w > innerWidth - pad) x = Math.max(textR, aBox.x - gap - w);
+  const y = clamp(a.hy - .1 * s, 96, innerHeight - hgt - pad);
+  dc.style.setProperty('--dw', w.toFixed(1) + 'px'); dc.style.setProperty('--dx', x.toFixed(1) + 'px'); dc.style.setProperty('--dy', y.toFixed(1) + 'px');
 }
 
 /* ------------------------------------------------------------ start */

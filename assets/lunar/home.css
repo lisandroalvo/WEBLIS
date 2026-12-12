@@ -23,7 +23,7 @@ code { font: 400 .92em ui-monospace, 'SF Mono', Menlo, monospace; color: var(--s
 :focus-visible { outline: 1px solid var(--stone); outline-offset: 6px; }
 .l-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .l-eyebrow, .l-explore, .l-hints, .l-selected, .l-label-field, .l-label-num, .l-label-cta, .l-arrive-num, .l-arrive-field, .l-index-title, .l-field, .l-num, .l-index-close,
-.l-cue, .l-skip, .l-btn, .l-tags, .l-ch-k, .l-copy, .l-spring label span, .l-spring-presets button, .l-rail {
+.l-cue, .l-skip, .l-btn, .l-tag, .l-viz-off, .l-dc figcaption, .l-ch-k, .l-copy, .l-spring label span, .l-spring-presets button, .l-rail {
   text-transform: uppercase; letter-spacing: .3em; font-size: 11.5px; font-weight: 400;
 }
 .l-skiplink { position: fixed; z-index: 20; left: 12px; top: -60px; padding: 10px 14px; background: var(--stone); color: var(--ink); }
@@ -72,8 +72,18 @@ html.l-veil-on .l-veil { opacity: 1; }
 .l-meta { margin: 20px 0 0; color: var(--faint); font-size: 12px; line-height: 1.7; max-width: 36em; }
 .l-link { display: inline-flex; gap: 10px; margin-top: 22px; color: var(--stone); border-bottom: 1px solid var(--line); padding-bottom: 4px; transition: border-color .5s var(--ease); }
 .l-link:hover { border-color: var(--warm); }
-.l-tags { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; font-size: 10px; letter-spacing: .22em; color: var(--stone); }
-.l-tags li { padding: 7px 12px; border: 1px solid var(--line); border-radius: 30px; }
+/* the three skills: each one shows itself in the astronaut's visor */
+.l-viz { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; align-items: center; }
+.l-tag { font: inherit; font-size: 10px; letter-spacing: .22em; color: var(--stone); background: none; cursor: pointer; padding: 8px 13px 7px; border: 1px solid var(--line); border-radius: 30px; position: relative;
+  transition: border-color .4s var(--ease), color .4s var(--ease), background-color .5s var(--ease); }
+.l-tag::before { content: ''; position: absolute; left: 50%; bottom: -1px; width: 0; height: 1px; background: var(--warm); transition: width .6s var(--ease), left .6s var(--ease); }
+.l-tag:hover, .l-tag:focus-visible { border-color: rgba(235, 230, 222, .5); }
+.l-tag[aria-pressed="true"] { border-color: rgba(214, 178, 122, .7); color: #fff; background: rgba(214, 178, 122, .08); }
+.l-tag[aria-pressed="true"]::before { left: 18%; width: 64%; }
+.l-viz-off { font: inherit; font-size: 9.5px; letter-spacing: .2em; color: var(--mute); background: none; border: 0; padding: 8px 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
+.l-viz-off:hover, .l-viz-off:focus-visible { color: var(--stone); }
+.l-viz-say { min-height: 1.5em; margin: 12px 0 0; font-size: 12.5px; color: var(--mute); max-width: 44ch; transition: opacity .5s var(--ease); }
+.l-viz-say:empty { opacity: 0; }
 .l-btn { display: inline-flex; align-items: center; gap: 12px; padding: 13px 20px; border: 1px solid var(--line); border-radius: 40px; font-size: 10.5px; letter-spacing: .24em;
   transition: border-color .5s var(--ease), background .5s var(--ease); }
 .l-btn:hover { border-color: rgba(217, 180, 138, .7); background: rgba(217, 180, 138, .07); }
@@ -298,15 +308,21 @@ html.l-nogl .l-index-close { display: none; }
 .l-meet figure img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 30%; display: block; filter: saturate(.85) contrast(1.02); }
 .l-meet-body p { margin: 0; color: var(--stone); font-size: 13px; line-height: 1.6; }
 .l-meet-body .l-meet-k { color: var(--warm); font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; line-height: 1.7; margin-bottom: 10px; }
-.l-photos { position: absolute; left: calc(100% + clamp(22px, 2.4vw, 48px)); bottom: -1vh; width: clamp(180px, 14.5vw, 260px); height: clamp(280px, 42vh, 430px); pointer-events: none; }
-.l-photo { position: absolute; margin: 0; overflow: hidden; }
-.l-photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.82) contrast(1.03) brightness(.94); transform: scale(1.08); transition: transform 1.8s var(--ease); }
-.l-photo figcaption { position: absolute; white-space: nowrap; left: 10px; bottom: 9px; font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--stone); text-shadow: 0 0 8px rgba(5, 6, 8, .9); }
-.l-photo-a { left: 0; bottom: 0; width: 74%; aspect-ratio: 3 / 4; clip-path: inset(100% 0 0 0); transition: clip-path 1.3s var(--ease) .35s; }
-.l-photo-b { right: 0; top: 0; width: 44%; aspect-ratio: 9 / 16; clip-path: inset(0 0 100% 0); transition: clip-path 1.3s var(--ease) .6s; }
-.l-photo-b img { object-position: 50% 30%; }
-.l-panel.is-on .l-photo { clip-path: inset(0); }
-.l-panel.is-on .l-photo img { transform: none; }
+/* Washington, DC: hidden until the visitor reaches for the astronaut, then unveiled beside it */
+.l-astro-hit { position: fixed; z-index: 2; left: 0; top: 0; width: var(--aw, 0); height: var(--ah, 0); transform: translate3d(var(--ax, -999px), var(--ay, 0), 0); background: none; border: 0; padding: 0; pointer-events: none; border-radius: 50%; }
+.l-astro-hit:focus-visible { outline: 1px solid rgba(235, 230, 222, .45); outline-offset: 6px; }
+html:not(.l-on-about) .l-astro-hit { visibility: hidden; }
+.l-dc { position: fixed; z-index: 2; left: 0; top: 0; margin: 0; width: var(--dw, 220px); transform: translate3d(var(--dx, -999px), var(--dy, 0), 0); pointer-events: none; }
+.l-dc-img { display: block; aspect-ratio: 760 / 1013; overflow: hidden; clip-path: inset(48% 50% 48% 50%); opacity: 0; transition: clip-path .9s var(--ease), opacity .5s var(--ease); }
+.l-dc img { width: 100%; height: 100%; display: block; object-fit: cover; transform: scale(1.12) translateY(3%); filter: saturate(.8) contrast(1.04) brightness(.9); transition: transform 1.6s var(--ease), filter 1.6s var(--ease); }
+.l-dc figcaption { margin-top: 10px; font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--stone); opacity: 0; transform: translateY(6px); transition: opacity .6s var(--ease), transform .8s var(--ease); text-shadow: 0 0 10px rgba(5, 6, 8, .9); }
+.l-dc::before { content: ''; position: absolute; left: -14px; top: 0; width: 1px; height: 100%; background: linear-gradient(transparent, rgba(214, 178, 122, .55), transparent); transform: scaleY(0); transition: transform 1s var(--ease); }
+html.l-dc-on .l-dc-img { clip-path: inset(0 0 0 0); opacity: 1; }
+html.l-dc-on .l-dc img { transform: none; filter: saturate(.86) contrast(1.03) brightness(.96); }
+html.l-dc-on .l-dc figcaption { opacity: 1; transform: none; transition-delay: .35s; }
+html.l-dc-on .l-dc::before { transform: scaleY(1); }
+html:not(.l-on-about) .l-dc { visibility: hidden; transition: visibility 0s .9s; }
+html.l-over-astro .l-surface { cursor: pointer; }
 
 /* ---------- the Lab: the tools behind the work, then the experiments and resources ---------- */
 .l-tabs { display: flex; gap: 22px; margin: 22px 0 0; border-bottom: 1px solid var(--line); }
@@ -407,10 +423,11 @@ html.l-org-held .l-pin:not(.is-on) { opacity: .45 !important; }
   .l-org { transform: none; left: var(--pad); right: var(--pad); top: calc(var(--pad) + 92px); width: auto; }
   .l-p-about, .l-p-lab, .l-p-contact { left: var(--pad); right: var(--pad); top: auto; bottom: calc(max(var(--pad), env(safe-area-inset-bottom)) + 34px); translate: none;
     width: auto; max-width: none; max-height: 50vh; overflow: auto; scrollbar-width: none; }
-  .l-p-about .l-small, .l-p-about .l-meta, .l-p-about .l-tags { display: none; }
-  .l-photos { position: relative; left: auto; bottom: auto; width: auto; height: auto; display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; margin-top: 20px; }
-  .l-photo { position: relative; width: auto !important; left: auto; right: auto; top: auto; bottom: auto; }
-  .l-photo-a, .l-photo-b { aspect-ratio: 4 / 5; }
+  .l-p-about .l-small, .l-p-about .l-meta { display: none; }
+  .l-viz { gap: 7px; margin-top: 16px; }
+  .l-tag { padding: 7px 10px 6px; font-size: 9px; letter-spacing: .16em; }
+  .l-viz-say { display: none; }
+
   .l-meet-body { grid-template-columns: 96px 1fr; gap: 14px; }
   .l-meet-body p { font-size: 12px; }
   .l-p-lab .l-small { display: none; }

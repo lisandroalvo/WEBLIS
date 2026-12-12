@@ -3,14 +3,14 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=81';
-import { COMPOSITIONS } from './compositions.js?v=81';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=81';
-import { createField } from './field.js?v=81';
-import { createDust } from './dust.js?v=81';
-import { createPebbles } from './pebbles.js?v=81';
-import { createEarth } from './earth.js?v=81';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=81';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=88';
+import { COMPOSITIONS } from './compositions.js?v=88';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=88';
+import { createField } from './field.js?v=88';
+import { createDust } from './dust.js?v=88';
+import { createPebbles } from './pebbles.js?v=88';
+import { createEarth } from './earth.js?v=88';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=88';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -422,7 +422,7 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=81');
+        const { createAstronaut } = await import('./astronaut.js?v=88');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -432,7 +432,7 @@ export async function createWorld(canvas, opts = {}) {
         a.group.visible = false; scene.add(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=81');
+      const mod = await import('./station.js?v=88');
       if (!places.metals) places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex));
       if (name === 'station') {
         const s = mod.createStation(places.metals, { sunDir });
@@ -790,6 +790,8 @@ export async function createWorld(canvas, opts = {}) {
       dust.update(dt, t, { scale: H / (2 * Math.tan(camera.fov * Math.PI / 360)), still });
     }
     if (places.astro?.group.visible) places.astro.update(dt, t, { near: view.near01, reveal: view.reveal, look: st.look2 });
+    // close to the suit, film grain would sit over the cloth's own detail: it thins out there
+    U.uGrain.value = .018 * (1 - .65 * (places.astro?.group.visible ? view.near01 : 0));
     if (places.station?.group.visible) places.station.update(dt, t);
     if (places.relay?.group.visible) places.relay.update(dt, t, { on: seg.id === 'contact' ? 1 : 0 });
     // the shadow map follows the visitor from place to place
@@ -879,6 +881,14 @@ export async function createWorld(canvas, opts = {}) {
         const p = camera.position.clone().addScaledVector(d, 1000), q = project(p);
         return { x: q.x, y: q.y, facing, behind: q.behind };
       },
+    },
+    /** the astronaut on screen: helmet and waist positions and pixels per metre, for hovering it */
+    astroScreen() {
+      const a = places.astro; if (!a || !a.group.visible) return null;
+      const h = a.helmetWorld(), c = a.toWorld(new THREE.Vector3(0, .95, 0));
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+      const ph = project(h), pc = project(c), pr = project(h.clone().addScaledVector(right, .5));
+      return { hx: ph.x, hy: ph.y, cx: pc.x, cy: pc.y, s: Math.abs(pr.x - ph.x) * 2, behind: ph.behind };
     },
     podWorld() { const S = places.station; return S ? S.group.localToWorld(S.spring.pos.clone()) : null; },
     /** drag the pod: the cursor ray meets a plane through the pod, facing the camera */
