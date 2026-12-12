@@ -2,7 +2,7 @@
 // Each body has its own geology (baked by tools/asteroids.mjs), spin axis, period and drift. They have
 // inertia: a passing cursor can turn them, and they ease back to their own rotation afterwards.
 import * as THREE from 'three';
-import { icosphere, vertsAt } from './icosphere.js?v=88';
+import { icosphere, vertsAt } from './icosphere.js?v=96';
 
 /* screen-composed layout for a 16:10 frame: [nx, ny, depth z (toward the viewer), diameter m] */
 const LAYOUT = [
@@ -175,8 +175,12 @@ export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, plan
   }
 
   /** dt seconds, t seconds; pick = { i, vx, vy } cursor velocity over a body in world units/s */
-  function update(dt, t, { touch, viewDir, select = -1, still = false } = {}) {
+  const gRay = new THREE.Ray(), gInv = new THREE.Matrix4(), gCp = new THREE.Vector3(), gD = new THREE.Vector3(), gT = new THREE.Vector3();
+  function update(dt, t, { touch, viewDir, select = -1, still = false, grav = null } = {}) {
     const k = 1 - Math.exp(-dt / 1.4);
+    // the cursor as a small gravity well along its ray: everything below is in the field's own frame
+    const gk = grav && !still ? grav.k : 0;
+    if (gk > .001) { gInv.copy(group.matrixWorld).invert(); gRay.copy(grav.ray).applyMatrix4(gInv); gRay.direction.normalize(); }
     bodies.forEach((B) => {
       B.base.lerp(B.home, 1 - Math.exp(-dt / 1.2));
       // spring the offset (attention, making way) with a little overshoot: inertia, not tweening
@@ -199,13 +203,35 @@ export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, plan
         const ang = B.w.length() * dt;
         if (ang > 1e-7) { q.setFromAxisAngle(v.copy(B.w).normalize(), ang); B.mesh.quaternion.premultiply(q); }
       }
+      // a body the cursor passes close to feels it: a slight extra turn and a little more light, never a pull
+      let near = 0;
+      if (gk > .001) {
+        const R = B.radius * (B.mesh.scale.x || 1);
+        gRay.closestPointToPoint(B.pos, gCp);
+        const dist = gCp.distanceTo(B.pos);
+        near = gk * Math.max(0, 1 - Math.max(0, dist - R) / (R * 1.6));
+        if (near > .01 && !B.focus) { gT.crossVectors(gRay.direction, gD.subVectors(B.pos, gCp)).normalize(); B.w.addScaledVector(gT, near * dt * .05); }
+      }
       B.mesh.position.copy(B.pos);
-      B.U.uFocus.value += (B.focus - B.U.uFocus.value) * (1 - Math.exp(-dt / .35));
+      B.U.uFocus.value += (Math.max(B.focus, near * .16) - B.U.uFocus.value) * (1 - Math.exp(-dt / .35));
     });
     debris.forEach(({ im, list }) => {
       list.forEach((d, j) => {
-        d.off.addScaledVector(d.v, dt); d.v.multiplyScalar(Math.exp(-dt * .6)); d.off.multiplyScalar(Math.exp(-dt * .08));
         const tt = still ? 0 : t;
+        if (gk > .001) {
+          // drawn toward the ray and carried a little around it, more for the small pieces than the large
+          v.copy(d.p0).add(d.off);
+          gRay.closestPointToPoint(v, gCp);
+          const dist = gCp.distanceTo(v), along = gCp.distanceTo(gRay.origin), rr = Math.max(14, along * .12);
+          if (dist < rr && dist > .01) {
+            const f = gk * (1 - dist / rr) ** 2 / (1 + d.s * .5) * 15;
+            gD.subVectors(gCp, v).divideScalar(dist);
+            gT.crossVectors(gRay.direction, gD);
+            d.v.addScaledVector(gD, f * dt * Math.min(1, dist / (rr * .25))).addScaledVector(gT, f * .7 * dt);
+            if (d.v.lengthSq() > 400) d.v.setLength(20);
+          }
+        }
+        d.off.addScaledVector(d.v, dt); d.v.multiplyScalar(Math.exp(-dt * .7)); d.off.multiplyScalar(Math.exp(-dt * .12));
         v.copy(d.p0).add(d.off); v.x += Math.sin(tt * .01 + d.ph) * 4 * d.drift; v.y += Math.cos(tt * .013 + d.ph) * 2;
         q.setFromAxisAngle(d.axis, d.w * tt).multiply(d.q0);
         m4.compose(v, q, one.set(d.s, d.s * .8, d.s));
@@ -229,5 +255,5 @@ export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, plan
   function lod(near) { bodies.forEach((B) => { B.mesh.geometry = near ? B.fine : B.coarse; }); }
 
   layout(16 / 10);
-  return { group, bodies, update, layout, lod, stir, get portrait() { return portrait; } };
+  return { group, bodies, debris, update, layout, lod, stir, get portrait() { return portrait; } };
 }

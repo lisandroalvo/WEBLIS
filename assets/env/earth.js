@@ -10,7 +10,9 @@ export const onGlobe = (lat, lon, out = new THREE.Vector3()) => out.set(Math.cos
 export function createEarth({ tex, DIR, planetDir, planetSize }) {
   const U = {
     tDay: { value: null }, tNightCloud: { value: null }, uEarthRot: { value: new THREE.Matrix3() }, uEarth: { value: 0 }, uCloudT: { value: 0 },
+    uHot: { value: new THREE.Vector4(0, 0, 1, 0) },                // a place lit on the surface: globe direction, strength
   };
+  const hot = { dir: new THREE.Vector3(0, 0, 1), k: 0, want: 0 };
   let loading = null, ready = false;
   function load() {
     loading ||= Promise.all([tex(`${DIR}earth/day.webp`, true), tex(`${DIR}earth/night-clouds.webp`, false)]).then(([d, nc]) => {
@@ -42,6 +44,10 @@ export function createEarth({ tex, DIR, planetDir, planetSize }) {
   return {
     uniforms: U, load, get ready() { return ready; }, view,
     /** turn toward a place, or let the globe drift again */
+    /** turn the globe by hand: degrees of longitude and latitude */
+    nudge(dlon, dlat) { view.tlon += dlon; view.tlat = Math.max(-40, Math.min(55, view.tlat + dlat)); },
+    /** light a place on the surface (null: let it fade) */
+    light(lat, lon) { if (lat == null) { hot.want = 0; return; } onGlobe(lat, lon, hot.dir); hot.want = 1; },
     focus(lat, lon) {
       if (lat == null) { view.spin = true; return; }
       view.spin = false; view.tlat = Math.max(-40, Math.min(55, lat));
@@ -49,6 +55,8 @@ export function createEarth({ tex, DIR, planetDir, planetSize }) {
     },
     update(dt, t, k) {
       view.k = k;
+      hot.k += (hot.want - hot.k) * (1 - Math.exp(-dt / .35));
+      U.uHot.value.set(hot.dir.x, hot.dir.y, hot.dir.z, hot.k);
       U.uEarth.value = k;
       U.uCloudT.value = t;
       if (view.spin) { view.tlon += dt * 1.6; view.tlat += (18 - view.tlat) * (1 - Math.exp(-dt * .5)); }

@@ -10,8 +10,8 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=88';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=88';
+import { sound } from './audio.js?v=96';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=96';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -49,7 +49,7 @@ const canvas = $('.l-canvas');
 const webgl = (() => { try { return !q.has('nogl') && !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=88');
+    const { createWorld } = await import('../env/world.js?v=96');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -192,6 +192,7 @@ function onGround(x, y, pressed) {
   ground = g.p; groundT = now;
   return g;
 }
+let gravK = 0, globeV = 0;
 const onPlain = () => seg.id === 'home' && st.k < .02;
 const inWork = () => seg.id === 'work';
 function nearPod(x, y) {
@@ -215,6 +216,7 @@ if (world) {
         if (P.kind === 'orbit') { st.oyaw += look.vy; st.opitch += look.vp; } else { st.syaw += look.vy; st.spitch += look.vp; }
       }
       if (P.kind === 'pod') world.dragPod(e.clientX, e.clientY);
+      if (P.kind === 'globe' && P.moved > 3) { root.classList.add('l-dragging'); const dl = -dx * .16; world.earth.nudge(dl, dy * .1); globeV = globeV * .6 + (dl / dt) * .4; }
     }
     if (seg.id === 'lab' && !P.down) root.classList.toggle('l-over-pod', nearPod(e.clientX, e.clientY));
     if (seg.id === 'about' && !P.down) astroHover(e.clientX, e.clientY);
@@ -240,7 +242,8 @@ if (world) {
     } else if (seg.id === 'lab' && nearPod(e.clientX, e.clientY)) {
       P.kind = 'pod'; world.dragPod(e.clientX, e.clientY); root.classList.add('l-dragging');
       sound.play('press', { x: e.clientX });
-    } else if (seg.id === 'contact') P.kind = 'tx';
+    } else if (seg.id === 'earth' && !e.target.closest('.l-pin')) { P.kind = 'globe'; globeV = 0; }
+    else if (seg.id === 'contact') P.kind = 'tx';
     else if (seg.id === 'about' && overAstro(e.clientX, e.clientY)) P.kind = 'astro';
     if (P.kind && P.kind !== 'tx' && !P.touch) surface.setPointerCapture(e.pointerId);
   });
@@ -261,8 +264,8 @@ if (world) {
   };
   surface.addEventListener('pointerup', up); surface.addEventListener('pointercancel', up);
   addEventListener('keydown', (e) => {
-    if (e.target.closest('input, textarea')) return;
-    if (e.key === 'Escape') { if (indexOpen) setIndex(false); else if (chosen >= 0) unselect(); else if (orgSel) chooseCity(null); else if (dcOn) { dcHold = false; setDc(false); } else if (vizLock >= 0) { vizLock = vizHover = -1; vizApply(); } }
+    if (e.target.closest?.('input, textarea')) return;
+    if (e.key === 'Escape') { if (indexOpen) setIndex(false); else if (chosen >= 0) unselect(); else if (orgSel) chooseCity(null); else if (meet.open) setMeet(false); else if (dcOn) { dcHold = false; setDc(false); } else if (vizLock >= 0) { vizLock = vizHover = -1; vizApply(); } }
   });
 }
 
@@ -377,8 +380,11 @@ aOpen.addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
   try { sessionStorage.setItem(RET, JSON.stringify({ i: chosen })); } catch { /* storage unavailable */ }
-  root.classList.add('l-leaving', 'l-veil-on');
-  setTimeout(() => { location.href = aOpen.href; }, 480);
+  // where cross-document view transitions exist, the preview itself becomes the case study's opening; elsewhere a veil
+  const vt = !reduced && 'onpagereveal' in window && CSS.supports('view-transition-name: a');
+  root.classList.add('l-leaving', vt ? 'l-vt' : 'l-veil-on');
+  sound.play('descend');
+  setTimeout(() => { location.href = aOpen.href; }, vt ? 260 : 480);
 });
 
 /* ------------------------------------------------------------ lab: the spring */
@@ -435,11 +441,13 @@ tabs.forEach((t, i) => {
 const say = $('.l-tool-say'), sayK = $('.l-tool-k', say), sayD = $('.l-tool-d', say), sayO = $('.l-tool-o', say);
 const sayDefault = [sayK.textContent, sayD.textContent];
 let toolHeld = null;
+const TOOL_GROUPS = ['Design and prototyping', 'Artificial intelligence', 'Engineering and development'];
 function sayTool(b) {
   const t = b || toolHeld;
   say.classList.toggle('is-tool', !!t);
   if (!t) { sayK.textContent = sayDefault[0]; sayD.textContent = sayDefault[1]; sayO.textContent = ''; return; }
   sayK.textContent = `${$('.l-tool-n', t).textContent} · ${t.dataset.group}`;
+  if (b) { const gi = TOOL_GROUPS.indexOf(t.dataset.group); world?.places.station?.signal(gi < 0 ? 3 : gi); }
   sayD.textContent = t.dataset.desc || '';
   sayO.textContent = t.dataset.out || '';
 }
@@ -484,7 +492,7 @@ if (LOC) {
   $('[data-earth-countries]').textContent = new Set(cities.map((c) => c.country)).size;
   for (const g of cities) {
     g.pin = document.createElement('button');
-    g.pin.type = 'button'; g.pin.className = 'l-pin'; g.pin.tabIndex = -1;
+    g.pin.type = 'button'; g.pin.className = 'l-pin'; g.pin.tabIndex = -1; g.pin.dataset.sound = 'marker'; g.pin.dataset.i = cities.indexOf(g); g.pin.dataset.soundClick = 'none';
     g.pin.innerHTML = `<i></i><span>${esc(g.name)}</span>`;
     g.pin.addEventListener('pointerenter', () => hoverCity(g));
     g.pin.addEventListener('pointerleave', () => hoverCity(null));
@@ -523,15 +531,17 @@ function hoverCity(g) {
   if (g === orgHover) return;
   orgHover = g;
   cities.forEach((c) => c.pin?.classList.toggle('is-hover', c === g));
-  if (g && g !== orgSel) sound.play('tap', { x: g.sx ?? innerWidth / 2 });
+  if (g && g !== orgSel) sound.play('marker', { x: g.sx ?? innerWidth / 2, i: cities.indexOf(g) });
+  const lit = g || orgSel; world?.earth.light(lit ? lit.lat : null, lit?.lon);
   showCity(g || orgSel, g ? null : orgSel?.lead);
 }
 function chooseCity(g, lead = null) {
   orgSel = g; if (g) g.lead = lead;
   cities.forEach((c) => { c.pin?.classList.toggle('is-on', c === g); c.items?.forEach((b) => b.setAttribute('aria-pressed', c === g)); });
   root.classList.toggle('l-org-held', !!g);
-  if (g) { world?.earth.focus(g.lat, g.lon); sound.play('select', { x: innerWidth * .6 }); status.textContent = `${g.name}: ${g.orgs.map((o) => o.name).join(', ')}`; }
-  else { world?.earth.focus(null); sound.play('breath-out'); }
+  if (g) { world?.earth.focus(g.lat, g.lon); sound.play('toggle-on', { x: g.sx ?? innerWidth * .6, i: cities.indexOf(g) % 3 }); status.textContent = `${g.name}: ${g.orgs.map((o) => o.name).join(', ')}`; }
+  else { world?.earth.focus(null); sound.play('toggle-off', { x: innerWidth * .6 }); }
+  const lit = g || orgHover; world?.earth.light(lit ? lit.lat : null, lit?.lon);
   showCity(g || orgHover, lead);
 }
 const earthQ = matchMedia('(max-width: 760px)');
@@ -622,6 +632,7 @@ function loop(now) {
     if (lastSeg === 'work' && chosen >= 0) unselect(true);
     if (lastSeg === 'work' && shown >= 0) showLabel(-1);
     if (lastSeg === 'earth' && orgSel && seg.id !== 'earth') chooseCity(null);
+    if (lastSeg === 'home' && meet.open) setMeet(false);
     lastSeg = seg.id;
   }
 
@@ -660,8 +671,18 @@ function loop(now) {
   if (hover >= 0 && !P.down && P.in && (Math.abs(P.vx) + Math.abs(P.vy) > 20) && now - P.t < 60) touch = { i: hover, omega: world.torqueFor(hover, P.vx, P.vy) };
   // the places' own touches
   if (!springApplied && world.places.station) applySpring();
+  if (seg.id === 'lab' && world.places.station) {
+    const pw = world.podWorld(), ps = pw && world.project(pw);
+    const near = ps && P.in && fine ? clamp(1 - (Math.hypot(ps.x - P.x, ps.y - P.y) - 40) / (innerWidth * .18), 0, 1) : 0;
+    world.places.station.setInput(st.look2, near);
+  }
   if (seg.id === 'contact' || seg.id === 'toContact') world.places.relay?.aimAt(st.look2.x, st.look2.y);
-  world.frame(now / 1000, { touch });
+  // the asteroid field feels the cursor as a faint gravity well, only while it is simply being looked at
+  const wantG = inWork() && fine && P.in && !P.down && chosen < 0 && !indexOpen && !selecting ? 1 : 0;
+  gravK += (wantG - gravK) * (1 - Math.exp(-dt / .5));
+  // a flung globe keeps turning, then settles back to its own slow spin
+  if (!(P.down && P.kind === 'globe') && Math.abs(globeV) > .05) { world.earth.nudge(globeV * dt, 0); globeV *= Math.exp(-dt * 2.2); }
+  world.frame(now / 1000, { touch, cursor: gravK > .01 ? { x: P.x, y: P.y, k: gravK } : null });
   placeLabel(); placePins(); placeAstro();
   sound.scene(clamp(st.k, 0, 1));
   // adaptive quality, from measured GPU time where the browser reports it
@@ -672,6 +693,31 @@ function loop(now) {
     else if (g < 7 && qv < 1) world.setQuality(Math.min(1, Math.round((qv + .1) * 100) / 100));
     qT = 0;
   }
+}
+
+
+/* ------------------------------------------------------------ Meet Lisandro: a personal record in the headline's place */
+const meet = $('.l-meet'), meetSum = $('.l-meet summary');
+let meetPinned = false, meetT = 0;
+meetSum.dataset.soundClick = 'none';
+function setMeet(on, pinned = meetPinned) {
+  meetPinned = on && pinned;
+  if (on === meet.open && on === root.classList.contains('l-meeting')) return;
+  meet.open = on;
+}
+meet.addEventListener('toggle', () => {
+  const on = meet.open;
+  root.classList.toggle('l-meeting', on);
+  if (on) requestAnimationFrame(() => requestAnimationFrame(() => meet.classList.add('is-in')));
+  else { meet.classList.remove('is-in'); meetPinned = false; }
+  sound.play(on ? 'reveal' : 'conceal', { x: innerWidth * .2 });
+  if (st) tween(st, 'meet', on ? 1 : 0, on ? 1.8 : 1.2, inOut);
+});
+// a click keeps it open; a hover with intent previews it, and leaving lets it go
+meetSum.addEventListener('click', (e) => { e.preventDefault(); if (meet.open && !meetPinned) { meetPinned = true; return; } setMeet(!meet.open, true); });
+if (fine) {
+  meet.addEventListener('pointerenter', () => { clearTimeout(meetT); if (!meet.open) meetT = setTimeout(() => setMeet(true, false), 260); });
+  meet.addEventListener('pointerleave', () => { clearTimeout(meetT); if (meet.open && !meetPinned) meetT = setTimeout(() => setMeet(false), 420); });
 }
 
 /* ------------------------------------------------------------ About: the visor and the photograph */

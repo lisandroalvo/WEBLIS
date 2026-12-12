@@ -1,0 +1,129 @@
+/* The case studies, in the homepage's world: its palette, its type, its top bar, and an arrival built from the
+   project's own screens. Loaded after each page's own styles; it restyles, it does not remove content. */
+@view-transition { navigation: auto; }
+html.lc {
+  --ink: #0b0c0e; --stone: #ebe6de; --mute: rgba(235, 230, 222, .72); --faint: rgba(235, 230, 222, .52); --line: rgba(235, 230, 222, .22);
+  --warm: #d9b48a; --pad: clamp(22px, 3.4vw, 58px); --ease: cubic-bezier(.22, .8, .24, 1);
+  /* the case pages' own type tokens, pointed at the homepage's face */
+  --xp-display-face: 'Outfit', system-ui, sans-serif; --xp-mono: 'Outfit', system-ui, sans-serif;
+  background: var(--ink);
+}
+html.lc body { background: var(--ink) !important; font-family: 'Outfit', system-ui, sans-serif; font-weight: 300; color: var(--stone); -webkit-font-smoothing: antialiased; }
+html.lc main :is(h1, h2) { font-family: 'Outfit', system-ui, sans-serif !important; font-weight: 200 !important; font-stretch: 100% !important; font-variation-settings: normal !important; letter-spacing: -.012em !important; line-height: 1.04 !important; text-transform: none !important; }
+html.lc main h1 { font-size: clamp(40px, 5.2vw, 84px) !important; }
+html.lc main h2 { font-size: clamp(30px, 3.6vw, 58px) !important; }
+html.lc main :is(h3, h4) { font-family: 'Outfit', system-ui, sans-serif !important; font-weight: 300 !important; font-variation-settings: normal !important; letter-spacing: 0 !important; }
+html.lc main :is(.eyebrow, .walk-count, .tour-hint, figcaption, .tags span, .chapters a) { font-family: 'Outfit', system-ui, sans-serif !important; letter-spacing: .2em; }
+html.lc main p { color: var(--mute); }
+html.lc main h1 span { color: var(--warm) !important; }
+html.lc ::selection { background: var(--warm); color: var(--ink); }
+html.lc :focus-visible { outline: 1px solid var(--stone); outline-offset: 5px; }
+
+/* the top bar, as on the homepage */
+.lc-old-header { display: none !important; }
+.lc-top { position: fixed; z-index: 60; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 28px; padding: calc(var(--pad) * .7) var(--pad);
+  pointer-events: none; background: linear-gradient(rgba(11, 12, 14, .82), rgba(11, 12, 14, 0)); }
+.lc-top > * { pointer-events: auto; }
+.lc-mark { font: 300 12.5px/1 'Outfit', sans-serif; letter-spacing: .34em; text-transform: uppercase; color: var(--stone); text-decoration: none; margin-right: auto; }
+.lc-exit { display: inline-flex; align-items: center; gap: 12px; color: var(--stone); text-decoration: none; font: 300 14px/1 'Outfit', sans-serif; }
+.lc-exit-ring { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; transition: border-color .4s var(--ease), transform .5s var(--ease); }
+.lc-exit:hover .lc-exit-ring, .lc-exit:focus-visible .lc-exit-ring { border-color: var(--stone); transform: translateX(-3px); }
+.lc-sound { display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 2px; background: none; border: 0; color: var(--stone); cursor: pointer; opacity: .8; }
+.lc-sound i { width: 1px; height: 3px; background: currentColor; transition: height .6s var(--ease); }
+html.lc-sound-on .lc-sound i { animation: lc-eq 1.4s ease-in-out infinite; }
+html.lc-sound-on .lc-sound i:nth-child(2) { animation-delay: -.3s; } html.lc-sound-on .lc-sound i:nth-child(3) { animation-delay: -.7s; } html.lc-sound-on .lc-sound i:nth-child(4) { animation-delay: -.1s; } html.lc-sound-on .lc-sound i:nth-child(5) { animation-delay: -.9s; }
+@keyframes lc-eq { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+/* the page's older fixed chrome steps back under the new bar */
+html.lc .reading-progress { z-index: 61; }
+html.lc .reading-progress span { background: var(--warm) !important; }
+html.lc .geometry { display: none !important; }
+
+/* ---------------- the arrival */
+.lc-arrive { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(24px, 4vw, 80px);
+  padding: calc(var(--pad) + 70px) var(--pad) var(--pad); overflow: hidden; isolation: isolate; margin: 0 calc(50% - 50vw); width: 100vw; box-sizing: border-box; }
+/* the same world: the lunar horizon below, the project's own colour in the air above it */
+.lc-arrive::before { content: ''; position: absolute; inset: 0; z-index: -2;
+  background: radial-gradient(60% 55% at 72% 46%, color-mix(in srgb, var(--acc, #d9b48a) 16%, transparent), transparent 70%),
+              radial-gradient(1px 1px at 12% 22%, rgba(255, 255, 255, .5), transparent), radial-gradient(1px 1px at 38% 12%, rgba(255, 255, 255, .35), transparent),
+              radial-gradient(1px 1px at 62% 30%, rgba(255, 255, 255, .3), transparent), radial-gradient(1px 1px at 86% 18%, rgba(255, 255, 255, .45), transparent),
+              radial-gradient(1px 1px at 24% 64%, rgba(255, 255, 255, .25), transparent), radial-gradient(1px 1px at 92% 58%, rgba(255, 255, 255, .3), transparent); }
+.lc-horizon { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 38%; background: url(poster.jpg) center 78% / cover no-repeat; opacity: .24;
+  -webkit-mask-image: linear-gradient(transparent, #000 70%); mask-image: linear-gradient(transparent, #000 70%); filter: saturate(.6); }
+.lc-arrive-text { position: relative; z-index: 2; view-transition-name: lc-text; }
+.lc-k { margin: 0 0 22px; font: 300 10.5px/1.4 'Outfit', sans-serif; letter-spacing: .26em; text-transform: uppercase; color: var(--mute); }
+.lc-k span { color: var(--warm); }
+.lc-name { margin: 0; font: 200 clamp(54px, 7.4vw, 128px)/.98 'Outfit', sans-serif; letter-spacing: -.02em; color: var(--stone); view-transition-name: lc-name; }
+.lc-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .06em; }
+.lc-w > span { display: inline-block; transform: translateY(105%); transition: transform 1.2s var(--ease); transition-delay: calc(.12s + var(--d) * .09s); }
+html.lc-ready .lc-w > span { transform: none; }
+.lc-begin { display: inline-flex; align-items: center; gap: 16px; margin-top: 44px; color: var(--stone); text-decoration: none; font: 300 14px/1 'Outfit', sans-serif;
+  opacity: 0; transform: translateY(10px); transition: opacity .9s var(--ease) .7s, transform 1s var(--ease) .7s; }
+html.lc-ready .lc-begin { opacity: 1; transform: none; }
+.lc-begin-line { position: relative; width: 1px; height: 46px; background: var(--line); overflow: hidden; }
+.lc-begin-line i { position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--stone); animation: lc-drop 2.4s var(--ease) infinite; }
+@keyframes lc-drop { to { top: 100%; } }
+.lc-k { opacity: 0; transition: opacity 1s var(--ease) .1s; } html.lc-ready .lc-k { opacity: 1; }
+
+/* the project's screens, art-directed to its medium, the same composition as beside its asteroid */
+.lc-stage { position: relative; z-index: 1; view-transition-name: lc-plate; }
+.lc-plate { position: relative; width: 100%; aspect-ratio: 16 / 11; }
+.lc-shot { position: absolute; display: block; overflow: hidden; background: #111215; border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(235, 230, 222, .14), 0 40px 90px rgba(0, 0, 0, .6);
+  clip-path: inset(100% 0 0 0 round 8px); transform: translateY(26px) scale(1.02); transition: clip-path 1.4s var(--ease), transform 1.6s var(--ease); }
+.lc-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+html.lc-ready .lc-shot { clip-path: inset(0 0 0 0 round 8px); transform: none; }
+.lc-shot-1 { transition-delay: .25s; } .lc-shot-2 { transition-delay: .4s; } .lc-shot-3 { transition-delay: .55s; }
+.lc-plate[data-kind="phones"] { aspect-ratio: 16 / 11.9; }
+.lc-plate[data-kind="phones"] .lc-shot { width: 31%; aspect-ratio: 9 / 19.5; border-radius: 14px; }
+.lc-plate[data-kind="phones"] .lc-shot-1 { left: 3%; top: 9%; filter: brightness(.66); }
+.lc-plate[data-kind="phones"] .lc-shot-2 { left: 34.5%; top: 0; z-index: 2; }
+.lc-plate[data-kind="phones"] .lc-shot-3 { left: 66%; top: 9%; filter: brightness(.66); }
+.lc-plate[data-kind="desk"] .lc-shot-1 { left: 0; top: 0; width: 86%; aspect-ratio: 16 / 10; }
+.lc-plate[data-kind="desk"] .lc-shot-2 { right: 0; bottom: 0; width: 22%; aspect-ratio: 9 / 19.5; z-index: 2; border-radius: 12px; }
+.lc-plate[data-kind="stack"] .lc-shot-1 { left: 0; bottom: 0; width: 84%; aspect-ratio: 16 / 10; z-index: 2; }
+.lc-plate[data-kind="stack"] .lc-shot-2 { right: 0; top: 0; width: 70%; aspect-ratio: 16 / 10; filter: brightness(.5); }
+.lc-plate[data-kind="cover"] .lc-shot-1 { left: 0; top: 0; width: 82%; aspect-ratio: 16 / 10; }
+.lc-plate[data-kind="cover"] .lc-shot-2 { right: 0; bottom: 0; width: 26%; aspect-ratio: 9 / 19.5; z-index: 2; }
+.lc-plate[data-kind="resp"] .lc-shot-1 { left: 0; top: 0; width: 72%; aspect-ratio: 16 / 10; }
+.lc-plate[data-kind="resp"] .lc-shot-2 { left: 58%; top: 20%; width: 27%; aspect-ratio: 3 / 4; z-index: 2; }
+.lc-plate[data-kind="resp"] .lc-shot-3 { right: 0; bottom: 0; width: 14%; aspect-ratio: 9 / 19.5; z-index: 3; border-radius: 10px; }
+/* phones stand taller than they are wide: give them a narrower stage so they stay large */
+.lc-arrive[data-kind="phones"] .lc-stage { width: min(100%, 66vh * 1.34); justify-self: center; }
+.lc-anchor { display: block; height: 0; scroll-margin-top: 90px; }
+
+/* ---------------- reading: masked reveals */
+.lc-mask { clip-path: inset(0 0 100% 0); transform: translateY(30px); transition: clip-path 1.3s var(--ease), transform 1.4s var(--ease); }
+.lc-mask.lc-in { clip-path: inset(0 0 -2% 0); transform: none; }
+.lc-rise { opacity: 0; transform: translateY(18px); transition: opacity 1s var(--ease), transform 1.2s var(--ease); }
+.lc-rise.lc-in { opacity: 1; transform: none; }
+
+/* ---------------- the end: the next project, and the way back */
+.lc-next { margin: clamp(80px, 12vw, 180px) calc(50% - 50vw) 0; width: 100vw; box-sizing: border-box; padding: clamp(60px, 8vw, 120px) var(--pad); border-top: 1px solid var(--line);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; flex-wrap: wrap; }
+.lc-next > a:first-child { display: grid; gap: 14px; color: var(--stone); text-decoration: none; position: relative; }
+.lc-next-name { font: 200 clamp(42px, 6vw, 96px)/1 'Outfit', sans-serif; letter-spacing: -.02em; transition: color .5s var(--ease); }
+.lc-next > a:first-child:hover .lc-next-name { color: var(--warm); }
+.lc-next-img { width: clamp(160px, 18vw, 280px); aspect-ratio: 16 / 10; overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); clip-path: inset(0 100% 0 0 round 6px); transition: clip-path .9s var(--ease); }
+.lc-next-img img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.lc-next > a:first-child:hover .lc-next-img, .lc-next > a:first-child:focus-visible .lc-next-img { clip-path: inset(0 0 0 0 round 6px); }
+.lc-next-back { color: var(--mute); font: 300 14px/1 'Outfit', sans-serif; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--line); }
+.lc-next-back:hover { color: var(--stone); }
+
+html.lc-leaving body { opacity: 0; transition: opacity .38s var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .5s; }
+::view-transition-group(lc-plate), ::view-transition-group(lc-name) { animation-duration: .8s; animation-timing-function: cubic-bezier(.22, .8, .24, 1); }
+
+@media (max-width: 860px) {
+  .lc-top { gap: 16px; }
+  .lc-exit span:last-child { font-size: 13px; }
+  .lc-mark { letter-spacing: .26em; font-size: 11px; }
+  .lc-arrive { grid-template-columns: 1fr; align-content: center; padding-top: calc(var(--pad) + 74px); min-height: 92svh; gap: 34px; }
+  .lc-arrive[data-kind="phones"] .lc-stage { width: 100%; }
+  .lc-begin { margin-top: 26px; }
+}
+@media (max-width: 520px) { .lc-exit span:last-child { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .lc-w > span, .lc-shot, .lc-begin, .lc-k, .lc-mask, .lc-rise { transition: none !important; transform: none !important; clip-path: none !important; opacity: 1 !important; }
+  .lc-begin-line i { animation: none; }
+  @view-transition { navigation: none; }
+}

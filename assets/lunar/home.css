@@ -238,6 +238,11 @@ html.l-arrived .l-arrive-num, html.l-arrived .l-arrive-field, html.l-arrived .l-
 html.l-arrived .l-arrive-name { clip-path: inset(0 0 -10% 0); transform: none; }
 html.l-arrived .l-world::after { opacity: 1; background: linear-gradient(90deg, rgba(8, 9, 11, .8), rgba(8, 9, 11, .35) 45%, transparent 70%); }
 html.l-leaving .l-top, html.l-leaving .l-arrive, html.l-leaving .l-rail { opacity: 0; transition: opacity .5s var(--ease); }
+/* into a case study: the preview and the name carry across to the project's arrival, where the browser can */
+html.l-arrived .l-arrive-img { view-transition-name: lc-plate; }
+html.l-arrived #l-arrive-name { view-transition-name: lc-name; }
+html.l-leaving.l-vt .l-arrive { opacity: 1; }
+html.l-leaving.l-vt .l-arrive > :not(.l-arrive-img):not(#l-arrive-name) { opacity: 0; transition: opacity .3s var(--ease); }
 
 /* ------------------------------------------------------- the lab's spring */
 .l-spring { display: grid; gap: 14px; margin-top: 24px; }
@@ -293,21 +298,39 @@ html.l-nogl .l-index-close { display: none; }
 /* -------------------------------------------------------------- narrow */
 
 /* ---------- the person: an optional introduction on the surface, photographs in About ---------- */
-.l-meet { margin-top: 26px; max-width: 30em; }
+/* Meet Lisandro: a personal record that takes the headline's place, never a panel over the ground */
+.l-meet { margin-top: 26px; }
 .l-meet summary { display: inline-flex; align-items: center; gap: 12px; list-style: none; cursor: pointer; color: rgba(235, 230, 222, .84); text-shadow: 0 0 12px rgba(5, 6, 8, .8); font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; transition: color .4s; }
 .l-meet summary::-webkit-details-marker { display: none; }
 .l-meet summary:hover, .l-meet[open] summary { color: var(--stone); }
-.l-meet-face { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; border: 1px solid var(--line); flex: none; }
+.l-meet-face { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; border: 1px solid var(--line); flex: none; transition: transform .8s var(--ease), border-color .6s; }
 .l-meet-face img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 28%; display: block; filter: saturate(.8); }
-.l-meet-body { position: relative; display: grid; grid-template-columns: clamp(120px, 10vw, 160px) 1fr; gap: 20px; align-items: end; margin-top: 18px; }
-.l-meet-body::before { content: ''; position: absolute; inset: -40px -70px -40px -60px; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, rgba(6, 7, 9, .74), rgba(6, 7, 9, .4) 62%, transparent); }
-.l-meet-body p { text-shadow: 0 0 10px rgba(5, 6, 8, .85); }
-.l-meet[open] .l-meet-body { animation: l-meet .9s var(--ease) both; }
-@keyframes l-meet { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0); } }
-.l-meet figure { margin: 0; aspect-ratio: 3 / 4; overflow: hidden; }
-.l-meet figure img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 30%; display: block; filter: saturate(.85) contrast(1.02); }
-.l-meet-body p { margin: 0; color: var(--stone); font-size: 13px; line-height: 1.6; }
-.l-meet-body .l-meet-k { color: var(--warm); font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; line-height: 1.7; margin-bottom: 10px; }
+.l-meet summary:hover .l-meet-face { transform: scale(1.12); border-color: rgba(214, 178, 122, .6); }
+.l-meet-x { display: none; }
+.l-meet[open] .l-meet-say { display: none; } .l-meet[open] .l-meet-x { display: inline; }
+.l-meet[open] .l-meet-face { transform: scale(.82); }
+.l-meet-body { display: grid; grid-template-columns: clamp(130px, 11vw, 190px) minmax(0, 24em); gap: clamp(20px, 2vw, 34px); align-items: start; margin-top: 22px; }
+/* the portrait opens from a narrow slit, like a shutter, then settles */
+.l-meet-photo { margin: 0; aspect-ratio: 3 / 4.2; overflow: hidden; clip-path: inset(0 48% 0 48%); transition: clip-path 1.1s var(--ease) .1s; position: relative; }
+.l-meet-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(8, 9, 11, .45)); }
+.l-meet-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 30%; display: block; transform: scale(1.18); filter: saturate(.78) contrast(1.04) brightness(.92); transition: transform 1.8s var(--ease) .1s; }
+.l-meet-tag { display: flex; align-items: center; gap: 12px; margin: 2px 0 18px; font-size: 9.5px; letter-spacing: .26em; text-transform: uppercase; color: var(--warm); }
+.l-meet-tag i { flex: 1; height: 1px; max-width: 120px; background: linear-gradient(90deg, rgba(214, 178, 122, .6), transparent); transform-origin: left; transform: scaleX(0); transition: transform 1.1s var(--ease) .35s; }
+.l-meet-k { margin: 0 0 18px; font-size: clamp(22px, 2vw, 32px); font-weight: 200; line-height: 1.18; color: var(--stone); letter-spacing: -.005em; }
+.l-mr { display: block; overflow: hidden; } .l-mr > span { display: inline-block; transform: translateY(105%); transition: transform 1s var(--ease); }
+.l-mr:nth-child(1) > span { transition-delay: .3s; } .l-mr:nth-child(2) > span { transition-delay: .42s; } .l-mr:nth-child(3) > span { transition-delay: .54s; }
+.l-meet-p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--mute); max-width: 34em; opacity: 0; transform: translateY(8px); transition: opacity .9s var(--ease) .7s, transform 1s var(--ease) .7s; text-shadow: 0 0 12px rgba(5, 6, 8, .9); }
+.l-meet[open].is-in .l-meet-photo { clip-path: inset(0 0 0 0); }
+.l-meet[open].is-in .l-meet-photo img { transform: none; }
+.l-meet[open].is-in .l-meet-tag i { transform: none; }
+.l-meet[open].is-in .l-mr > span { transform: none; }
+.l-meet[open].is-in .l-meet-p { opacity: 1; transform: none; }
+/* while the record is open, the headline and its lines step back: the record takes their place */
+.l-p-home > :is(.l-eyebrow, .l-title, .l-lede, .l-explore) { transition: opacity .7s var(--ease), transform .9s var(--ease), max-height .9s var(--ease); }
+html.l-meeting .l-p-home > :is(.l-title, .l-lede) { opacity: 0; transform: translateY(-14px); max-height: 0; overflow: hidden; margin: 0; pointer-events: none; }
+html.l-meeting .l-p-home > .l-explore { opacity: .55; }
+html.l-meeting .l-hints[data-for="home"], html.l-meeting .l-cue { opacity: 0; }
+html.l-meeting .l-world::after { opacity: 1; background: radial-gradient(48% 70% at 18% 32%, rgba(8, 9, 11, .62), rgba(8, 9, 11, .2) 60%, transparent 82%); transition: opacity 1s var(--ease); }
 /* Washington, DC: hidden until the visitor reaches for the astronaut, then unveiled beside it */
 .l-astro-hit { position: fixed; z-index: 2; left: 0; top: 0; width: var(--aw, 0); height: var(--ah, 0); transform: translate3d(var(--ax, -999px), var(--ay, 0), 0); background: none; border: 0; padding: 0; pointer-events: none; border-radius: 50%; }
 .l-astro-hit:focus-visible { outline: 1px solid rgba(235, 230, 222, .45); outline-offset: 6px; }
@@ -428,8 +451,10 @@ html.l-org-held .l-pin:not(.is-on) { opacity: .45 !important; }
   .l-tag { padding: 7px 10px 6px; font-size: 9px; letter-spacing: .16em; }
   .l-viz-say { display: none; }
 
-  .l-meet-body { grid-template-columns: 96px 1fr; gap: 14px; }
-  .l-meet-body p { font-size: 12px; }
+  .l-meet-body { grid-template-columns: 92px 1fr; gap: 14px; margin-top: 16px; }
+  .l-meet-k { font-size: 20px; margin-bottom: 12px; }
+  .l-meet-p { font-size: 12.5px; }
+  html.l-meeting .l-world::after { background: linear-gradient(180deg, rgba(8, 9, 11, .2) 20%, rgba(8, 9, 11, .74) 45%, rgba(8, 9, 11, .55) 68%, transparent 88%); }
   .l-p-lab .l-small { display: none; }
   .l-yt { grid-template-columns: 1fr 1fr; }
   .l-p-work { right: var(--pad); bottom: calc(max(var(--pad), env(safe-area-inset-bottom)) + 34px); }

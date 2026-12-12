@@ -36,7 +36,7 @@
 </head>
 <body>
 <h1>Sound audition</h1>
-<p>Every sound on the homepage, one at a time. Listen on headphones at a normal listening level, then set each level. Your settings are saved in this browser and the homepage uses them immediately.</p>
+<p>Every sound on the site, one at a time. All are synthesised live in the browser; none are recordings. Listen on headphones at a normal listening level, then set each level. Your settings are saved in this browser and the homepage uses them immediately.</p>
 <p>100% is the level as designed. Copy the settings and send them to me if you want them made the default.</p>
 
 <div class="bar">
@@ -53,16 +53,23 @@
 </div>
 
 <p style="margin-top:48px">Hover test: move across these the way a visitor would. Each fires the same hover sound as the site.</p>
-<div class="hover-test" id="hover"><a href="#" data-sound="tap">Work</a><a href="#" data-sound="tap">About</a><a href="#" data-sound="tap">Contact</a><a href="#" data-sound="tap">Explore work</a><a href="#" data-sound="tap">Selected work</a></div>
+<div class="hover-test" id="hover"><a href="#" data-sound="tap">Work</a><a href="#" data-sound="tap">About</a><a href="#" data-sound="tap">Contact</a><a href="#" data-sound="tap">Explore work</a><a href="#" data-sound="tap">Selected work</a><a href="#" data-sound="chip" data-i="0">UX/UI</a><a href="#" data-sound="chip" data-i="1">Web &amp; SaaS</a><a href="#" data-sound="chip" data-i="2">AI</a></div>
 
 <script type="module">
-  import { sound } from './assets/lunar/audio.js?v=88';
+  import { sound } from './assets/lunar/audio.js?v=96';
   const ROWS = [
     ['master', 'Master', 'Everything', 'Overall level of all site sound.'],
     ['ambient', 'Ambient', 'Background bed', 'Low beating tones and a faint air floor. Loops while sound is on.'],
-    ['tap', 'Tap', 'Hovering links', 'A dry touch with a faint wooden knock. Varies slightly each time.'],
+    ['tap', 'Tap', 'Hovering links, buttons, tools, nav', 'A tiny glassy tick that dips a few cents as it fades, about 25 ms. Varies slightly each time.'],
+    ['focus', 'Focus', 'Keyboard focus', 'The same tick, softer, when focus moves by keyboard.'],
+    ['chip', 'Chip', 'Hovering a skill (About)', 'A small glass bell; each of the three skills has its own pitch.'],
+    ['toggle-on', 'Toggle on', 'Choosing a skill for the visor', 'A soft detent, then two notes rising.'],
+    ['toggle-off', 'Toggle off', 'Clearing the visor', 'The same two notes, falling and quieter.'],
+    ['reveal', 'Reveal', 'The Washington, DC photograph; Meet Lisandro', 'A breath of air opening, with a quiet chord inside it.'],
+    ['conceal', 'Conceal', 'Putting the photograph away', 'The breath, closing. No chord.'],
+    ['marker', 'Marker', 'Places on Earth', 'A soft high pluck, pitched by the place.'],
     ['note', 'Note', 'Hovering a project', 'A muted mallet; each project has its own pitch.'],
-    ['press', 'Press', 'Clicking', 'A lower, rounder touch.'],
+    ['press', 'Press', 'Clicking or tapping', 'A short damped detent: a low knock with a felted body and a faint bright edge.'],
     ['breath-in', 'Breath in', 'Opening the index', 'Air rising.'],
     ['breath-out', 'Breath out', 'Closing the index', 'Air settling.'],
     ['descend', 'Descend', 'Entering a project', 'A slow low swell under the camera flight.'],
@@ -106,6 +113,11 @@
     if (key === 'note') {
       const n = document.createElement('div'); n.className = 'notes';
       for (let i = 0; i < 10; i++) { const nb = document.createElement('button'); nb.textContent = String(i + 1).padStart(2, '0'); nb.addEventListener('click', async () => { await start(); sound.play('note', { force: true, i, x: innerWidth / 2 }); }); n.append(nb); }
+      r.querySelector('.use').append(n);
+    }
+    if (['chip', 'toggle-on', 'marker'].includes(key)) {
+      const n = document.createElement('div'); n.className = 'notes';
+      for (let i = 0; i < (key === 'marker' ? 6 : 3); i++) { const nb = document.createElement('button'); nb.textContent = String(i + 1); nb.addEventListener('click', async () => { await start(); sound.play(key, { force: true, i, x: innerWidth / 2 }); }); n.append(nb); }
       r.querySelector('.use').append(n);
     }
     rows.append(r);

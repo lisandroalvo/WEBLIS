@@ -170,7 +170,7 @@ export function createStation(MET, { sunDir }) {
     [new THREE.BoxGeometry(1.4, .5, .7), M(V(-14, 3.4, 1.05))], [new THREE.CylinderGeometry(.35, .35, 1.2, 16), M(V(15.5, 3.4, 1), new THREE.Euler(0, 0, Math.PI / 2))],
   ]);
   const fittings = merge([...fit,
-    rod(V(-18, 4.15, 0), V(-18, 7.5, 0), .05, 8), [new THREE.SphereGeometry(.9, 24, 8, 0, Math.PI * 2, 0, .9), M(V(-18, 7.2, 0), new THREE.Euler(.5, 0, .3))],
+    rod(V(-18, 4.15, 0), V(-18, 7.2, 0), .05, 8),
     rod(V(19, 4.15, .4), V(19, 6.2, .4), .03, 6), rod(V(-23, 4.15, -.5), V(-23, 5.3, -.5), .03, 6)]);
   // radiators, edge-on to the sun
   const rad = merge([-16, 17].flatMap((x) => [[new THREE.BoxGeometry(2.6, 9, .07), M(V(x, -2, 0), new THREE.Euler(0, .9, 0))], rod(V(x, 2.65, 0), V(x, 2.5, 0), .08, 8)]));
@@ -189,6 +189,13 @@ export function createStation(MET, { sunDir }) {
   }
   const meshes = [[spine, trussMat], [vol, paintMat], [winGeo, winMat], [gold, goldMat], [fittings, darkMat], [rad, radMat]].map(([g, m]) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; });
   group.add(...meshes, wings);
+  // the small dish on its mast, on a two-axis gimbal: it slews like a real drive, at a limited rate
+  const gimbal = new THREE.Group(); gimbal.position.set(-18, 7.2, 0);
+  const dishM = new THREE.Mesh(merge([[new THREE.SphereGeometry(.9, 24, 8, 0, Math.PI * 2, 0, .9), M(V(0, 0, 0))], rod(V(0, 0, 0), V(0, .75, 0), .025, 6)]), darkMat);
+  dishM.castShadow = true; const tilt = new THREE.Group(); tilt.add(dishM); gimbal.add(tilt); group.add(gimbal);
+  const DISH0 = { az: .3, el: .5 }, dish = { az: .3, el: .5, vaz: 0, vel: 0 };
+  // the cursor, and short light patterns for each tool family
+  const inp = { aim: new THREE.Vector2(), near: 0, glow: 0, sig: -1, sigT: 0 };
   wings.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 
   /* ---- the sample pod on its spring ---- */
@@ -227,6 +234,10 @@ export function createStation(MET, { sunDir }) {
 
   return {
     group, pod, podBody, anchor, rest, spring: P,
+    /** the visitor's pointer (-1..1) and how close it is to the pod (0..1) */
+    setInput(aim, near) { inp.aim.copy(aim); inp.near = near; },
+    /** a short light pattern for a tool family: 0 design, 1 AI, 2 engineering, 3 productivity */
+    signal(i) { inp.sig = i; inp.sigT = 0; },
     /** turn the solar wings to the sun, given in station-local space (about the truss axis, x) */
     orient(sunLocal) { const sl = V(0, sunLocal.y, sunLocal.z).normalize(); wings.children.forEach((w) => { w.rotation.x = Math.atan2(-sl.y, sl.z); }); },
     /** time scale: the experiment's spring at a weight the station can carry */
@@ -244,9 +255,24 @@ export function createStation(MET, { sunDir }) {
       // the pod swings: it leans along its velocity and slowly turns
       const lean = new THREE.Euler(P.vel.z * .08, t * .1, -P.vel.x * .08);
       pod.quaternion.setFromEuler(lean);
-      lamp.material.color.setRGB(1, .77, .54).multiplyScalar(.6 + .4 * Math.sin(t * 2.1) ** 2);
+      // the cursor near the pod warms its lamp; the station's interior lights answer it, and each tool family
+      inp.glow += (inp.near - inp.glow) * (1 - Math.exp(-dt / .4));
+      lamp.material.color.setRGB(1, .77, .54).multiplyScalar(.6 + .4 * Math.sin(t * 2.1) ** 2 + .7 * inp.glow);
       placeSpring();
-      winMat.emissiveIntensity = .35;
+      let sig = 0;
+      if (inp.sig >= 0) {
+        inp.sigT += dt; const u = inp.sigT;
+        // design: one slow swell; AI: quick paired flickers; engineering: three even steps; productivity: a single blink
+        sig = [Math.sin(Math.min(1, u / 1.2) * Math.PI), (u < .9 ? (Math.sin(u * 22) > .3 ? 1 : 0) * (1 - u / .9) : 0),
+               (u < 1.2 ? (u % .4 < .2 ? 1 : 0) : 0), (u < .35 ? 1 : 0)][inp.sig] || 0;
+        if (u > 1.6) inp.sig = -1;
+      }
+      winMat.emissiveIntensity = .35 + .25 * inp.glow + .55 * sig;
+      // the dish: a target from the cursor, within the drive's limits, reached at a capped slew rate
+      const taz = DISH0.az + Math.max(-.6, Math.min(.6, inp.aim.x * .6)), tel = DISH0.el + Math.max(-.25, Math.min(.3, inp.aim.y * .3));
+      const drive = (cur, v, tgt) => { const a = (tgt - cur) * 6 - v * 4.2; v += a * dt; v = Math.max(-.35, Math.min(.35, v)); return [cur + v * dt, v]; };
+      [dish.az, dish.vaz] = drive(dish.az, dish.vaz, taz); [dish.el, dish.vel] = drive(dish.el, dish.vel, tel);
+      gimbal.rotation.set(0, dish.az, 0); tilt.rotation.set(dish.el, 0, 0);
     },
   };
 }
@@ -332,15 +358,18 @@ export function createRelay(MET, { sunDir }) {
   const aim = { yaw: 0, pitch: 0, ty: 0, tp: 0, vy: 0, vp: 0, pulse: 0 };
   return {
     group, dish: el, feed: beacon,
-    aimAt(nx, ny) { aim.ty = nx * .32; aim.tp = ny * .2; },
-    transmit() { if (aim.pulse <= 0 || aim.pulse > .6) aim.pulse = .001; },
+    // soft end stops: the drive approaches its limits more and more reluctantly
+    aimAt(nx, ny) { aim.ty = Math.tanh(nx * 1.1) * .34; aim.tp = Math.tanh(ny * 1.1) * .21; },
+    transmit() { if (aim.pulse <= 0 || aim.pulse > .6) { aim.pulse = .001; aim.vp -= .08; aim.flash = 1; } },
     update(dt, t, { on = 0 } = {}) {
       // the mount is heavy: the aim follows on a soft spring
-      for (const [k, v, tg] of [['yaw', 'vy', 'ty'], ['pitch', 'vp', 'tp']]) { aim[v] += (-(aim[k] - aim[tg]) * 6 - aim[v] * 4.2) * dt; aim[k] += aim[v] * dt; }
+      // the mount is heavy: the aim follows on a soft spring, and its motors cap how fast it can slew
+      for (const [k, v, tg] of [['yaw', 'vy', 'ty'], ['pitch', 'vp', 'tp']]) { aim[v] += (-(aim[k] - aim[tg]) * 6 - aim[v] * 4.2) * dt; aim[v] = Math.max(-.5, Math.min(.5, aim[v])); aim[k] += aim[v] * dt; }
       az.rotation.y = aim.yaw; el.rotation.x = -.32 - aim.pitch;
       if (aim.pulse > 0) { aim.pulse += dt / 1.6; if (aim.pulse >= 1) aim.pulse = 0; }
       beamU.uPulse.value = aim.pulse; beamU.uOn.value += (on - beamU.uOn.value) * Math.min(1, dt * 2); beamU.uTime.value = t;
-      beacon.material.color.setScalar(Math.pow(Math.max(0, Math.sin(t * 1.4)), 40) * 3 + .15);
+      aim.flash = Math.max(0, (aim.flash || 0) - dt * 2.2);
+      beacon.material.color.setScalar(Math.pow(Math.max(0, Math.sin(t * 1.4)), 40) * 3 + .15 + aim.flash * 2.5);
     },
   };
 }
