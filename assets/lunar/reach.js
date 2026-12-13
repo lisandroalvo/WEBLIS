@@ -6,7 +6,7 @@
      Education   one path outward in time; scrolling carries a probe along it
      Channel     a transmitter and three broadcasts; each screen opens the video on YouTube
    Everything here is drawn from the panels' own markup, so the content has one source. */
-import { SEGMENTS, SEG } from '../env/journey.js?v=274';
+import { SEGMENTS, SEG } from '../env/journey.js?v=286';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -171,7 +171,8 @@ export function createReach({ world, sound, root, fine, reduced }) {
       msgs.forEach((m, k) => { m.classList.toggle('is-on', k === i); m.hidden = k !== i; });
       tunes.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
       src.forEach((s) => s.el.classList.toggle('is-on', s.i === i));
-      const box = $('.l-msgs', panel); box.scrollTop = 0;
+      const box = $('.l-msgs', panel) || $('.l-rv-stage .l-msgs');    // on a wide screen it sits on its own stage
+      if (box) box.scrollTop = 0;
       if (!quiet) { const r = src[i].el.getBoundingClientRect(); sound.play('transmit', { x: r.left || innerWidth * .6 }); }
     }
     tunes.forEach((b, i) => { b.addEventListener('click', () => tune(i)); b.dataset.soundClick = 'none'; });

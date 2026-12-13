@@ -2,7 +2,7 @@
 // front of it a volume of stars, glowing gas and dark dust that the camera drifts through, so the galaxy has depth.
 // Seven stars stand nearer than the rest: the seven people who wrote a recommendation, the oldest the farthest.
 import * as THREE from 'three';
-import { NOISE, galToWorld } from './deep.js?v=274';
+import { NOISE, galToWorld } from './deep.js?v=286';
 
 export const G0 = new THREE.Vector3(0, 0, 900000);          // where this place is, well away from the Sun
 
@@ -179,7 +179,7 @@ void main(){
     const panelR = portrait ? 0 : Math.min(Math.max(.071 * W, 22), 120) + Math.min(.32 * W, 460);
     const spots = portrait
       ? [[.18, .16], [.42, .1], [.7, .17], [.86, .09], [.3, .27], [.58, .3], [.9, .28]]
-      : [[.68, .16], [.84, .1], [.95, .27], [.8, .7], [.9, .56], [.96, .41], [.68, .79]];
+      : [[.82, .22], [.84, .1], [.95, .27], [.8, .7], [.9, .56], [.96, .41], [.68, .79]];   // the nearest drifts most: it starts well clear of the message
     const projH = (H / 2) / Math.tan(ctx.fov * Math.PI / 360);
     spots.forEach(([fx, fy], i) => {
       const px = portrait ? fx * W : panelR + fx * (W - panelR), py = fy * H;

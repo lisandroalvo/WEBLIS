@@ -188,7 +188,7 @@ export function createDeepUI({ world, sound, fine, reduced }) {
       el.addEventListener('pointerleave', () => deepWorld('galaxy')?.hover(-1));
       box.append(el); return { el, p: {} };
     });
-    let sel = 0;
+    let sel = 0; const msgBox = { k: '', r: null };
     const cur = () => { const i = tunes.findIndex((b) => b.getAttribute('aria-pressed') === 'true' || b.classList.contains('is-on') || b.closest('li')?.classList.contains('is-on')); return i < 0 ? sel : i; };
     return {
       box,
@@ -203,10 +203,35 @@ export function createDeepUI({ world, sound, fine, reduced }) {
         }
         if (pres < .98) { path.style.opacity = 0; }
         const s = cur(); if (s !== sel) { sel = s; g.select(s, t); } else if (g.state.sel !== s) g.select(s, t);
+        // names never sit on one another: a label that would touch one already placed (newest first) goes to the
+        // other side of its star, or a little above or below it
+        const placed = [];
+        // the message on its stage is in the way too: no name is printed over it
+        if (staged && stage.classList.contains('is-on')) {
+          const k = `${sel}|${stage.style.left}|${stage.style.width}|${H}`;     // measured again only when something moved it
+          if (k !== msgBox.k) { const m = $('.l-msg:not([hidden])', stage)?.getBoundingClientRect(); msgBox.k = k; msgBox.r = m?.width ? { x0: m.left - 8, x1: m.right + 8, y0: m.top - 8, y1: m.bottom + 8 } : null; }
+          if (msgBox.r) placed.push(msgBox.r);
+        }
         labels.forEach((l, i) => {
           proj(g.sources[i], l.p);
-          const flip = l.p.x > W - 190;
-          l.el.style.transform = `translate3d(${l.p.x.toFixed(1)}px, ${l.p.y.toFixed(1)}px, 0) translate(${flip ? 'calc(-100% - 16px)' : '16px'}, -50%)`; l.el.style.textAlign = flip ? 'right' : 'left';
+          const w = (l.w ||= l.el.offsetWidth) || 130, h = (l.h ||= l.el.offsetHeight) || 40;
+          const box = (f, d) => ({ x0: f ? l.p.x - 16 - w : l.p.x + 16, x1: f ? l.p.x - 16 : l.p.x + 16 + w, y0: l.p.y - h / 2 + d, y1: l.p.y + h / 2 + d });
+          const over = (b) => placed.reduce((s, q) => s + Math.max(0, Math.min(b.x1, q.x1) - Math.max(b.x0, q.x0)) * Math.max(0, Math.min(b.y1, q.y1) - Math.max(b.y0, q.y0)), 0);
+          const hits = (b) => over(b) > 0;
+          const fits = (b) => b.x0 > 6 && b.x1 < W - 6;
+          let flip = l.p.x > W - 190, dy = 0, b = box(flip, 0);
+          if (hits(b)) {
+            const alt = box(!flip, 0);
+            if (fits(alt) && !hits(alt)) { flip = !flip; b = alt; }
+            else {
+              // the nearest free place; if there is none, the one that covers the others least
+              const tries = [.6, -.6, 1.15, -1.15, 1.7, -1.7, 2.3, -2.3].flatMap((k) => [[flip, k * h], [!flip, k * h]]).filter(([f, d]) => fits(box(f, d)));
+              const ok = tries.find(([f, d]) => !hits(box(f, d))) || tries.reduce((m, t) => (!m || over(box(...t)) < over(box(...m)) ? t : m), null);
+              if (ok && over(box(...ok)) < over(b)) { [flip, dy] = ok; b = box(flip, dy); }
+            }
+          }
+          if (l.p.ok) placed.push(b);
+          l.el.style.transform = `translate3d(${l.p.x.toFixed(1)}px, ${(l.p.y + dy).toFixed(1)}px, 0) translate(${flip ? 'calc(-100% - 16px)' : '16px'}, -50%)`; l.el.style.textAlign = flip ? 'right' : 'left';
           l.el.style.opacity = l.p.ok ? 1 : 0; l.el.classList.toggle('is-on', i === sel);
         });
         // the filament: from the chosen star to the message it sent, which the panel shows
@@ -222,7 +247,7 @@ export function createDeepUI({ world, sound, fine, reduced }) {
         }
         path.style.opacity = 0;
       },
-      hide() { path.style.opacity = 0; },
+      hide() { path.style.opacity = 0; stage.classList.remove('is-on'); },
     };
   })();
 

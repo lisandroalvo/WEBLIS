@@ -148,17 +148,48 @@ void main(){
   S.key = key; S.fill = fill; S.skyU = skyU; S.starU = starU;
 
   const builders = {
-    sun: () => import('./deep-sun.js?v=274').then((m) => m.createSun(S)),
-    galaxy: () => import('./deep-galaxy.js?v=274').then((m) => m.createGalaxy(S)),
-    orbit: () => import('./deep-orbit.js?v=274').then((m) => m.createOrbit(S)),
-    nebula: () => import('./deep-nebula.js?v=274').then((m) => m.createNebula(S)),
+    sun: () => import('./deep-sun.js?v=286').then((m) => m.createSun(S)),
+    galaxy: () => import('./deep-galaxy.js?v=286').then((m) => m.createGalaxy(S)),
+    orbit: () => import('./deep-orbit.js?v=286').then((m) => m.createOrbit(S)),
+    nebula: () => import('./deep-nebula.js?v=286').then((m) => m.createNebula(S)),
   };
+  /* a world is made ready before it is seen: shaders compiled in parallel, then its textures uploaded one per idle
+     moment and its geometry drawn a few objects at a time into a 1×1 target, so the first frame it appears in costs no
+     more than any other. Each step runs inside one idle callback and puts everything back before it returns. */
+  const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 250 }) : setTimeout(f, 40));
+  const nextIdle = () => new Promise((r) => idle(r));
+  const primeRT = new THREE.WebGLRenderTarget(1, 1), primeCam = new THREE.PerspectiveCamera();
+  async function prime(name, w) {
+    const texs = new Set(), objs = [];
+    w.group.traverse((o) => {
+      if (o.isMesh || o.isPoints || o.isLine) objs.push(o);
+      for (const m of [o.material].flat().filter(Boolean)) {
+        for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture) texs.add(u.value);
+        for (const k of ['map', 'envMap', 'bumpMap']) if (m[k]?.isTexture) texs.add(m[k]);
+      }
+    });
+    for (const t of texs) { if (S.worlds[name] !== w) return; try { renderer.initTexture(t); } catch { /* on first use */ } await nextIdle(); }
+    for (let i = 0; i < objs.length; i += 24) {
+      if (S.worlds[name] !== w || w.group.visible) return;            // released, or already on screen: nothing to gain
+      const batch = new Set(objs.slice(i, i + 24)), saved = objs.map((o) => [o, o.visible, o.frustumCulled]);
+      for (const o of objs) { o.visible = batch.has(o); if (batch.has(o)) o.frustumCulled = false; }
+      w.group.visible = true;
+      const prev = renderer.getRenderTarget(), ac = renderer.autoClear;
+      try { renderer.setRenderTarget(primeRT); renderer.autoClear = true; renderer.render(w.group, w.camera || primeCam); } catch { /* drawn on first use */ }
+      renderer.setRenderTarget(prev); renderer.autoClear = ac;
+      w.group.visible = false;
+      for (const [o, v, f] of saved) { o.visible = v; o.frustumCulled = f; }
+      await nextIdle();
+    }
+  }
   async function ensure(name) {
     if (S.worlds[name]) return S.worlds[name];
     return (S.loading[name] ||= builders[name]().then(async (w) => {
       w.group.visible = false; scene.add(w.group);
       if (renderer.compileAsync) { w.group.visible = true; try { await renderer.compileAsync(scene, w.camera || new THREE.PerspectiveCamera()); } catch { /* compiled on first use */ } w.group.visible = false; }
-      return (S.worlds[name] = w);
+      S.worlds[name] = w;
+      prime(name, w).catch(() => {});
+      return w;
     }));
   }
 
@@ -244,7 +275,7 @@ void main(){
         // from the night side: the Moon is first a crescent, the terminator runs through the land ahead, and the descent
         // crosses into the dawn there, where the sun is low and every crater throws its shadow
         const axis = to ? new THREE.Vector3().crossVectors(restDir, fT).normalize() : null;
-        const sunW = M.centre.clone().negate().normalize(), away = to ? new THREE.Vector3().crossVectors(sunW, restDir).normalize() : null;
+        const sunW = to ? M.centre.clone().negate().normalize() : null, away = to ? new THREE.Vector3().crossVectors(sunW, restDir).normalize() : null;
         const dirAt = (b) => { const k = Math.pow(1 - b, 1.6); return restDir.clone().applyAxisAngle(away, .5 * k).applyAxisAngle(axis, -.4 * k); };
         const hAt = (b, hRest) => Math.exp(Math.log(42000) + (Math.log(hRest) - Math.log(42000)) * (1 - Math.pow(1 - b, 2.3)));
         const P0 = to ? M.centre.clone().addScaledVector(dirAt(0), M.R + hAt(0, to.pos.distanceTo(M.centre) - M.R)) : null;
@@ -324,6 +355,7 @@ void main(){
     /** which worlds are drawn, and how the sky looks: called once per frame before rendering */
     update(dt, t, state) {
       const { camera, show = [], pointer } = state;
+      S.flying = !!state.flying;
       for (const [k, w] of Object.entries(S.worlds)) w.group.visible = show.includes(k);
       starU.uPx.value = Math.min(2, renderer.getPixelRatio() * (camera.userData.dpr || 1));
       if (pointer) starU.uPtr.value.set(pointer.x, pointer.y, pointer.k ?? 1); else starU.uPtr.value.z = 0;

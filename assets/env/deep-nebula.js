@@ -3,8 +3,8 @@
 // layers of gas drifting in front at their own pace and its stars set out in the space between. In the foreground a
 // small observatory turns, and projects three screens: the three videos on the channel.
 import * as THREE from 'three';
-import { NOISE, galToWorld } from './deep.js?v=274';
-import { createObservatory } from './deep-observatory.js?v=274';
+import { NOISE, galToWorld } from './deep.js?v=286';
+import { createObservatory } from './deep-observatory.js?v=286';
 
 const DIR = new URL('./deep/', import.meta.url).href;
 export const N0 = new THREE.Vector3(-900000, 140000, 2600000);

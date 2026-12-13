@@ -3,15 +3,15 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=274';
-import { COMPOSITIONS } from './compositions.js?v=274';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=274';
-import { createField } from './field.js?v=274';
-import { createDust } from './dust.js?v=274';
-import { createPebbles } from './pebbles.js?v=274';
-import { createEarth } from './earth.js?v=274';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=274';
-import { createBloom } from './deep.js?v=274';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=286';
+import { COMPOSITIONS } from './compositions.js?v=286';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=286';
+import { createField } from './field.js?v=286';
+import { createDust } from './dust.js?v=286';
+import { createPebbles } from './pebbles.js?v=286';
+import { createEarth } from './earth.js?v=286';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=286';
+import { createBloom } from './deep.js?v=286';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -451,7 +451,15 @@ export async function createWorld(canvas, opts = {}) {
   const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 300 }) : setTimeout(f, 50));
   const warmTextures = (list) => new Promise((res) => {
     const q = [...new Set(list)];
-    const step = () => { const t = q.shift(); if (!t) return res(); try { renderer.initTexture(t); } catch { /* not ready */ } idle(step); };
+    // a texture whose image is still on its way (version 0) goes back in the queue, so it is uploaded once it
+    // arrives instead of on the frame that first shows it; it gives up after about a minute
+    const tries = new Map();
+    const step = () => {
+      const t = q.shift(); if (!t) return res();
+      if (t.version === 0 && !t.isRenderTargetTexture) { const n = (tries.get(t) || 0) + 1; tries.set(t, n); if (n < 600) q.push(t); return setTimeout(() => idle(step), 100); }
+      try { renderer.initTexture(t); } catch { /* not ready */ }
+      idle(step);
+    };
     idle(step);
   });
   const texturesOf = (root) => {
@@ -470,19 +478,40 @@ export async function createWorld(canvas, opts = {}) {
     const p = renderer.compileAsync ? renderer.compileAsync(g, camera, scene) : Promise.resolve(renderer.compile(g, camera, scene));
     g.visible = was;
     try { await p; } catch { /* compiled on first use instead */ }
+    // its geometry goes up to the GPU now too: drawn once into a 1×1 target, alone with the lights, in a quiet moment
+    await new Promise((res) => idle(() => {
+      const hidden = [], culled = [], prevRT = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate;
+      try {
+        for (const c of scene.children) if (c !== g && !c.isLight && c.visible) { c.visible = false; hidden.push(c); }
+        g.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); } });
+        g.visible = true; renderer.shadowMap.autoUpdate = false;
+        renderer.setRenderTarget(primeRT); renderer.render(scene, camera);
+      } catch { /* uploaded on first use */ }
+      renderer.setRenderTarget(prevRT); renderer.shadowMap.autoUpdate = au; g.visible = was;
+      hidden.forEach((c) => { c.visible = true; }); culled.forEach((o) => { o.frustumCulled = true; });
+      res();
+    }));
   }
+  const primeRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
   async function ensure(name) {
     if (places[name]) return places[name];
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'deep') {
-        const { createDeep } = await import('./deep.js?v=274');
+        const { createDeep } = await import('./deep.js?v=286');
         places.deep = await createDeep({ renderer, narrow, texDecoded, fetchBin });
         places.deep.S.sunAxis = sunDir.clone();
+        // the glow pass is first needed mid-flight; its targets and shaders are made in a quiet moment beforehand
+        (window.requestIdleCallback || setTimeout)(() => {
+          if (!W || !H) return;
+          const prev = renderer.getRenderTarget();
+          try { (bloom ||= createBloom(renderer)).render(acc[cur].texture, W, H, 1); } catch { /* made on first use */ }
+          renderer.setRenderTarget(prev);
+        });
         return places.deep;
       }
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=274');
+        const { createAstronaut } = await import('./astronaut.js?v=286');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -493,8 +522,9 @@ export async function createWorld(canvas, opts = {}) {
         await warm(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=274');
-      if (!places.metals) places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex));
+      const mod = await import('./station.js?v=286');
+      // the metals are sampled inside a custom shader, out of reach of texturesOf: they are warmed here directly
+      if (!places.metals) { places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex)); warmTextures(Object.values(places.metals).flatMap((m) => Object.values(m))); }
       if (name === 'station') {
         const s = mod.createStation(places.metals, { sunDir });
         s.group.position.copy(S0);
@@ -830,7 +860,7 @@ export async function createWorld(canvas, opts = {}) {
     view.near01 = sstep(.45, 1, span(st.j, 'approach'));
     // deep space: past Earth the four worlds of the reach are their own scene, framed by their own poses
     view.deep = null; view.far = 30000; view.bloom = 0;
-    const Dp = places.deep;
+    const Dp = places.deep; view.flying = !!DEEP_FLIGHT[seg.id];
     if (Dp) {
       const w = DEEP[seg.id] || null;
       if (DEEP_FLIGHT[seg.id]) { const fw = Dp.flight(seg.id, flight(u), deepCtx(), A, view); if (fw) view.deep = fw; }
@@ -897,7 +927,7 @@ export async function createWorld(canvas, opts = {}) {
     }
     renderer.shadowMap.autoUpdate = false;
     if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
-    if (view.deep) places.deep.update(1 / 60, t, { camera, show: [view.deep], pointer: deepPointer, px: Math.min(2, W / Math.max(1, canvas.getBoundingClientRect().width)), reduced: still, j: st.j });
+    if (view.deep) places.deep.update(1 / 60, t, { camera, show: [view.deep], pointer: deepPointer, px: Math.min(2, W / Math.max(1, canvas.getBoundingClientRect().width)), reduced: still, j: st.j, flying: view.flying });
     else if (places.deep) places.deep.update(0, t, { camera, show: [] });
     renderer.setRenderTarget(msaa); renderer.clear(); renderer.render(view.deep ? places.deep.scene : scene, camera);
     camera.clearViewOffset();

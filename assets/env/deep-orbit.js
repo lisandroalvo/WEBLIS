@@ -3,7 +3,7 @@
 // the Apennine mountains and Archimedes, one for each course, in the order they were taken. The sun stands seven
 // degrees above the horizon, so every crater rim and mountain throws a long shadow, raymarched over the real heights.
 import * as THREE from 'three';
-import { NOISE } from './deep.js?v=274';
+import { NOISE } from './deep.js?v=286';
 
 const DIR = new URL('./deep/', import.meta.url).href;
 export const MOON_R = 1737.4;
@@ -234,7 +234,17 @@ export async function createOrbit(S) {
   const globeU = { tG: { value: tGA }, tGH: { value: tGH }, uSunL: { value: sunL }, uBox: terU.uBox, uR: { value: R }, uQ: terU.uQ, uE0: terU.uE0, uN0: terU.uN0, uC0: terU.uC0 };
   const globe = new THREE.Mesh(new THREE.SphereGeometry(R - 2, 256, 128), new THREE.ShaderMaterial({ vertexShader: GLOBE_VS, fragmentShader: GLOBE_FS, uniforms: globeU, extensions: { derivatives: true } }));
   // the sharper map follows once the region is up: the descent starts with the 2k, the 4k takes over when it arrives
-  if (!S.narrow) S.texDecoded(DIR + 'moon-4k.webp?v=260', false).then((t) => { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; try { S.renderer.initTexture(t); } catch { /* later */ } const old = globeU.tG.value; globeU.tG.value = t; old.dispose(); }).catch(() => {});
+  // its upload is a heavy moment, so it waits until no flight is under way (or the Moon is out of sight) and is idle
+  if (!S.narrow) S.texDecoded(DIR + 'moon-4k.webp?v=260', false).then((t) => {
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true;
+    const swap = () => {
+      if (!globe.parent?.parent) { t.dispose(); return; }                      // the Moon was let go meanwhile
+      if (S.flying && group.visible) { setTimeout(() => requestIdleCallback ? requestIdleCallback(swap, { timeout: 400 }) : swap(), 400); return; }
+      try { S.renderer.initTexture(t); } catch { /* later */ }
+      const old = globeU.tG.value; globeU.tG.value = t; old.dispose();
+    };
+    (window.requestIdleCallback || setTimeout)(swap);
+  }).catch(() => {});
   group.add(globe);
 
   /* orient the Moon: the sun 7 degrees above the horizon in the west-south-west of the region, as the flight heads
