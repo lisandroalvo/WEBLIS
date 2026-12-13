@@ -2,7 +2,7 @@
 // front of it a volume of stars, glowing gas and dark dust that the camera drifts through, so the galaxy has depth.
 // Seven stars stand nearer than the rest: the seven people who wrote a recommendation, the oldest the farthest.
 import * as THREE from 'three';
-import { NOISE, galToWorld } from './deep.js?v=239';
+import { NOISE, galToWorld } from './deep.js?v=257';
 
 export const G0 = new THREE.Vector3(0, 0, 900000);          // where this place is, well away from the Sun
 
@@ -28,7 +28,7 @@ const STAR_FS = `precision highp float; varying vec3 vC; varying float vK; void 
 
 /* gas and dust: camera-facing sprites. Emission takes the colour of the real galaxy behind it; dust takes light away */
 const CLOUD_VS = `
-attribute vec4 aP; attribute vec3 aQ; uniform vec3 uPtr; uniform float uT; varying vec2 vUv; varying vec3 vDir; varying float vA, vSeed;
+attribute vec4 aP; attribute vec3 aQ; uniform vec3 uPtr; uniform float uT; varying vec2 vUv; varying vec3 vDir; varying float vA, vSeed, vNear;
 void main(){
   vUv = uv; vSeed = aQ.x;
   vec3 c = aP.xyz; vDir = normalize(c - vec3(${G0.x.toFixed(1)}, ${G0.y.toFixed(1)}, ${G0.z.toFixed(1)}));
@@ -40,11 +40,13 @@ void main(){
   vec4 p = projectionMatrix * v;
   // the cursor parts the gas a little
   vec2 s = p.xy / p.w, dd = s - uPtr.xy; float r2 = dot(dd, dd);
-  p.xy += dd / max(sqrt(r2), 1e-3) * .05 * uPtr.z * exp(-r2 * 5.) * p.w;
+  // the cursor is a lantern in the gas: the dust parts before it and the glowing gas brightens round it
+  vNear = uPtr.z * exp(-r2 * 6.);
+  p.xy += dd / max(sqrt(r2), 1e-3) * .085 * vNear * p.w;
   gl_Position = p;
 }`;
 const CLOUD_FS = `
-precision highp float; varying vec2 vUv; varying vec3 vDir; varying float vA, vSeed;
+precision highp float; varying vec2 vUv; varying vec3 vDir; varying float vA, vSeed, vNear;
 uniform sampler2D tGal; uniform mat3 uWG; uniform float uT, uGain, uMode; uniform vec3 uTint;
 ${NOISE}
 void main(){
@@ -55,8 +57,8 @@ void main(){
   vec3 g = uWG * vDir; float l = atan(g.y, g.x), b = asin(clamp(g.z, -1., 1.));
   vec3 col = texture2D(tGal, vec2(.5 - l / 6.2831853, .5 + b / 3.1415927), 2.).rgb;
   col = col * col * 1.4 + .02;
-  if (uMode < .5) gl_FragColor = vec4(col * uTint * shape * vA * uGain, 1.);
-  else gl_FragColor = vec4(0., 0., 0., shape * vA * uGain);
+  if (uMode < .5) gl_FragColor = vec4(col * uTint * shape * vA * uGain * (1. + 1.6 * vNear), 1.);
+  else gl_FragColor = vec4(0., 0., 0., shape * vA * uGain * (1. - .7 * vNear));
 }`;
 
 /* the reviewers: near stars, each with a halo and fine diffraction spikes; the chosen one sends out rings of light */
@@ -192,7 +194,8 @@ void main(){
     pose(u, ctx, out, view) {
       const L = layout(ctx);
       // the camera drifts slowly forward through the gas; the pointer turns the head a little
-      out.pos.copy(L.cam).addScaledVector(basis.f, (u - .5) * 900).addScaledVector(basis.r, ctx.look2.x * 60).addScaledVector(basis.u, ctx.look2.y * 40);
+      const tt = performance.now() / 1000;
+      out.pos.copy(L.cam).addScaledVector(basis.f, (u - .5) * 5200 + Math.sin(tt * .045) * 700).addScaledVector(basis.u, Math.sin(tt * .031) * 160).addScaledVector(basis.r, ctx.look2.x * 60).addScaledVector(basis.u, ctx.look2.y * 40);
       out.tgt.copy(out.pos).addScaledVector(basis.f, 1000).addScaledVector(basis.r, ctx.look2.x * 20).addScaledVector(basis.u, ctx.look2.y * 14);
       view.fov = 40; view.near = 5; view.far = 2e6; view.dof = 0; view.exposure = 1.1; view.sat = .1; view.bloom = .05; view.bloomT = 1.4;
       return out;
@@ -200,7 +203,7 @@ void main(){
     select(i, t) { state.sel = i; state.selT = t; },
     hover(i) { state.hov = i; },
     update(dt, t, st) {
-      S.skyU.uGain.value = .55; S.skyU.uSat.value = .25; S.skyU.uBlur.value = 2.5; S.skyU.uRes.value = .4; S.skyU.uTint.value.setRGB(1, 1, 1); S.starU.uGain.value = 1.4;
+      S.skyU.uGain.value = .55; S.skyU.uSat.value = .25; S.skyU.uBlur.value = 2.5; S.skyU.uRes.value = .14; S.skyU.uTint.value.setRGB(1, 1, 1); S.starU.uGain.value = 1.4;
       starU.uPx.value = srcU.uPx.value = moteU.uPx.value = st.px || 1;
       starU.uT.value = srcU.uT.value = moteU.uT.value = glow.U.uT.value = dark.U.uT.value = t;
       const ptr = st.pointer;

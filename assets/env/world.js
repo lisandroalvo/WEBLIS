@@ -3,15 +3,15 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=239';
-import { COMPOSITIONS } from './compositions.js?v=239';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=239';
-import { createField } from './field.js?v=239';
-import { createDust } from './dust.js?v=239';
-import { createPebbles } from './pebbles.js?v=239';
-import { createEarth } from './earth.js?v=239';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=239';
-import { createBloom } from './deep.js?v=239';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=257';
+import { COMPOSITIONS } from './compositions.js?v=257';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=257';
+import { createField } from './field.js?v=257';
+import { createDust } from './dust.js?v=257';
+import { createPebbles } from './pebbles.js?v=257';
+import { createEarth } from './earth.js?v=257';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=257';
+import { createBloom } from './deep.js?v=257';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -128,6 +128,7 @@ uniform sampler2D tDay, tNightCloud; uniform mat3 uEarthRot;
 uniform vec3 uDof;                     // focus distance (m), blur scale (px), amount 0..1
 uniform vec2 uRes, uSunUv; uniform float uSunOn;
 uniform sampler2D tBloom; uniform float uBloom;
+uniform vec4 uHeat, uWarp;          // deep space only: heat over the Sun's limb (centre, radius, amount); a flight's speed (centre, amount, 0)
 float h21(vec2 p){ uvec2 q = uvec2(ivec2(p)); uint h = q.x * 1597334677u ^ q.y * 3812015801u; h = (h ^ (h >> 15)) * 2246822519u; h ^= h >> 13; return float(h) / 4294967295.; }
 float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -222,7 +223,21 @@ vec3 toSRGB(vec3 c){ return mix(c * 12.92, 1.055 * pow(c, vec3(1. / 2.4)) - .055
 float lin(float d){ return uNear * uFar / (uFar - d * (uFar - uNear)); }
 float coc(float z){ return min(uDof.y, uDof.y * abs(z - uDof.x) / max(z, 1.)) * uDof.z; }
 void main(){
-  vec4 s = texture2D(tScene, vUv);
+  vec2 uvS = vUv;
+  if (uHeat.w > 0.) {
+    // hot air does not exist out there, but the corona's light does ripple: a fine shimmer just above the limb
+    vec2 q = (vUv - uHeat.xy) * vec2(uRes.x / uRes.y, 1.); float hh = (length(q) - uHeat.z) / max(uHeat.z, .05);
+    float m = smoothstep(-.004, .01, hh) * exp(-max(hh, 0.) * 14.) * uHeat.w;
+    vec2 f = gl_FragCoord.xy / uRes.y;
+    uvS += vec2(sin(f.y * 310. + uTime * 4.1 + sin(f.x * 90. + uTime * 1.3) * 2.), sin(f.x * 260. - uTime * 3.3 + sin(f.y * 70.) * 2.)) * m * .0009;
+  }
+  vec4 s = texture2D(tScene, uvS);
+  if (uWarp.z > 0.) {
+    // speed: the frame drawn out along lines from the point the flight heads for
+    vec2 dir = uWarp.xy - uvS; vec4 a = s; float ws = 1.;
+    for (int i = 1; i < 14; i++) { float f = float(i) / 13., w = 1. - f * .6; a += texture2D(tScene, uvS + dir * f * uWarp.z * .22) * w; ws += w; }
+    s = a / ws;
+  }
   // depth of field: a gather over a golden-angle disc, each tap weighted by its own blur
   if (uDof.z > .001) {
     float zc = lin(texture2D(tDepth, vUv).r), rc = coc(zc);
@@ -461,11 +476,13 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'deep') {
-        const { createDeep } = await import('./deep.js?v=239');
-        return (places.deep = await createDeep({ renderer, narrow, texDecoded, fetchBin }));
+        const { createDeep } = await import('./deep.js?v=257');
+        places.deep = await createDeep({ renderer, narrow, texDecoded, fetchBin });
+        places.deep.S.sunAxis = sunDir.clone();
+        return places.deep;
       }
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=239');
+        const { createAstronaut } = await import('./astronaut.js?v=257');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -476,7 +493,7 @@ export async function createWorld(canvas, opts = {}) {
         await warm(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=239');
+      const mod = await import('./station.js?v=257');
       if (!places.metals) places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex));
       if (name === 'station') {
         const s = mod.createStation(places.metals, { sunDir });
@@ -682,11 +699,12 @@ export async function createWorld(canvas, opts = {}) {
   }
   const tA = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() }, tB = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
   const DEEP = { trusted: 'sun', reviews: 'galaxy', education: 'orbit', channel: 'nebula' };
-  const DEEP_FLIGHT = { toReviews: ['sun', 'galaxy'], toEducation: ['galaxy', 'orbit'], toChannel: ['orbit', 'nebula'] };
+  const DEEP_FLIGHT = { toTrusted: ['earth', 'sun'], toReviews: ['sun', 'galaxy'], toEducation: ['galaxy', 'orbit'], toChannel: ['orbit', 'nebula'], toLab: ['nebula', 'lab'] };
   const deepCtx = () => { const Wc = innerWidth, Hc = innerHeight, a = Wc / Hc; return { W: Wc, H: Hc, fov: a < 1 ? 40 * (1 + .75 * (1 - a)) : 40, look2: st.look2 }; };
   let deepPointer = null, bloom = null;
   function placeCamera(t) {
     const { seg, u } = locate(st.j);
+    view.phase = { id: seg.id, u }; view.warp = 0; view.heat = 1; view.flash = 1; view.warpSun = false; view.warpC ||= new THREE.Vector2(.5, .5); view.warpC.set(.5, .5);
     st.k = span(st.j, 'depart');
     view.fov = C.fov; view.near = .1; view.dof = 0; view.focus = 400;
     const k = st.k;
@@ -730,15 +748,15 @@ export async function createWorld(canvas, opts = {}) {
       }
       case 'earth': earthPose(u, A); break;
       case 'toTrusted': {
-        earthPose(1, tA); const fov0 = view.fov; reachPose('trusted', 0, tB);
-        const e = flight(u);
-        // up and away from the astronaut's shoulder, the planet sliding off to the side of the view
-        const pts = [tA.pos, tA.pos.clone().addScaledVector(planetW, -6).add(new THREE.Vector3(0, 5, 0)), A0.clone().lerp(tB.pos, .55).add(new THREE.Vector3(0, 30, 0)), tB.pos];
-        A.pos.copy(curve(pts, e));
-        const d = tA.tgt.clone().sub(tA.pos).normalize().lerp(tB.tgt.clone().sub(tB.pos).normalize(), sstep(.1, .85, e)).normalize();
+        // out of the planet's view and into the Sun's light: the head turns to the Sun and the glare takes the frame;
+        // deep space takes the flight on from there (deep.js)
+        earthPose(1, tA); const fov0 = view.fov;
+        const e = flight(u), a = Math.min(1, e / .42);
+        const d0 = tA.tgt.clone().sub(tA.pos).normalize(), d = d0.clone().lerp(sunDir, sstep(0, .85, a)).normalize();
+        A.pos.copy(tA.pos).addScaledVector(d, 60 * Math.pow(a, 2.5)).addScaledVector(eUp, 2 * a);
         A.tgt.copy(A.pos).addScaledVector(d, 100);
-        view.fov = fov0 + (40 - fov0) * sstep(.05, .7, e) + 4 * Math.sin(Math.PI * e) ** 2;
-        view.near = .05 + .05 * e; view.dof = .5 * (1 - sstep(0, .3, e)); view.focus = 4000;
+        view.fov = fov0 + (40 - fov0) * sstep(0, .8, a); view.near = .05; view.dof = .5 * (1 - sstep(0, .3, a)); view.focus = 4000;
+        view.flash = 1 + 7 * Math.pow(a, 3); view.warp = .7 * Math.pow(a, 2.6); view.warpSun = true;
         break;
       }
       case 'trusted': reachPose('trusted', u, A); break;
@@ -749,15 +767,15 @@ export async function createWorld(canvas, opts = {}) {
       case 'toChannel': reachFlight('education', 'channel', flight(u), A); break;
       case 'channel': reachPose('channel', u, A); break;
       case 'toLab': {
-        reachPose('channel', 1, tA); labPose(0, tB);
-        const e = flight(u);
-        // back across the arc to the installation, turning to find the station beside the astronaut
-        const R = xF.channel;
-        const pts = [tA.pos, tA.pos.clone().addScaledVector(R.r, 40).addScaledVector(R.f, -30).add(new THREE.Vector3(0, 18, 0)), A0.clone().lerp(tA.pos, .45).add(new THREE.Vector3(0, 26, 0)), L(sF, 30, 4, 34), tB.pos];
-        const tg = [tA.tgt, tA.pos.clone().addScaledVector(R.r, 160).addScaledVector(R.f, 20), S0.clone().add(new THREE.Vector3(0, 10, 0)), L(sF, 6, 2, 0), tB.tgt];
-        A.pos.copy(curve(pts, e)); A.tgt.copy(curve(tg, sstep(0, .9, e)));
-        view.fov = 40 + 4 * Math.sin(Math.PI * e) ** 2;
-        view.near = .05; view.dof = 0;
+        // out of the nebula's light (deep.js) and home: the station comes up out of the glare and the camera settles by it
+        labPose(0, tB);
+        const e = flight(u), b = Math.max(0, (e - .45) / .55), eb = 1 - Math.pow(1 - b, 2.2);
+        // in along the line the station is seen from at rest, from far out, settling at its place
+        const back = tB.pos.clone().sub(tB.tgt).normalize(), side = new THREE.Vector3().crossVectors(back, up).normalize();
+        const pts = [tB.pos.clone().addScaledVector(back, 900).addScaledVector(up, 160).addScaledVector(side, 120), tB.pos.clone().addScaledVector(back, 220).addScaledVector(up, 34).addScaledVector(side, 30), tB.pos.clone().addScaledVector(back, 50).addScaledVector(up, 6), tB.pos];
+        A.pos.copy(curve(pts, eb)); A.tgt.copy(tB.tgt);
+        view.fov = 40 + 6 * Math.pow(1 - b, 2); view.near = .05; view.dof = 0;
+        view.flash = 1 + 5 * Math.pow(1 - b, 3); view.warp = .8 * Math.pow(1 - b, 2.4);
         break;
       }
       case 'lab': labPose(u, A); break;
@@ -805,7 +823,7 @@ export async function createWorld(canvas, opts = {}) {
     }
     // the look of each place: exposure and grade follow the journey, so the suit and station are not blown out
     const sp = span(st.j, 'beyond', 'approach');
-    view.exposure = C.exposure * (1 - .56 * sstep(0, .7, sp)) * (1 + .05 * span(st.j, 'toLab', 'lab')) * (1 - .14 * st.meet);
+    view.exposure = C.exposure * (1 - .56 * sstep(0, .7, sp)) * (1 + .05 * span(st.j, 'toLab', 'lab')) * (1 - .14 * st.meet) * view.flash;
     view.sat = .42 - .14 * sstep(.4, 1, span(st.j, 'approach')) + .22 * span(st.j, 'toEarth') - .14 * span(st.j, 'toLab');
     view.ground = 1 - span(st.j, 'depart');
     view.reveal = sstep(.62, 1, span(st.j, 'approach')) ;
@@ -814,12 +832,9 @@ export async function createWorld(canvas, opts = {}) {
     view.deep = null; view.far = 30000; view.bloom = 0;
     const Dp = places.deep;
     if (Dp) {
-      let w = DEEP[seg.id] || null, uu = u;
-      const fl = DEEP_FLIGHT[seg.id];
-      if (fl) { w = u < .5 ? fl[0] : fl[1]; uu = u < .5 ? 1 : 0; }
-      if (seg.id === 'toTrusted') { w = u > .5 ? 'sun' : null; uu = 0; }
-      if (seg.id === 'toLab') { w = u < .5 ? 'nebula' : null; uu = 1; }
-      if (w && Dp.ready(w)) { Dp.pose(w, uu, deepCtx(), A, view); view.deep = w; }
+      const w = DEEP[seg.id] || null;
+      if (DEEP_FLIGHT[seg.id]) { const fw = Dp.flight(seg.id, flight(u), deepCtx(), A, view); if (fw) view.deep = fw; }
+      else if (w && Dp.ready(w)) { Dp.pose(w, u, deepCtx(), A, view); view.deep = w; }
     }
     if (camera.fov !== view.fov || camera.near !== view.near || camera.far !== view.far) { camera.fov = camera.aspect < 1 ? view.fov * (1 + .75 * (1 - camera.aspect)) : view.fov; camera.near = view.near; camera.far = view.far; camera.updateProjectionMatrix(); }
     camera.position.copy(A.pos); camera.up.copy(view.deep && A.up ? A.up : up); camera.lookAt(A.tgt); A.up = null;
@@ -839,7 +854,7 @@ export async function createWorld(canvas, opts = {}) {
     tScene: { value: null }, tDepth: { value: msaa.depthTexture }, uInvVP: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
     uSun: { value: sunDir }, uPlanet: { value: new THREE.Vector3(...C.planet.dir).normalize() }, uPlanetSize: { value: C.planet.size }, uFog: { value: FOG },
     uTime: { value: 0 }, uExposure: { value: C.exposure }, uNear: { value: camera.near }, uFar: { value: camera.far }, uDof: { value: new THREE.Vector3() },
-    uRes: { value: new THREE.Vector2() }, uVeil: { value: 0 }, uGrain: { value: .018 }, uSunUv: { value: new THREE.Vector2() }, uSunOn: { value: 0 }, uSat: { value: .42 }, uGround: { value: 1 }, tBloom: { value: null }, uBloom: { value: 0 },
+    uRes: { value: new THREE.Vector2() }, uVeil: { value: 0 }, uGrain: { value: .018 }, uSunUv: { value: new THREE.Vector2() }, uSunOn: { value: 0 }, uSat: { value: .42 }, uGround: { value: 1 }, tBloom: { value: null }, uBloom: { value: 0 }, uHeat: { value: new THREE.Vector4() }, uWarp: { value: new THREE.Vector4() },
     uEarth: earth.uniforms.uEarth, uCloudT: earth.uniforms.uCloudT, tDay: earth.uniforms.tDay, tNightCloud: earth.uniforms.tNightCloud, uEarthRot: earth.uniforms.uEarthRot, uHot: earth.uniforms.uHot,
   };
   const compMat = new THREE.ShaderMaterial({ vertexShader: COMPOSITE_VS, fragmentShader: COMPOSITE_FS, uniforms: U, depthTest: false, depthWrite: false });
@@ -903,6 +918,10 @@ export async function createWorld(canvas, opts = {}) {
     U.uSunOn.value = sp.z < 1 && Math.abs(sp.x) < 1.2 && Math.abs(sp.y) < 1.2 ? 1 : 0;
     U.uSunUv.value.set(sp.x * .5 + .5, sp.y * .5 + .5);
     U.uDof.value.set(cam.focus, 15 * H / 1000, cam.dof);
+    const hs = view.deep === 'sun' ? places.deep?.S.heat : null;
+    if (hs) U.uHeat.value.set(hs.x, hs.y, hs.r, hs.k * (view.heat ?? 1)); else U.uHeat.value.w = 0;
+    if (still) view.warp = 0;
+    if (view.warp > 0) { if (view.warpSun) U.uWarp.value.set(U.uSunUv.value.x, U.uSunUv.value.y, view.warp, 0); else U.uWarp.value.set(view.warpC.x, view.warpC.y, view.warp, 0); } else U.uWarp.value.z = 0;
     U.uExposure.value = view.exposure; U.uSat.value = view.sat; U.uGround.value = view.ground; U.uNear.value = camera.near; U.uFar.value = camera.far;
     renderer.setRenderTarget(null); renderer.render(compScene, ortho);
   }
@@ -937,8 +956,11 @@ export async function createWorld(canvas, opts = {}) {
         const next = j < SEG.trusted.j0 ? ['sun'] : j < SEG.reviews.j0 ? ['sun', 'galaxy'] : j < SEG.education.j0 ? ['galaxy', 'orbit'] : ['orbit', 'nebula'];
         const at = DEEP[seg.id] || (DEEP_FLIGHT[seg.id] || [])[1];
         for (const w of at ? [at, ...next] : next) places.deep.ensure(w).catch(() => {});
+        // and lets go of the worlds two chapters or more away, so memory follows the visitor
+        const ORDER = ['sun', 'galaxy', 'orbit', 'nebula'], here = j < SEG.reviews.j0 ? 0 : j < SEG.education.j0 ? 1 : j < SEG.channel.j0 ? 2 : 3;
+        ORDER.forEach((w, i) => { if (Math.abs(i - here) > 1 && places.deep.ready(w)) places.deep.release(w); });
       }
-    }
+    } else if (places.deep && j < SEG.earth.j0 - .01) ['sun', 'galaxy', 'orbit', 'nebula'].forEach((w) => places.deep.ready(w) && places.deep.release(w));
     if (input.pointer && view.deep) { const r = canvas.getBoundingClientRect(); deepPointer = { x: ((input.pointer.x - r.left) / r.width) * 2 - 1, y: -((input.pointer.y - r.top) / r.height) * 2 + 1, k: input.pointer.k ?? 1, cx: input.pointer.x, cy: input.pointer.y }; }
     else deepPointer = null;
     if (inField) { field.lod(!narrow || st.k > .45); field.update(dt, t, { touch, still, grav: input.cursor ? { ray: rayAt(input.cursor.x, input.cursor.y), k: input.cursor.k } : null }); }
@@ -1032,6 +1054,8 @@ export async function createWorld(canvas, opts = {}) {
     renderer, camera, scene, state: st, comp: C, uniforms: U, terrain: T, sand, pebbles, dust, field, timing,
     resize, frame, groundAt, bodiesAt, bodyScreen, torqueFor, rayAt, ensure, places,
     deepView: () => view.deep,
+    /** where the visitor is on the journey: the segment and how far through it */
+    phase: () => view.phase,
     /** the colour a project's body opens with */
     accent(i, hex) { field.bodies[i]?.U.uAcc.value.set(hex); },
     /** a world point on screen */

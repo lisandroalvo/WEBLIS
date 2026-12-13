@@ -1,8 +1,9 @@
 /* The deep chapters' in-world layer: what is attached to places in the four worlds of deep.js, drawn in the DOM at
    the place's projection each frame, so it moves with the camera.
-     Trusted by  the sixteen organizations as plaques on three orbits round the Sun; Winmill, the most recent work,
-                 alone on the nearest orbit, at its apex. Hover or focus one: it comes forward, its orbit lights,
-                 the Sun answers with a small flare, and a card gives its field and sector
+     Trusted by  the sixteen organizations' own logos, lit by the Sun, on three orbits round it; they rise out of the
+                 limb as the flight arrives. Winmill, the most recent work, at the apex of the nearest orbit. Hover
+                 one: it comes forward, the others recede, its orbit gathers light, the Sun raises a loop of plasma
+                 beneath it, and its field and sector appear on the dark side
      Reviews     each reviewer's star is named; the chosen one is joined to the message by a thin filament
      Education   each landmark below carries its school's logo, the year and the course
      Channel     the three projected screens open their videos on YouTube
@@ -20,12 +21,18 @@ export function createDeepUI({ world, sound, fine, reduced }) {
   const reachLayer = document.querySelector('.l-reach'); if (reachLayer) reachLayer.after(root); else document.body.append(root);
   const shade = document.createElement('div'); shade.className = 'l-deep-shade'; shade.setAttribute('aria-hidden', 'true');
   const surface = document.querySelector('.l-surface'); if (surface) surface.before(shade); else document.body.prepend(shade);
-  const cam = world.camera, V = new THREE.Vector3(), V2 = new THREE.Vector3();
+  const cam = world.camera, V = new THREE.Vector3(), V2 = new THREE.Vector3(), sunP = {};
   let W = innerWidth, H = innerHeight;
   addEventListener('resize', () => { W = innerWidth; H = innerHeight; });
   const proj = (P, out = {}) => { V.copy(P).project(cam); out.x = (V.x * .5 + .5) * W; out.y = (-V.y * .5 + .5) * H; out.ok = V.z < 1; return out; };
   const panelR = () => (W / H < .9 ? 0 : Math.min(Math.max(.071 * W, 22), 120) + Math.min(.32 * W, 460));
   const deepWorld = (k) => world.places?.deep?.worlds?.[k];
+  // how far a chapter has arrived: 0 in flight, rising to 1 as its flight ends, falling as the next one leaves
+  const presence = (here, arrive, leave, a0 = .7) => {
+    if (reduced) return 1;
+    const ph = world.phase?.() || {}, u = ph.u || 0;
+    return ph.id === here ? 1 : ph.id === arrive ? clamp((u - a0) / (1 - a0), 0, 1) : ph.id === leave ? 1 - clamp(u / .3, 0, 1) : 0;
+  };
   const play = (name, x, i = 0) => { try { sound?.play?.(name, { x, i }); } catch (e) { /* sound is optional */ } };
 
   /* ------------------------------------------------------------ trusted by: the Sun */
@@ -39,75 +46,110 @@ export function createDeepUI({ world, sound, fine, reduced }) {
     const rings = [[...S(1).slice(0, 1), win, ...S(1).slice(1), ...S(5)], [...S(0), ...S(2)], [...S(3), ...S(4)]];
     const box = document.createElement('div'); box.className = 'l-deep-w l-deep-sun'; root.append(box);
     const items = [];
+    const ringScale = [1, .93, .87];
     rings.forEach((list, r) => list.forEach((o, k) => {
+      // each mark is the organization's own logo, lit by the Sun: warm on the side that faces it, cooler away from it
       const el = document.createElement('div'); el.className = 'l-orb' + (o.lead ? ' is-lead' : '');
-      el.innerHTML = `<span class="l-orb-p"><img alt="" decoding="async" src="${o.logo}"></span>${o.lead ? '<span class="l-orb-k">Most recent work</span>' : ''}`;
+      el.innerHTML = `<span class="l-orb-m" style="--logo: url('${new URL(o.logo, location.href).href}')"></span>${o.lead ? '<span class="l-orb-k">Most recent work</span>' : ''}`;
+      const m = el.firstChild, img = new Image();
+      img.onload = () => {
+        const ar = img.naturalWidth / img.naturalHeight;
+        // optically even: a square mark stands taller than a long wordmark
+        const h = (o.lead ? 50 : 33 * clamp(Math.sqrt(3.2 / ar), .82, 1.7)) * ringScale[r] * (innerWidth < 600 ? .56 : 1);
+        m.style.height = `${h.toFixed(1)}px`; m.style.width = `${(h * ar).toFixed(1)}px`; lay = '';
+      };
+      img.src = o.logo;
       box.append(el);
-      items.push({ o, r, k, n: list.length, el, th: 0, p: {}, hov: 0 });
+      items.push({ o, r, k, el, m, th: Math.PI / 2, p: {}, hov: 0, em: 0, order: 0, ang: -1 });
     }));
+    // the order they come out of the Sun: from the apex outward, the nearest orbit first
+    items.forEach((it) => { it.order = it.r * .22 + Math.abs(it.th - Math.PI / 2) * .5; });
     const card = document.createElement('div'); card.className = 'l-orb-card'; box.append(card);
-    let lay = '', hover = null, sectorOn = -1;
-    // the visible arc of each orbit, from where the Sun sits on screen: plaques spread evenly along it
+    let lay = '', hover = null, sectorOn = -1, cardFor = null;
+    // the visible arc of each orbit, from where the Sun sits on screen: the marks spread evenly along it
     function arrange(L) {
-      const key = `${W}x${H}:${items.reduce((a, it) => a + it.el.offsetWidth, 0)}`; if (lay === key) return; lay = key;
-      const pr = panelR() + 40, top = 100, right = W - 24;
+      const key = `${W}x${H}:${items.reduce((a, it) => a + it.m.offsetWidth, 0)}`; if (lay === key) return; lay = key;
+      const portrait = W / H < .9, pr = portrait ? 46 : panelR() + 40, top = portrait ? 70 : 104, right = W - (portrait ? 46 : 28);
+      const bottom = portrait ? Math.min(H - 60, (panel.getBoundingClientRect().top || H * .55) - 30) : H - 60;
       rings.forEach((list, r) => {
         const rad = L.rS * L.rings[r];
-        let a0 = null, a1 = null;
-        for (let th = Math.PI; th >= 0; th -= .002) {
-          const x = L.centre.x + rad * Math.cos(th), y = L.centre.y - rad * Math.sin(th);
-          const ok = x > pr && x < right && y > top && y < H - 60;
-          if (ok) { if (a0 === null) a0 = th; a1 = th; }
+        // the longest run of this orbit that lies in the open part of the screen
+        let best = null, run = null;
+        for (let k = 0; k <= 1440; k++) {
+          const th = k / 1440 * Math.PI * 2, x = L.centre.x + rad * Math.cos(th), y = L.centre.y - rad * Math.sin(th);
+          if (x > pr && x < right && y > top && y < bottom) { run ||= [th, th]; run[1] = th; if (!best || run[1] - run[0] > best[1] - best[0]) best = [...run]; } else run = null;
         }
-        if (a0 === null) return;
-        // spread by the plaques' own widths, with equal space between them
-        const its = items.filter((it) => it.r === r), lead = its.findIndex((it) => it.o.lead);
-        const w = (it) => it.el.offsetWidth || 120;
-        const spread = (list, s0, s1) => {               // arc lengths in px, s0 < s1, measured from a0 toward a1
-          const sum = list.reduce((a, it) => a + w(it), 0), gap = Math.max(10, (s1 - s0 - sum) / (list.length + 1));
-          let s = s0 + gap;
-          for (const it of list) { it.th = a0 - (s + w(it) / 2) / rad; s += w(it) + gap; }
+        if (!best) return;
+        const [s0, s1] = best, len = (s1 - s0) * rad, apex = portrait ? 1.5 * Math.PI : Math.PI / 2;
+        const its = items.filter((it) => it.r === r), li = its.findIndex((it) => it.o.lead);
+        const w = (it) => (it.m.offsetWidth || 110) + 8;
+        // along the arc from its far end (left on screen), with equal space between the marks
+        const spread = (list, a, b) => {
+          const sum = list.reduce((x, it) => x + w(it), 0), gap = Math.max(10, (b - a - sum) / (list.length + 1));
+          let d = a + gap;
+          for (const it of list) { it.th = (portrait ? s0 + (d + w(it) / 2) / rad : s1 - (d + w(it) / 2) / rad); d += w(it) + gap; }
         };
-        const len = (a0 - a1) * rad;
-        if (lead >= 0) {
-          // Winmill at the apex, the others either side of it
-          const apex = (a0 - Math.PI / 2) * rad, half = w(its[lead]) / 2 + 12;
-          its[lead].th = Math.PI / 2;
-          spread(its.slice(0, lead), 0, apex - half); spread(its.slice(lead + 1), apex + half, len);
+        if (li >= 0) {
+          const ap = Math.max(s0, Math.min(s1, apex)), at = (portrait ? ap - s0 : s1 - ap) * rad, half = w(its[li]) / 2 + 16;
+          its[li].th = ap;
+          spread(its.slice(0, li), 0, at - half); spread(its.slice(li + 1), at + half, len);
         } else spread(its, 0, len);
       });
+      items.forEach((it) => { it.order = it.r * .22 + Math.abs(it.th - (W / H < .9 ? 1.5 * Math.PI : Math.PI / 2)) * .5; });
     }
     function show(it) {
       hover = it;
-      const sec = it.o.sector >= 0 ? sectors[it.o.sector].name : 'Technology services';
-      card.innerHTML = `<b>${it.o.name}</b><span>${it.o.field}</span><i>${it.o.lead ? 'Most recent work' : sec}</i>`;
+      if (cardFor !== it) {
+        cardFor = it;
+        const sec = it.o.sector >= 0 ? sectors[it.o.sector].name : 'Technology services';
+        card.innerHTML = `<b>${it.o.name}</b><span>${it.o.field}</span><i>${sec}</i>`;
+      }
       play('marker', it.p.x || W * .6, Math.max(0, it.o.sector));
-      const sun = deepWorld('sun'); sun?.flare?.(.35);
     }
     for (const it of items) {
       it.el.addEventListener('pointerenter', () => show(it));
       it.el.addEventListener('pointerleave', () => { if (hover === it) hover = null; });
     }
-    // the panel's fields light their orbit plaques
+    // the panel's fields light their marks
     sectors.forEach((s) => { const b = $('button', s.li); b?.addEventListener('pointerenter', () => { sectorOn = s.i; }); b?.addEventListener('pointerleave', () => { sectorOn = -1; }); b?.addEventListener('focus', () => { sectorOn = s.i; }); b?.addEventListener('blur', () => { sectorOn = -1; }); });
+    const ease = (k) => 1 - Math.pow(1 - k, 3);
     return {
       box,
       frame(dt) {
         const sun = deepWorld('sun'); if (!sun) return;
         const L = sun.layout({ W, H, fov: W / H < 1 ? 40 * (1 + .75 * (1 - W / H)) : 40 }); arrange(L);
+        // how far the chapter has arrived: the marks rise out of the Sun as the flight ends, and sink back as it leaves
+        const pres = presence('trusted', 'toTrusted', 'toReviews');
+        sun.state.show = clamp(pres * 1.4, 0, 1);
+        // the Sun's centre on screen, for the light on each mark
+        proj(sun.C, sunP);
+        let anyHov = 0;
         for (const it of items) {
           sun.slot(it.r, it.th, V2); proj(V2, it.p);
-          const want = hover === it ? 1 : 0; it.hov += (want - it.hov) * Math.min(1, dt * 10);
-          const dim = (hover && hover !== it) || (sectorOn >= 0 && it.o.sector !== sectorOn && !it.o.lead) ? .45 : 1;
-          const lit = sectorOn >= 0 && it.o.sector === sectorOn ? 1 : 0;
-          it.el.style.transform = `translate3d(${it.p.x.toFixed(1)}px, ${it.p.y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${(1 + .18 * it.hov).toFixed(3)})`;
-          it.el.style.opacity = it.p.ok ? dim : 0;
-          it.el.classList.toggle('is-on', it.hov > .5 || lit > 0);
+          const em = reduced ? pres : ease(clamp((pres - it.order * .55) / .45, 0, 1)); it.em = em;
+          const want = hover === it ? 1 : 0; it.hov += (want - it.hov) * Math.min(1, dt * 9); anyHov = Math.max(anyHov, it.hov);
+          // rising out of the limb along the line from the Sun's centre
+          const dx = it.p.x - sunP.x, dy = it.p.y - sunP.y, d = Math.hypot(dx, dy) || 1, rise = (1 - em) * (d - L.rS);
+          const x = it.p.x - dx / d * rise, y = it.p.y - dy / d * rise;
+          const others = (hover && hover !== it) || (sectorOn >= 0 && it.o.sector !== sectorOn && !it.o.lead);
+          const lit = it.hov > .5 || (sectorOn >= 0 && it.o.sector === sectorOn);
+          it.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${((.55 + .45 * em) * (1 + .22 * it.hov) * (others ? .97 : 1)).toFixed(3)})`;
+          it.el.style.opacity = it.p.ok ? (em * (others ? .4 : 1)).toFixed(3) : 0;
+          it.el.style.setProperty('--blur', `${((1 - em) * 6 + (others && hover ? 1.2 : 0)).toFixed(2)}px`);
+          // the light comes from the Sun: the gradient runs away from it
+          const ang = Math.round(Math.atan2(dx, -dy) * 180 / Math.PI);
+          if (ang !== it.ang) { it.ang = ang; it.m.style.setProperty('--sun', `${ang}deg`); }
+          it.el.classList.toggle('is-on', lit);
+          it.el.style.pointerEvents = em > .9 ? 'auto' : 'none';
         }
         if (hover) {
-          // the card hangs just below the plaque, kept on screen
-          const p = hover.p, cw = card.offsetWidth || 220, x = clamp(p.x, panelR() + cw / 2 + 12, W - cw / 2 - 12);
-          card.style.transform = `translate3d(${x.toFixed(1)}px, ${(p.y + hover.el.offsetHeight / 2 * 1.18 + 12).toFixed(1)}px, 0) translate(-50%, 0)`;
+          // the card hangs outward from the mark, away from the Sun, on the dark side
+          const p = hover.p, dx = p.x - sunP.x, dy = p.y - sunP.y, d = Math.hypot(dx, dy) || 1;
+          const half = hover.m.offsetHeight * .5 * 1.22, cw = card.offsetWidth || 220, chh = card.offsetHeight || 70;
+          let cx = p.x + dx / d * 20, cy = W / H < .9 ? p.y + half + 14 : p.y - half - 14 - chh;
+          if (cy < 84) cy = p.y + half + (hover.o.lead ? 30 : 14);
+          cx = clamp(cx, panelR() + cw / 2 + 12, W - cw / 2 - 12);
+          card.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, 0)`;
           card.classList.add('is-on');
           sun.highlight(hover.th, hover.r, 1);
         } else { card.classList.remove('is-on'); sun.highlight(0, 0, 0); }
@@ -135,6 +177,8 @@ export function createDeepUI({ world, sound, fine, reduced }) {
       box,
       frame(dt, t) {
         const g = deepWorld('galaxy'); if (!g) return;
+        const pres = presence('reviews', 'toReviews', 'toEducation', .75); box.style.opacity = pres.toFixed(3); box.style.visibility = pres > .01 ? '' : 'hidden';
+        if (pres < .98) { path.style.opacity = 0; }
         const s = cur(); if (s !== sel) { sel = s; g.select(s, t); } else if (g.state.sel !== s) g.select(s, t);
         labels.forEach((l, i) => {
           proj(g.sources[i], l.p);
@@ -144,7 +188,7 @@ export function createDeepUI({ world, sound, fine, reduced }) {
         });
         // the filament: from the chosen star to the message it sent, which the panel shows
         const msg = $(`#l-msg-${sel}`) || $('.l-msg.is-on', panel), p = labels[sel]?.p;
-        if (msg && p?.ok) {
+        if (msg && p?.ok && pres >= .98) {
           const r = (msg.querySelector('article') || msg).getBoundingClientRect();
           if (r.width > 0) {
             const x1 = r.right + 14, y1 = r.top + Math.min(r.height * .3, 60);
@@ -176,13 +220,16 @@ export function createDeepUI({ world, sound, fine, reduced }) {
       box,
       frame() {
         const o = deepWorld('orbit'); if (!o) return;
+        const pres = presence('education', 'toEducation', 'toChannel', .8); box.style.opacity = pres.toFixed(3); box.style.visibility = pres > .01 ? '' : 'hidden';
         marks.forEach((m, i) => {
           o.anchor(i, V2); proj(V2, m.g);
           const on = o.state.on[i];
           const lift = 70 + 30 * on;
           m.el.style.transform = `translate3d(${m.g.x.toFixed(1)}px, ${m.g.y.toFixed(1)}px, 0)`;
           m.el.style.setProperty('--lift', `${lift.toFixed(0)}px`);
-          m.el.style.opacity = m.g.ok && m.g.y > 200 && m.g.y < H + 40 ? (.35 + .65 * on).toFixed(3) : 0;
+          // on a phone only the landmark being passed is labelled; the others would crowd the sky
+          const port = W / H < .9, vis = m.g.ok && m.g.y > (port ? 250 : 200) && m.g.y < H + 40;
+          m.el.style.opacity = vis ? (port ? Math.max(0, on * 1.4 - .4) : .35 + .65 * on).toFixed(3) : 0;
           m.el.classList.toggle('is-on', on > .5);
         });
       },
@@ -207,6 +254,7 @@ export function createDeepUI({ world, sound, fine, reduced }) {
       box,
       frame() {
         const n = deepWorld('nebula'); if (!n) return;
+        const pres = presence('channel', 'toChannel', 'toLab', .75); box.style.opacity = pres.toFixed(3); box.style.visibility = pres > .01 ? '' : 'hidden';
         scr.forEach((s, i) => {
           const m = n.screens[i].mesh; m.updateMatrixWorld();
           let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, ok = true;

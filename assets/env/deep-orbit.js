@@ -3,7 +3,7 @@
 // the Apennine mountains and Archimedes, one for each course, in the order they were taken. The sun stands seven
 // degrees above the horizon, so every crater rim and mountain throws a long shadow, raymarched over the real heights.
 import * as THREE from 'three';
-import { NOISE } from './deep.js?v=239';
+import { NOISE } from './deep.js?v=257';
 
 const DIR = new URL('./deep/', import.meta.url).href;
 export const MOON_R = 1737.4;
@@ -119,7 +119,9 @@ void main(){
   vec3 n = normalize(d - (east * hx + north * hy) * 1.6);
   float mu0 = max(dot(n, normalize(uSunL)), 0.);
   float alb = texture2D(tA, uv).r;
-  gl_FragColor = vec4(vec3(.018 + .2 * pow(smoothstep(.26, .66, alb), 1.4)) * vec3(1., .97, .93) * mu0 * 9., 1.);
+  // the same light as the detailed terrain: Lambert with a Lommel-Seeliger lift, so the two meet without a seam
+  float mu = max(dot(n, normalize(cameraPosition - vW)), .05), lom = mu0 / (mu0 + mu);
+  gl_FragColor = vec4(vec3(.018 + .2 * pow(smoothstep(.26, .66, alb), 1.4)) * vec3(1., .97, .93) * mu0 * (.75 + .5 * lom) * 4.2, 1.);
 }`;
 
 export async function createOrbit(S) {
@@ -186,7 +188,7 @@ export async function createOrbit(S) {
 
   const state = { focus: -1, on: [0, 0, 0, 0], cur: null, s: 0 };
   return {
-    group, R, heightAt, toW, upAt, MARKS, state,
+    group, R, centre: M0, heightAt, toW, upAt, MARKS, state,
     /** a landmark's anchor in the world, a few km above its rim */
     anchor(i, out = new THREE.Vector3()) { const [lon, lat, r] = MARKS[i]; return out.copy(toW(lon, lat + r / (R * D2R) * .0, 6)); },
     pose(u, ctx, out, view) {
@@ -200,8 +202,12 @@ export async function createOrbit(S) {
       // heading: from this landmark toward the next, on the ground (km east, north)
       let he = (B[0] - A[0]) * cl, hn = B[1] - A[1]; const hl = Math.hypot(he, hn); he /= hl; hn /= hl;
       // the camera stands back and above, a little to the left, so the landmark sits in the open part of the frame
-      const back = 1.45 * rad + 22, side = portrait ? 0 : -.3 * back, alt = .62 * back;
-      const de = -he * back + hn * side, dn = -hn * back - he * side;
+      // each leg has its own move: a sweeping pass that banks, a climb over the Apennines, a turn round Archimedes
+      const arc = Math.sin(Math.PI * f), back = 1.45 * rad + 22;
+      const sideK = i0 === 0 ? .9 * arc : 0, altK = i0 === 1 ? 1.5 * arc : 0, orb = i0 === 2 ? 1.05 * f : 0, bank = i0 === 0 ? .1 * arc : i0 === 2 ? -.06 * arc : 0;
+      const side = (portrait ? 0 : -.3 * back) + sideK * back * (portrait ? .5 : 1), alt = .62 * back * (1 + altK);
+      let de = -he * back + hn * side, dn = -hn * back - he * side;
+      if (orb) { const c = Math.cos(orb), s = Math.sin(orb); [de, dn] = [de * c - dn * s, de * s + dn * c]; }
       const clon = lon + de / (R * cl * D2R), clat = lat + dn / (R * D2R);
       const hT = heightAt(lon, lat);
       out.pos.copy(dirOf(clon, clat).multiplyScalar(R + Math.max(hT, heightAt(clon, clat)) + alt).applyMatrix4(group.matrixWorld));
@@ -218,7 +224,7 @@ export async function createOrbit(S) {
       const rgt = new THREE.Vector3().crossVectors(fw, up).normalize();
       const look = fw.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(up, -Math.sin(pitch)).addScaledVector(rgt, ctx.look2.x * .05).addScaledVector(up, ctx.look2.y * .035).normalize();
       out.tgt.copy(out.pos).addScaledVector(look, 100);
-      out.up = up;
+      out.up = bank ? up.clone().applyAxisAngle(look, bank) : up;
       view.fov = 40; view.near = .05; view.far = 6000; view.dof = 0; view.exposure = .95; view.sat = .1; view.bloom = .02; view.bloomT = 2;
       return out;
     },

@@ -148,10 +148,10 @@ void main(){
   S.key = key; S.fill = fill; S.skyU = skyU; S.starU = starU;
 
   const builders = {
-    sun: () => import('./deep-sun.js?v=239').then((m) => m.createSun(S)),
-    galaxy: () => import('./deep-galaxy.js?v=239').then((m) => m.createGalaxy(S)),
-    orbit: () => import('./deep-orbit.js?v=239').then((m) => m.createOrbit(S)),
-    nebula: () => import('./deep-nebula.js?v=239').then((m) => m.createNebula(S)),
+    sun: () => import('./deep-sun.js?v=257').then((m) => m.createSun(S)),
+    galaxy: () => import('./deep-galaxy.js?v=257').then((m) => m.createGalaxy(S)),
+    orbit: () => import('./deep-orbit.js?v=257').then((m) => m.createOrbit(S)),
+    nebula: () => import('./deep-nebula.js?v=257').then((m) => m.createNebula(S)),
   };
   async function ensure(name) {
     if (S.worlds[name]) return S.worlds[name];
@@ -172,10 +172,145 @@ void main(){
   }
   S.frame = frame;
 
+  /* flight helpers: a camera frame as a position and an orientation */
+  const V0 = new THREE.Vector3(), M4 = new THREE.Matrix4(), tP = new THREE.Vector3(), tV = new THREE.Vector3(), tQ = new THREE.Quaternion(), rq = new THREE.Quaternion();
+  const sstep = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  const Q = (pos, tgt, up) => new THREE.Quaternion().setFromRotationMatrix(M4.lookAt(pos, tgt, up));
+  const fwdOf = (q) => new THREE.Vector3(0, 0, -1).applyQuaternion(q), upOf = (q) => new THREE.Vector3(0, 1, 0).applyQuaternion(q), rightOf = (q) => new THREE.Vector3(1, 0, 0).applyQuaternion(q);
+  const roll = (q, a) => q.multiply(rq.setFromAxisAngle(new THREE.Vector3(0, 0, 1), a));
+  function frameOf(name, u, ctx) {
+    const o = { pos: new THREE.Vector3(), tgt: new THREE.Vector3(), up: null }, v = {};
+    S.worlds[name].pose(u, ctx, o, v);
+    return { pos: o.pos.clone(), q: Q(o.pos, o.tgt, o.up ? o.up.clone() : new THREE.Vector3(0, 1, 0)), view: v };
+  }
+  function emit(pos, q, out) { out.pos.copy(pos); out.tgt.copy(pos).addScaledVector(fwdOf(q), 100); out.up = upOf(q); }
+  const copyView = (view, v) => { for (const k of ['fov', 'near', 'far', 'dof', 'exposure', 'sat', 'bloom', 'bloomT']) if (v[k] !== undefined) view[k] = v[k]; };
+
   return {
     scene, ensure, worlds: S.worlds, S,
     ready: (name) => !!S.worlds[name],
+    /** let a world go: its geometry, materials and textures are freed; ensure() builds it again when it is needed */
+    release(name) {
+      const w = S.worlds[name]; if (!w) return;
+      scene.remove(w.group);
+      const keep = new Set([S.noise, tGal]);
+      w.group.traverse((o) => {
+        o.geometry?.dispose();
+        for (const m of [o.material].flat().filter(Boolean)) {
+          for (const u of Object.values(m.uniforms || {})) if (u?.value?.isTexture && !keep.has(u.value)) u.value.dispose();
+          for (const k of ['map', 'envMap', 'bumpMap']) if (m[k] && !keep.has(m[k])) m[k].dispose();
+          m.dispose();
+        }
+      });
+      w.dispose?.();
+      delete S.worlds[name]; delete S.loading[name];
+    },
     pose(name, u, ctx, out, view) { return S.worlds[name]?.pose(u, ctx, out, view); },
+    /** the flights between worlds. One camera: its heading turns continuously from one place's view to the next, and it
+        only changes place at the height of the speed, when nothing near is in view and the shared sky looks the same
+        from both. Each flight moves in its own way. Returns the world to draw, or null while the lunar scene has it. */
+    flight(id, e, ctx, out, view) {
+      const W = S.worlds;
+      const go = (a, b) => (W[a] ? a : null) && (W[b] ? b : a);
+      if (id === 'toReviews') {                        // the Sun → the Milky Way: escape, rising off the limb
+        if (!W.sun) return null;
+        const A = frameOf('sun', 1, ctx), sun = W.sun, R = sun.R, B0 = sun.basis;
+        const to = W.galaxy ? frameOf('galaxy', 0, ctx) : null, H = to ? fwdOf(to.q) : B0.u.clone();
+        const qH = Q(V0, H, to ? upOf(to.q) : B0.u);
+        if (e < .5 || !to) {
+          const a = Math.min(1, e / .5), k = Math.pow(a, 2.2);
+          // up and away: the horizon falls, the Sun drops beneath the frame, the head lifts toward the galaxy's core
+          tP.copy(A.pos).addScaledVector(B0.u, R * (.04 * a + 1.6 * k)).addScaledVector(B0.f, -R * .5 * k).addScaledVector(H, R * 5 * Math.pow(a, 3.2));
+          tQ.slerpQuaternions(A.q, qH, sstep(.08, .9, a));
+          emit(tP, tQ, out); copyView(view, A.view);
+          view.exposure = A.view.exposure * (1 + 2.2 * sstep(.25, 1, a)); view.bloom = A.view.bloom * (1 - .5 * a);
+          view.warp = .95 * Math.pow(a, 2.6); view.heat = 1 - a;
+          return 'sun';
+        }
+        const b = (e - .5) / .5, d = 52000 * Math.pow(1 - b, 2.4);
+        // in among the stars of the disc, slowing as the galaxy's clouds come up around the camera
+        tP.copy(to.pos).addScaledVector(H, -d);
+        tQ.slerpQuaternions(qH, to.q, sstep(0, 1, b));
+        emit(tP, tQ, out); copyView(view, to.view);
+        view.warp = .95 * Math.pow(1 - b, 2.2);
+        return 'galaxy';
+      }
+      if (id === 'toEducation') {                      // the Milky Way → the Moon: a spiral down to a world below
+        if (!W.galaxy) return null;
+        const A = frameOf('galaxy', 1, ctx), to = W.orbit ? frameOf('orbit', 0, ctx) : null;
+        const M = W.orbit, down = to ? to.pos.clone().sub(M.centre).normalize().negate() : fwdOf(A.q);
+        const qH = Q(V0, down, to ? fwdOf(to.q) : upOf(A.q));
+        if (e < .5 || !to) {
+          const a = Math.min(1, e / .5), fA = fwdOf(A.q);
+          tP.copy(A.pos).addScaledVector(fA, 26000 * Math.pow(a, 2.4));
+          tQ.slerpQuaternions(A.q, qH, sstep(.15, 1, a));
+          roll(tQ, Math.sin(Math.PI * a) * .45);              // banking into the turn
+          emit(tP, tQ, out); copyView(view, A.view);
+          view.warp = .9 * Math.pow(a, 2.4);
+          return 'galaxy';
+        }
+        const b = (e - .5) / .5, R = M.R;
+        // the Moon grows from a disc to a world, then the camera levels out over it and the horizon rises into view
+        const hRest = to.pos.distanceTo(M.centre) - R, h = Math.exp(Math.log(14000) + (Math.log(hRest) - Math.log(14000)) * (1 - Math.pow(1 - b, 2.6)));
+        const dir = to.pos.clone().sub(M.centre).normalize();
+        tP.copy(M.centre).addScaledVector(dir, R + h);
+        to.view.far = Math.max(to.view.far, (h + R * 2) * 1.2); to.view.near = Math.max(to.view.near, h * .0008);
+        tQ.slerpQuaternions(qH, to.q, sstep(.5, 1, b));
+        roll(tQ, Math.sin(Math.PI * Math.min(1, b * 1.4)) * -.25 * (1 - b));
+        emit(tP, tQ, out); copyView(view, to.view);
+        view.exposure = to.view.exposure * (1 + .6 * Math.pow(1 - b, 2));
+        view.warp = .9 * Math.pow(1 - b, 3);
+        return 'orbit';
+      }
+      if (id === 'toChannel') {                        // the Moon → the nebula: an ascent, the horizon curving away below
+        if (!W.orbit) return null;
+        const A = frameOf('orbit', 1, ctx), to = W.nebula ? frameOf('nebula', 0, ctx) : null, M = W.orbit;
+        const H = to ? fwdOf(to.q) : upOf(A.q), qH = Q(V0, H, to ? upOf(to.q) : fwdOf(A.q));
+        if (e < .5 || !to) {
+          const a = Math.min(1, e / .5), upA = A.pos.clone().sub(M.centre).normalize(), fA = fwdOf(A.q);
+          tP.copy(A.pos).addScaledVector(upA, 9000 * Math.pow(a, 2.3)).addScaledVector(fA, 1400 * a * a);
+          const hh = tP.distanceTo(M.centre) - M.R; A.view.far = Math.max(A.view.far, (hh + M.R * 2) * 1.2); A.view.near = Math.max(A.view.near, hh * .0008);
+          tQ.slerpQuaternions(A.q, qH, sstep(.1, .95, a));
+          emit(tP, tQ, out); copyView(view, A.view);
+          view.warp = .9 * Math.pow(a, 2.8);
+          return 'orbit';
+        }
+        const b = (e - .5) / .5, nR = rightOf(to.q);
+        // into the nebula's light from far off, sweeping in on a long curve
+        tP.copy(to.pos).addScaledVector(H, -18000 * Math.pow(1 - b, 2.2)).addScaledVector(nR, 4200 * Math.pow(1 - b, 2) * Math.sin(Math.PI * (1 - b) * .8));
+        tQ.slerpQuaternions(qH, to.q, sstep(0, 1, b));
+        emit(tP, tQ, out); copyView(view, to.view);
+        view.exposure = to.view.exposure * (1 + 1.2 * Math.pow(1 - b, 3));
+        view.warp = .9 * Math.pow(1 - b, 2.4);
+        return 'nebula';
+      }
+      if (id === 'toLab') {                            // the nebula → home: into the light of the cliffs, out at the station
+        if (!W.nebula || e >= .45) return null;
+        const A = frameOf('nebula', 1, ctx), a = Math.min(1, e / .45), fA = fwdOf(A.q);
+        tP.copy(A.pos).addScaledVector(fA, 7000 * Math.pow(a, 2.3)).addScaledVector(upOf(A.q), 600 * a * a);
+        tQ.copy(A.q); emit(tP, tQ, out); copyView(view, A.view);
+        view.exposure = A.view.exposure * (1 + 7 * Math.pow(a, 3));
+        view.bloom = A.view.bloom * (1 + 3 * a);
+        view.warp = .8 * Math.pow(a, 2.2);
+        return 'nebula';
+      }
+      if (id === 'toTrusted') {                        // Earth → the Sun: out of its glare, the Sun grows to a horizon
+        if (!W.sun || e < .42) return null;
+        const sun = W.sun, R = sun.R, to = frameOf('sun', 0, ctx), b = Math.max(0, (e - .42) / .58);
+        const dirRest = to.pos.clone().sub(sun.C), Drest = dirRest.length(); dirRest.normalize();
+        const back = S.sunAxis ? S.sunAxis.clone().negate() : dirRest;          // where the camera met the Sun's light
+        const eb = 1 - Math.pow(1 - b, 2.4), D = Math.exp(Math.log(90 * R) + (Math.log(Drest) - Math.log(90 * R)) * eb);
+        tV.copy(back).lerp(dirRest, sstep(.35, 1, b)).normalize();
+        tP.copy(sun.C).addScaledVector(tV, D);
+        const q0 = Q(tP, sun.C, upOf(to.q));
+        tQ.slerpQuaternions(q0, to.q, sstep(.3, 1, b));
+        emit(tP, tQ, out); copyView(view, to.view);
+        view.exposure = to.view.exposure * (1 + 1.2 * Math.pow(1 - b, 3)); view.bloom = to.view.bloom + .6 * Math.pow(1 - b, 2); view.bloomT = 1.6;
+        view.warp = .7 * Math.pow(1 - b, 2.5); view.heat = b;
+        return 'sun';
+      }
+      return null;
+    },
     /** which worlds are drawn, and how the sky looks: called once per frame before rendering */
     update(dt, t, state) {
       const { camera, show = [], pointer } = state;

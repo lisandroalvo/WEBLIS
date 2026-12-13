@@ -370,6 +370,30 @@ class Sound {
         this.#hold(.3);
         break;
       }
+      case 'voyage': {                                                // a flight between the deep chapters, each with its own voice
+        if (!this.#ok('travel', 1200)) break;
+        const V = { toTrusted: [180, 2600, 26, 33, 'bandpass', 3.6], toReviews: [900, 5200, 45, 52, 'highpass', 3.4], toEducation: [1800, 240, 36, 29, 'lowpass', 3.2], toChannel: [320, 1900, 31, 43, 'bandpass', 3.4], toLab: [2200, 300, 38, 31, 'lowpass', 3.6] }[o.k];
+        if (!V) break;
+        const back = !!o.back, [f0, f1, m0, m1, type, d] = back ? [V[1], V[0], V[3], V[2], V[4], V[5] * .8] : V;
+        const c = this.ctx, t = c.currentTime;
+        const s = c.createBufferSource(), bf = c.createBiquadFilter(), g = this.#out('trans', 0, .55);
+        s.buffer = this.noise; s.loop = true; bf.type = type; bf.Q.value = type === 'bandpass' ? 1.1 : .4;
+        bf.frequency.setValueAtTime(f0, t); bf.frequency.exponentialRampToValueAtTime(f1, t + d);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.045, t + d * .5); g.gain.linearRampToValueAtTime(0, t + d);
+        s.connect(bf).connect(g); s.start(t); s.stop(t + d + .05);
+        // a low voice under it, and for the galaxy and the nebula a second, a fifth above, detuned a little
+        const voices = o.k === 'toReviews' || o.k === 'toChannel' ? [[0, 0], [7, 4]] : [[0, 0]];
+        for (const [iv, det] of voices) {
+          const o1 = c.createOscillator(), og = this.#out('trans', 0, .45); o1.detune.value = det;
+          o1.frequency.setValueAtTime(midi(m0 + iv), t); o1.frequency.exponentialRampToValueAtTime(midi(m1 + iv), t + d);
+          og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(iv ? .025 : .06, t + d * .55); og.gain.linearRampToValueAtTime(0, t + d);
+          o1.connect(og); o1.start(t); o1.stop(t + d + .05);
+        }
+        // arriving home: one soft chime as the station comes out of the light
+        if (o.k === 'toLab' && !back) this.#bell(1318.5, { gain: .012, dur: 1.6, send: .4, bus: 'trans', at: d * .8, partial: 2.01, pa: .1, glide: 1 });
+        this.#hold(d);
+        break;
+      }
       case 'descend': {
         if (!this.#ok(name, 800)) break;
         const c = this.ctx, t = c.currentTime, d = 1.8, g = this.#out('trans', 0, .4);
