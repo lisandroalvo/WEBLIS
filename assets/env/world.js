@@ -3,14 +3,14 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=133';
-import { COMPOSITIONS } from './compositions.js?v=133';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=133';
-import { createField } from './field.js?v=133';
-import { createDust } from './dust.js?v=133';
-import { createPebbles } from './pebbles.js?v=133';
-import { createEarth } from './earth.js?v=133';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=133';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=137';
+import { COMPOSITIONS } from './compositions.js?v=137';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=137';
+import { createField } from './field.js?v=137';
+import { createDust } from './dust.js?v=137';
+import { createPebbles } from './pebbles.js?v=137';
+import { createEarth } from './earth.js?v=137';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=137';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -458,7 +458,7 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=133');
+        const { createAstronaut } = await import('./astronaut.js?v=137');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -469,7 +469,7 @@ export async function createWorld(canvas, opts = {}) {
         await warm(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=133');
+      const mod = await import('./station.js?v=137');
       if (!places.metals) places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex));
       if (name === 'station') {
         const s = mod.createStation(places.metals, { sunDir });
@@ -569,7 +569,7 @@ export async function createWorld(canvas, opts = {}) {
     const d = Math.exp(Math.log(70) + (Math.log(portrait ? 2.9 : 2.35) - Math.log(70)) * e) * (1 - .08 * dwell);
     const az = .85 * (1 - e) + .05 - .05 * dwell + st.look2.x * .07 * e, el = .24 * (1 - e) + .03 + st.look2.y * .04 * e;
     const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).transformDirection(aF.matrixWorld);
-    if (places.astro) places.astro.helmetWorld(helmetW); else helmetW.copy(L(aF, 0, 1.725, .03));
+    if (places.astro) places.astro.helmetWorld(helmetW); else helmetW.copy(L(aF, 0, 1.714, .03));
     const body = L(aF, 0, 1.0, 0);
     const w = sstep(6, 1.1, d);
     const centre = body.clone().lerp(helmetW, w);
@@ -607,7 +607,7 @@ export async function createWorld(canvas, opts = {}) {
   /* Earth: over the astronaut's shoulder, the planet fills the sky; the globe sits right of the words */
   const eRt = new THREE.Vector3(), eUp = new THREE.Vector3();
   function earthPose(u, out) {
-    if (places.astro) places.astro.helmetWorld(helmetW); else helmetW.copy(L(aF, 0, 1.725, .03));
+    if (places.astro) places.astro.helmetWorld(helmetW); else helmetW.copy(L(aF, 0, 1.714, .03));
     const portrait = camera.aspect < .9;
     eRt.crossVectors(planetW, up).normalize(); eUp.crossVectors(eRt, planetW).normalize();
     const back = 3.2 + u * .35;

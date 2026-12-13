@@ -1,10 +1,10 @@
-// The astronaut: NASA's Z-2 suit (NASA 3D Resources; NASA logos removed), anonymous behind a mirrored visor.
-// The suit's own visor is cut away and replaced by a gold-coated mirror that reflects the real surroundings: the sun,
+// The astronaut: NASA's Extravehicular Mobility Unit (NASA 3D Resources; insignia patch removed), anonymous behind a
+// mirrored visor. The model's opaque visor is removed and replaced by a gold-coated mirror that reflects the real surroundings: the sun,
 // the planet, the stars and the station nearby. As the camera arrives its coating warms and the reflections sharpen.
 import * as THREE from 'three';
 
-const HELMET = new THREE.Vector3(0, 1.725, .03);     // helmet centre, suit-local (metres; feet at 0, facing +z)
-const VISOR_R = .236;
+const HELMET = new THREE.Vector3(0, 1.714, .03);     // helmet centre, suit-local (metres; feet at 0, facing +z); read from the asset
+let VISOR_R = .235;
 
 const SUIT_HEAD = `varying vec3 vLoc; varying vec3 vLocN;`;
 /* the cloth, close up: a ripstop grid of heavier threads over a fine twill, projected along the surface's own axes
@@ -23,6 +23,13 @@ float fabric(vec3 p, vec3 n){
   vec3 w = pow(abs(n), vec3(6.)); w /= dot(w, vec3(1.));
   vec3 q = p * 150.;
   return weave(q.yz) * w.x + weave(q.xz) * w.y + weave(q.xy) * w.z;
+}
+// a height gradient applied to the shading normal (three's perturbNormalArb, which exists only with a bump map)
+vec3 bumpN(vec3 surf_pos, vec3 surf_norm, vec2 dHdxy, float faceDir){
+  vec3 sx = normalize(dFdx(surf_pos)), sy = normalize(dFdy(surf_pos));
+  vec3 r1 = cross(sy, surf_norm), r2 = cross(surf_norm, sx);
+  float det = dot(sx, r1) * faceDir;
+  return normalize(abs(det) * surf_norm - sign(det) * (dHdxy.x * r1 + dHdxy.y * r2));
 }`;
 const VISOR_VS = `
 varying vec3 vN; varying vec3 vP; varying vec3 vL; varying vec3 vCamL;
@@ -226,25 +233,29 @@ void main(){
 }`;
 
 export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir }) {
-    const T = (n, s) => tex(`${DIR}astronaut/${n}.webp`, s).then((t) => { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; });
-  const [sb, col, bump, spec] = await Promise.all([
-    fetchBin(`${DIR}astronaut/suit.bin`), T('color', true), T('bump'), T('spec'),
-  ]);
+  const T = (n, s) => tex(`${DIR}astronaut/${n}.webp`, s).then((t) => { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; });
+  const [sb, flag, label] = await Promise.all([fetchBin(`${DIR}astronaut/emu.bin`), T('emu-flag', true), T('emu-label', true)]);
 
-  /* ---- the suit ---- */
-  const h = new Float32Array(sb, 0, 8), nv = h[0], ni = h[1], lo = h.slice(2, 5), hi = h.slice(5, 8);
-  let o = 32;
-  const Q = new Uint16Array(sb, o, nv * 3); o += nv * 6;
-  const N8 = new Int8Array(sb, o, nv * 3); o += nv * 3; o += (4 - (o % 4)) % 4;
-  const UV = new Uint16Array(sb, o, nv * 2); o += nv * 4;
-  const I = nv > 65535 ? new Uint32Array(sb, o, ni) : new Uint16Array(sb, o, ni);
-  const P = new Float32Array(nv * 3), Nn = new Float32Array(nv * 3), U2 = new Float32Array(nv * 2);
-  for (let i = 0; i < nv * 3; i++) { const k = i % 3; P[i] = lo[k] + Q[i] / 65535 * (hi[k] - lo[k]); Nn[i] = N8[i] / 127; }
-  for (let i = 0; i < nv * 2; i++) U2[i] = UV[i] / 65535;
+  /* ---- the suit (see tools/astronaut-emu.mjs for the format) ---- */
+  const h = new Float32Array(sb, 0, 16), nv = h[0], ni = h[1], lo = h.slice(2, 5), hi = h.slice(5, 8);
+  HELMET.set(h[8], h[9], h[10]); VISOR_R = h[11];
+  let o = 64;
+  const Q = new Uint16Array(sb, o, nv * 3); o += nv * 6; o += (4 - (o % 4)) % 4;
+  const NK = new Int8Array(sb, o, nv * 4); o += nv * 4;
+  const AOq = new Uint8Array(sb, o, nv); o += Math.ceil(nv / 4) * 4;
+  const UVq = new Uint16Array(sb, o, nv * 2); o += nv * 4;
+  const I = new Uint32Array(sb, o, ni);
+  const P = new Float32Array(nv * 3), Nn = new Float32Array(nv * 3), U2 = new Float32Array(nv * 2), KD = new Float32Array(nv), AO = new Float32Array(nv);
+  for (let i = 0; i < nv; i++) {
+    for (let k = 0; k < 3; k++) { P[i*3+k] = lo[k] + Q[i*3+k] / 65535 * (hi[k] - lo[k]); Nn[i*3+k] = NK[i*4+k] / 127; }
+    KD[i] = NK[i*4+3]; AO[i] = AOq[i] / 255; U2[i*2] = UVq[i*2] / 65535; U2[i*2+1] = UVq[i*2+1] / 65535;
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(P, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(U2, 2));
+  g.setAttribute('uvd', new THREE.BufferAttribute(U2, 2));
+  g.setAttribute('kind', new THREE.BufferAttribute(KD, 1));
+  g.setAttribute('ao', new THREE.BufferAttribute(AO, 1));
   g.setIndex(new THREE.BufferAttribute(I, 1));
   g.computeBoundingSphere();
 
@@ -252,53 +263,72 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
     uReveal: { value: 0 }, uTint: { value: 1 }, uTime: { value: 0 },
     uSun: { value: sunDir }, uPlanet: { value: planetDir },
     uStation: { value: new THREE.Vector3(1, 0, 0) }, uStUp: { value: new THREE.Vector3(0, 1, 0) }, uStSize: { value: .2 },
-    uR: { value: VISOR_R }, uPlanetSize: { value: .46 }, tSpec: { value: spec },
+    uR: { value: VISOR_R }, uPlanetSize: { value: .46 },
     uGlow: { value: new THREE.Vector3() },
     uMix: { value: new THREE.Vector3() }, uLook: { value: new THREE.Vector2() },
   };
-  const suitMat = new THREE.MeshStandardMaterial({ map: col, bumpMap: bump, bumpScale: 2.2, roughness: .85, metalness: 0, side: THREE.DoubleSide, color: 0xf4f2ee });
+  /* one material for the whole suit; each vertex says what it is made of:
+     0 cloth (the white outer layer), 1 hard parts (the chest control module, fittings, rings), 2 the red identification stripes,
+     3 hoses, 4 the helmet's dark interior, 5 lamp housings, 6 lamp lenses, 7 lamp reflectors, 8 the control module's dial label, 9 the flag */
+  const suitMat = new THREE.MeshStandardMaterial({ roughness: .85, metalness: 0, side: THREE.DoubleSide, color: 0xffffff });
   suitMat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { tSpec: U.tSpec, uReveal: U.uReveal, uGlow: U.uGlow });
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${SUIT_HEAD}`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoc = position; vLocN = normal;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SUIT_HEAD}\n${FABRIC}\nuniform sampler2D tSpec; uniform float uReveal; uniform vec3 uGlow;`)
+    Object.assign(s.uniforms, { uReveal: U.uReveal, uGlow: U.uGlow, tFlag: { value: flag }, tLabel: { value: label } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${SUIT_HEAD}\nattribute float kind; attribute float ao; attribute vec2 uvd; varying float vKind; varying float vAO; varying vec2 vUv0;`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLoc = position; vLocN = normal; vKind = kind; vAO = ao; vUv0 = uvd;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${SUIT_HEAD}\n${FABRIC}\nuniform float uReveal; uniform vec3 uGlow; uniform sampler2D tFlag, tLabel; varying float vKind; varying float vAO; varying vec2 vUv0;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-        // the suit's opaque visor is replaced by real glass
-        float lumv = dot(diffuseColor.rgb, vec3(.3333));
-        if (lumv < .03 && vLoc.y > 1.5 && vLoc.z > -.03 && abs(vLoc.x) < .3) discard;
-        bool inner = !gl_FrontFacing && vLoc.y > 1.42;
-        if (inner) diffuseColor.rgb = vec3(.022, .021, .02);
-        else { float lw = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
-          vec3 cl = mix(vec3(lw), diffuseColor.rgb, .4);
-          // clean, bright cloth as on a flown suit: the texture keeps its seams, rings and folds, not its grime
-          diffuseColor.rgb = mix(cl, vec3(.89, .88, .86), .78 * smoothstep(.03, .32, lw)); }`)
-      .replace('#include <roughnessmap_fragment>', `
-        float specK = texture2D(tSpec, vMapUv).r;
-        // worn cloth is not uniformly matte: handling polishes some areas, dust dulls others
+        int K = int(vKind + .5);
+        bool cloth = K == 0;
         float grime = fn3(vLoc * 38.) * .6 + fn3(vLoc * 110.) * .4;
-        float roughnessFactor = clamp(mix(.95, .42, specK) * (.9 + .2 * grime), .3, 1.);
-        // cavities between folds and seams hold less light
-        float cav = texture2D(bumpMap, vMapUv).r;
-        diffuseColor.rgb *= mix(.78, 1.04, smoothstep(.18, .62, cav)) * (.98 + .04 * grime);`)
+        float rough = .85, metal = 0.;
+        vec3 base = vec3(.86, .855, .84);
+        if (K == 1) { base = vec3(.6, .61, .62); rough = .42; metal = .15; }
+        else if (K == 2) { base = vec3(.5, .045, .05); rough = .8; }
+        else if (K == 3) { base = vec3(.36, .24, .12); rough = .55; }
+        else if (K == 4) { base = vec3(.02); rough = .7; }
+        else if (K == 5) { base = vec3(.74, .74, .72); rough = .4; metal = .25; }
+        else if (K == 6) { base = vec3(.8, .82, .85); rough = .08; metal = .2; }
+        else if (K == 7) { base = vec3(.9); rough = .18; metal = .85; }
+        else if (K == 8) { base = texture2D(tLabel, vUv0).rgb * vec3(.92); rough = .5; }
+        else if (K == 9) { base = texture2D(tFlag, vUv0).rgb * .85; rough = .85; }
+        if (cloth) {
+          // a flown suit's outer layer: bright, with the faintest wear in the creases, never grey
+          base *= .97 + .05 * grime;
+          base = mix(base, base * vec3(.93, .91, .88), (1. - smoothstep(.35, .8, vAO)) * .5);
+        }
+        diffuseColor.rgb = base;
+        bool inner = K == 4;
+        // folds and cavities hold less light: the occlusion baked into the model, deepened a little for direct light too
+        diffuseColor.rgb *= mix(.62, 1., smoothstep(.12, .85, vAO));`)
+      .replace('#include <roughnessmap_fragment>', `
+        float roughnessFactor = clamp(rough * (.92 + .16 * grime), .05, 1.);`)
+      .replace('#include <metalnessmap_fragment>', `
+        float metalnessFactor = metal;`)
+      .replace('#include <aomap_fragment>', `
+        { float ambientOcclusion = mix(.18, 1., smoothstep(.05, .9, vAO));
+          reflectedLight.indirectDiffuse *= ambientOcclusion;
+          reflectedLight.indirectSpecular *= mix(.3, 1., ambientOcclusion); }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        {
+        if (cloth) {
           float px = length(fwidth(vLoc * 150.));
-          float k = (1. - smoothstep(.08, .3, px)) * (1. - smoothstep(.45, .8, specK));
+          float k = 1. - smoothstep(.08, .3, px);
           if (k > .001) {
             float hgt = fabric(vLoc, normalize(vLocN));
-            normal = perturbNormalArb(-vViewPosition, normal, vec2(dFdx(hgt), dFdy(hgt)) * .2 * k, faceDirection);
+            normal = bumpN(-vViewPosition, normal, vec2(dFdx(hgt), dFdy(hgt)) * .2 * k, faceDirection);
           }
         }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        // the helmet's interior light spills onto the inside of the shell
         // the planet's cool light wraps the edges the sun does not reach, so the figure never dissolves into the dark
         { float rim = pow(1. - abs(dot(normal, normalize(vViewPosition))), 3.);
-          totalEmissiveRadiance += diffuseColor.rgb * vec3(.3, .38, .52) * rim * .28; }
-        if (vLoc.y > 1.45) totalEmissiveRadiance += vec3(1., .8, .6) * uReveal * .05 * exp(-pow(length(vLoc - uGlow) / .16, 2.)) * (inner ? 1. : .0);`);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(.3, .38, .52) * rim * .28 * (inner ? 0. : 1.); }
+        // the helmet lamps are lit; the interior catches a little of the light from inside
+        if (K == 6) totalEmissiveRadiance += vec3(1., .94, .86) * .8;
+        if (inner) totalEmissiveRadiance += vec3(1., .8, .6) * uReveal * .05 * exp(-pow(length(vLoc - uGlow) / .16, 2.));`);
   };
   const suit = new THREE.Mesh(g, suitMat);
   suit.castShadow = suit.receiveShadow = true;
   U.uGlow.value.copy(HELMET).add(new THREE.Vector3(0, .02, .02));
+  U.uR.value = VISOR_R;
 
   /* ---- the visor: a gold-coated mirror ---- */
   const vg = new THREE.SphereGeometry(VISOR_R, 64, 48, Math.PI / 2 - .9, 1.8, Math.PI / 2 - .8, 1.6);
@@ -309,47 +339,8 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
   const visor = new THREE.Mesh(vg, visorMat);
   visor.position.copy(HELMET); visor.renderOrder = 5;
 
-  /* ---- the helmet's lights: a housing on each side, two lamps in each, and a small camera, as on EVA helmets ---- */
-  const lamps = new THREE.Group();
-  {
-    const shell = new THREE.MeshStandardMaterial({ color: 0xc9c6bf, roughness: .6, metalness: .1 });
-    const plate = new THREE.MeshStandardMaterial({ color: 0x8d8f93, roughness: .32, metalness: .85 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: .4, metalness: .6 });
-    const lamp = new THREE.MeshStandardMaterial({ emissive: 0xfff1dc, emissiveIntensity: .75, roughness: .15, metalness: .3, color: 0xcfd2d6 });
-    // a box with rounded edges: a subdivided cube pressed onto a rounded core, its normals following the curve
-    const rbox = (w, h, d, r) => {
-      const g = new THREE.BoxGeometry(w, h, d, 5, 5, 5), P = g.attributes.position, Nn = g.attributes.normal;
-      const lim = new THREE.Vector3(w / 2 - r, h / 2 - r, d / 2 - r), v = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
-      for (let i = 0; i < P.count; i++) {
-        v.fromBufferAttribute(P, i); c.copy(v).clamp(n.copy(lim).negate(), lim); n.subVectors(v, c).normalize();
-        P.setXYZ(i, c.x + n.x * r, c.y + n.y * r, c.z + n.z * r); Nn.setXYZ(i, n.x, n.y, n.z);
-      }
-      return g;
-    };
-    const box = (w, h, d, m) => { const o = new THREE.Mesh(rbox(w, h, d, Math.min(w, h, d) * .22), m); o.castShadow = o.receiveShadow = true; return o; };
-    const disc = (r, d, m) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d, 28), m); o.rotation.x = Math.PI / 2; return o; };
-    for (const sgn of [-1, 1]) {
-      const hs = new THREE.Group();
-      const a = 1.16 * sgn, R = VISOR_R - .035;
-      hs.position.set(Math.sin(a) * R, HELMET.y + .07, HELMET.z + Math.cos(a) * R - .015);
-      hs.rotation.y = .7 * sgn; hs.rotation.z = -.1 * sgn;
-      hs.add(box(.056, .104, .062, shell));
-      // the bracket that clamps the housing to the shell
-      const br = box(.05, .026, .05, plate); br.position.set(-.04 * sgn, -.01, -.022); hs.add(br);
-      const face = box(.048, .096, .006, plate); face.position.z = .033; hs.add(face);
-      for (const y of [-.027, .027]) {
-        const ring = disc(.0165, .008, plate); ring.position.set(0, y, .037); hs.add(ring);
-        const l = disc(.0115, .006, lamp); l.position.set(0, y, .041); hs.add(l);
-      }
-      
-      if (sgn > 0) { const cam = box(.04, .034, .05, shell); cam.position.set(0, .078, .005); hs.add(cam);
-        const lens = disc(.011, .01, dark); lens.position.set(0, .078, .033); hs.add(lens); }
-      lamps.add(hs);
-    }
-  }
-
   const body = new THREE.Group();
-  body.add(suit, visor, lamps);
+  body.add(suit, visor);
   const group = new THREE.Group();
   group.add(body);
   // pivot the drift about the chest, not the feet

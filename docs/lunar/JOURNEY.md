@@ -28,7 +28,7 @@ Lengths are in viewport heights of scroll. *Dwell* means the camera barely moves
 - **`world.js`**:
   - The renderer and passes stay as they are.
   - `st.j` replaces the old surface/orbit switch.
-  - Destinations are added lazily: `astronaut.js` (NASA Z-2 suit, mirrored visor), `earth.js`, `station.js` and `relay.js`. They load when the visitor nears them, or at once on a deep link.
+  - Destinations are added lazily: `astronaut.js` (NASA EMU suit, mirrored visor), `earth.js`, `station.js` and `relay.js`. They load when the visitor nears them, or at once on a deep link.
 - **`home.js`**:
   - Maps scroll to `j` with a critically damped follow, so wheel steps feel like camera inertia and never jump.
   - Turns each chapter's text on and off from its local progress.

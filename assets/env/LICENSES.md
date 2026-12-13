@@ -18,7 +18,7 @@ All third-party assets here come from Poly Haven and are released under **CC0 1.
 
 | File(s) | Asset | Source | Terms | Changes |
 |---|---|---|---|---|
-| `astronaut/suit.bin`, `astronaut/color.webp`, `astronaut/bump.webp`, `astronaut/spec.webp` | Z-2 Spacesuit (3D model) | [NASA 3D Resources](https://science.nasa.gov/3d-resources/) | NASA media guidelines: free to use; NASA is credited as the source. Use here does not imply NASA endorsement. | Draco decoded offline (`tools/astronaut.mjs`, Google draco3d 1.5.7, Apache-2.0), re-oriented and quantised; textures converted to WebP; NASA insignia and the mission patch painted out |
+| `astronaut/emu.bin`, `astronaut/emu-flag.webp`, `astronaut/emu-label.webp` | Extravehicular Mobility Unit (3D model) | [NASA 3D Resources](https://science.nasa.gov/3d-resources/) ([GitHub](https://github.com/nasa/NASA-3D-Resources)) | NASA media guidelines: free to use; NASA is credited as the source. Use here does not imply NASA endorsement. | Draco decoded offline (`tools/astronaut-emu-decode.mjs` and `-build.mjs`, Google draco3d, Apache-2.0); duplicate surfaces merged; SAFER jet pack, opaque visor and the astronaut-corps patch removed; helmet lamps simplified; ambient occlusion baked; re-oriented and quantised. The flag and control-module label are the model's own images |
 
 ## Earth
 
