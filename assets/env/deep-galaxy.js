@@ -2,7 +2,7 @@
 // front of it a volume of stars, glowing gas and dark dust that the camera drifts through, so the galaxy has depth.
 // Seven stars stand nearer than the rest: the seven people who wrote a recommendation, the oldest the farthest.
 import * as THREE from 'three';
-import { NOISE, galToWorld } from './deep.js?v=257';
+import { NOISE, galToWorld } from './deep.js?v=274';
 
 export const G0 = new THREE.Vector3(0, 0, 900000);          // where this place is, well away from the Sun
 
@@ -28,7 +28,7 @@ const STAR_FS = `precision highp float; varying vec3 vC; varying float vK; void 
 
 /* gas and dust: camera-facing sprites. Emission takes the colour of the real galaxy behind it; dust takes light away */
 const CLOUD_VS = `
-attribute vec4 aP; attribute vec3 aQ; uniform vec3 uPtr; uniform float uT; varying vec2 vUv; varying vec3 vDir; varying float vA, vSeed, vNear;
+attribute vec4 aP; attribute vec3 aQ; uniform vec3 uPtr; uniform vec2 uVel; uniform float uT; varying vec2 vUv; varying vec3 vDir; varying float vA, vSeed, vNear;
 void main(){
   vUv = uv; vSeed = aQ.x;
   vec3 c = aP.xyz; vDir = normalize(c - vec3(${G0.x.toFixed(1)}, ${G0.y.toFixed(1)}, ${G0.z.toFixed(1)}));
@@ -42,7 +42,7 @@ void main(){
   vec2 s = p.xy / p.w, dd = s - uPtr.xy; float r2 = dot(dd, dd);
   // the cursor is a lantern in the gas: the dust parts before it and the glowing gas brightens round it
   vNear = uPtr.z * exp(-r2 * 6.);
-  p.xy += dd / max(sqrt(r2), 1e-3) * .085 * vNear * p.w;
+  p.xy += dd / max(sqrt(r2), 1e-3) * .085 * vNear * p.w + uVel * .035 * vNear * p.w;
   gl_Position = p;
 }`;
 const CLOUD_FS = `
@@ -125,13 +125,14 @@ export async function createGalaxy(S) {
     }
     g.setAttribute('aP', new THREE.InstancedBufferAttribute(P, 4)); g.setAttribute('aQ', new THREE.InstancedBufferAttribute(Q, 3));
     g.instanceCount = n;
-    const U = { tNoise: { value: S.noise }, tGal: S.skyU.tGal, uWG: S.skyU.uWG, uT: { value: 0 }, uGain: { value: gain }, uMode: { value: mode }, uTint: { value: new THREE.Color(.86, .92, 1.08) }, uPtr: { value: new THREE.Vector3() } };
+    const U = { tNoise: { value: S.noise }, tGal: S.skyU.tGal, uWG: S.skyU.uWG, uT: { value: 0 }, uGain: { value: gain }, uMode: { value: mode }, uTint: { value: new THREE.Color(.86, .92, 1.08) }, uPtr: { value: new THREE.Vector3() }, uVel: { value: new THREE.Vector2() } };
     const m = new THREE.ShaderMaterial({ vertexShader: CLOUD_VS, fragmentShader: CLOUD_FS, uniforms: U, transparent: true, depthWrite: false, depthTest: false });
     if (mode < .5) m.blending = THREE.AdditiveBlending;
     else { m.blending = THREE.CustomBlending; m.blendEquation = THREE.AddEquation; m.blendSrc = THREE.ZeroFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; }
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; group.add(mesh);
     return { mesh, U };
   }
+  const vel = new THREE.Vector2();
   const glow = clouds(S.narrow ? 160 : 340, 0, 2500, 14000, .14);
   const dark = clouds(S.narrow ? 90 : 200, 1, 1800, 9000, .55);
   dark.mesh.renderOrder = 2; glow.mesh.renderOrder = 1;
@@ -140,14 +141,17 @@ export async function createGalaxy(S) {
   const ND = S.narrow ? 900 : 2200, dp = new Float32Array(ND * 4);
   for (let i = 0; i < ND; i++) { const z = -(30 + Math.pow(rnd(), 1.3) * 900); dp.set([(rnd() - .5) * -z * 1.9, (rnd() - .5) * -z * 1.2, z, rnd()], i * 4); }
   const dg = new THREE.BufferGeometry(); dg.setAttribute('aP', new THREE.BufferAttribute(dp, 4)); dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ND * 3), 3));
-  const moteU = { uT: { value: 0 }, uPx: { value: 1 }, uPtr: { value: new THREE.Vector3() }, uCamM: { value: new THREE.Matrix4() } };
+  const moteU = { uT: { value: 0 }, uPx: { value: 1 }, uPtr: { value: new THREE.Vector3() }, uVel: { value: new THREE.Vector2() }, uCamM: { value: new THREE.Matrix4() } };
   const motes = new THREE.Points(dg, new THREE.ShaderMaterial({ vertexShader: `
-attribute vec4 aP; uniform float uT, uPx; uniform vec3 uPtr; uniform mat4 uCamM; varying float vA;
+attribute vec4 aP; uniform float uT, uPx; uniform vec3 uPtr; uniform vec2 uVel; uniform mat4 uCamM; varying float vA;
 void main(){
   vec3 p = aP.xyz; p.x += mod(uT * (3. + aP.w * 5.) + aP.w * 500., 600.) - 300.; p.y += sin(uT * .15 + aP.w * 20.) * 6.;
   vec4 c = projectionMatrix * viewMatrix * (uCamM * vec4(p, 1.));
   vec2 s = c.xy / c.w, dd = s - uPtr.xy; float r2 = dot(dd, dd);
   c.xy += dd / max(sqrt(r2), 1e-3) * .07 * exp(-r2 * 24.) * uPtr.z * c.w;
+  // the cursor's wake: dust near it is swept along the way it moves and curls round behind it, the nearest the most
+  float wk = exp(-r2 * 9.) * uPtr.z * (.4 + aP.w);
+  c.xy += (uVel * .05 + vec2(-dd.y, dd.x) * length(uVel) * .22) * wk * c.w;
   gl_Position = c;
   vA = (.15 + .5 * aP.w) * (1. + 3. * exp(-r2 * 14.) * uPtr.z);
   gl_PointSize = clamp(uPx * 140. / c.w * (1. + aP.w), 1., 6.);
@@ -175,7 +179,7 @@ void main(){
     const panelR = portrait ? 0 : Math.min(Math.max(.071 * W, 22), 120) + Math.min(.32 * W, 460);
     const spots = portrait
       ? [[.18, .16], [.42, .1], [.7, .17], [.86, .09], [.3, .27], [.58, .3], [.9, .28]]
-      : [[.5, .18], [.72, .12], [.9, .24], [.62, .78], [.82, .66], [.94, .44], [.4, .86]];
+      : [[.68, .16], [.84, .1], [.95, .27], [.8, .7], [.9, .56], [.96, .41], [.68, .79]];
     const projH = (H / 2) / Math.tan(ctx.fov * Math.PI / 360);
     spots.forEach(([fx, fy], i) => {
       const px = portrait ? fx * W : panelR + fx * (W - panelR), py = fy * H;
@@ -208,7 +212,13 @@ void main(){
       starU.uT.value = srcU.uT.value = moteU.uT.value = glow.U.uT.value = dark.U.uT.value = t;
       const ptr = st.pointer;
       for (const v of [starU.uPtr.value, moteU.uPtr.value]) if (ptr) v.set(ptr.x, ptr.y, ptr.k ?? 1); else v.z = 0;
+      moteU.uVel.value = vel; glow.U.uVel.value = vel; dark.U.uVel.value = vel;
       for (const U of [glow.U, dark.U]) if (ptr) U.uPtr.value.set(ptr.x, ptr.y, ptr.k ?? 1); else U.uPtr.value.z = 0;
+      // the pointer's velocity on screen, eased and fading when it rests: the dust follows movement, not position
+      if (ptr && state.pp) { const k = Math.min(1, dt * 7), vx = Math.max(-3, Math.min(3, (ptr.x - state.pp.x) / Math.max(dt, 1e-3))), vy = Math.max(-3, Math.min(3, (ptr.y - state.pp.y) / Math.max(dt, 1e-3))); vel.x += (vx - vel.x) * k; vel.y += (vy - vel.y) * k; }
+      else vel.multiplyScalar(Math.max(0, 1 - dt * 3));
+      state.pp = ptr ? { x: ptr.x, y: ptr.y } : null;
+      if (st.reduced) vel.set(0, 0);
       moteU.uCamM.value.copy(st.camera.matrixWorld);
       srcU.uSel.value = state.sel; srcU.uHov.value = state.hov; srcU.uSelT.value = state.selT;
     },

@@ -50,8 +50,8 @@ Trusted by, Reviews, Education and the Channel. All imagery below is used withou
 | `deep/sun.webp` | Activity map that modulates the Sun's procedural surface | Solar System Scope, 8k_sun.jpg, CC BY 4.0 | Luminance only, poles calmed, 2048×1024 |
 | `deep/galaxy.webp`, `galaxy-2k.webp` | The Milky Way behind all four chapters | NASA/Goddard Space Flight Center Scientific Visualization Studio, Deep Star Maps 2020 (SVS 4851). Gaia DR2: ESA/Gaia/DPAC | Log tone-mapped from the EXR, galactic projection kept |
 | `deep/stars.bin` | 9,000 brightest stars, drawn as points | Same, Hipparcos-Tycho star map (SVS 4851) | Positions, colours and magnitudes extracted |
-| `deep/moon-h.bin`, `moon-global-h.webp` | Real lunar elevation, Mare Imbrium region and global | NASA's Scientific Visualization Studio, CGI Moon Kit (SVS 4720), LRO LOLA | Cropped, 16-bit; relief exaggerated ×2.4 in the renderer |
-| `deep/moon-albedo.webp`, `moon-global.webp` | Lunar surface colour | Same, LRO LROC colour mosaic (SVS 4720) | Cropped and resized |
+| `deep/moon-h.bin`, `moon-hg.webp` | Real lunar elevation, Mare Imbrium region (16-bit) and global (8-bit, 2048 px) | NASA's Scientific Visualization Studio, CGI Moon Kit (SVS 4720), LRO LOLA (`ldem_16`) | Cropped / resized; relief exaggerated ×2.4 |
+| `deep/moon-albedo.webp`, `moon-2k.webp`, `moon-4k.webp` | Lunar surface brightness; the global maps also carry slopes computed from LOLA (green, blue channels) | Same, LRO LROC colour mosaic (`lroc_color_poles_4k`) and LOLA | Greyscale, resized; slopes baked at the terrain's ×2.4 relief. Small craters (below about 2 km) are procedural, not measured |
 | `deep/nebula.webp`, `nebula-stars.bin` | "Cosmic Cliffs" in the Carina Nebula (weic2205a) | NASA, ESA, CSA, and STScI. CC BY 4.0 | Stars removed and re-drawn in depth; resized |
 | `deep/nebula-depth.webp` | An estimate of the nebula's depth, for its relief | Derived from weic2205a | **Generated with an AI model** (Depth Anything V2 Small, Apache-2.0, run locally at build time) |
 | `deep/yt-*.webp` | The three videos' thumbnails, 1280×720 | The owner's YouTube channel | Resized |

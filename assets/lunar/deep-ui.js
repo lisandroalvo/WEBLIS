@@ -67,6 +67,7 @@ export function createDeepUI({ world, sound, fine, reduced }) {
     const card = document.createElement('div'); card.className = 'l-orb-card'; box.append(card);
     let lay = '', hover = null, sectorOn = -1, cardFor = null;
     // the visible arc of each orbit, from where the Sun sits on screen: the marks spread evenly along it
+    let orbT = 0;
     function arrange(L) {
       const key = `${W}x${H}:${items.reduce((a, it) => a + it.m.offsetWidth, 0)}`; if (lay === key) return; lay = key;
       const portrait = W / H < .9, pr = portrait ? 46 : panelR() + 40, top = portrait ? 70 : 104, right = W - (portrait ? 46 : 28);
@@ -124,8 +125,10 @@ export function createDeepUI({ world, sound, fine, reduced }) {
         // the Sun's centre on screen, for the light on each mark
         proj(sun.C, sunP);
         let anyHov = 0;
+        // the orbits turn, slowly and each at its own pace, and hold still while one is being read
+        orbT += dt * (reduced ? 0 : 1 - Math.min(1, items.reduce((m, it) => Math.max(m, it.hov), 0) * 1.5));
         for (const it of items) {
-          sun.slot(it.r, it.th, V2); proj(V2, it.p);
+          sun.slot(it.r, it.th + .011 * Math.sin(orbT * (.07 - it.r * .012) + it.r * 1.9) * (W / H < .9 ? .5 : 1), V2); proj(V2, it.p);
           const em = reduced ? pres : ease(clamp((pres - it.order * .55) / .45, 0, 1)); it.em = em;
           const want = hover === it ? 1 : 0; it.hov += (want - it.hov) * Math.min(1, dt * 9); anyHov = Math.max(anyHov, it.hov);
           // rising out of the limb along the line from the Sun's centre
@@ -160,7 +163,21 @@ export function createDeepUI({ world, sound, fine, reduced }) {
   /* ------------------------------------------------------------ reviews: the Milky Way */
   const R = (() => {
     const panel = $('.l-p-reviews'); if (!panel) return null;
+    // a short recommendation is set large, a long one at reading size, so each fills its place the same way
+    panel.querySelectorAll('.l-msg blockquote').forEach((q) => { const n = q.textContent.trim().length; q.classList.add(n < 200 ? 'l-q-s' : n < 480 ? 'l-q-m' : 'l-q-l'); });
     const tunes = $$('[data-tune]', panel);
+    // on a wide screen the message received has a stage of its own, between the panel and the stars, so it can be set
+    // large and read whole; on a narrow one it stays in the panel, under the list
+    const msgs = $('.l-msgs', panel), home = msgs?.parentElement, after = msgs?.nextElementSibling;
+    const stage = document.createElement('div'); stage.className = 'l-rv-stage';
+    panel.after(stage);
+    const wide = () => innerWidth >= 1100 && innerWidth / innerHeight >= 1.2;
+    let staged = null;
+    const place = () => {
+      const w = wide(); if (!msgs || w === staged) return; staged = w;
+      if (w) stage.append(msgs); else home.insertBefore(msgs, after);
+      document.documentElement.classList.toggle('l-rv-wide', w);
+    };
     const box = document.createElement('div'); box.className = 'l-deep-w l-deep-gal'; root.append(box);
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('class', 'l-fil'); svg.append(path);
     const labels = tunes.map((b, i) => {
@@ -178,6 +195,12 @@ export function createDeepUI({ world, sound, fine, reduced }) {
       frame(dt, t) {
         const g = deepWorld('galaxy'); if (!g) return;
         const pres = presence('reviews', 'toReviews', 'toEducation', .75); box.style.opacity = pres.toFixed(3); box.style.visibility = pres > .01 ? '' : 'hidden';
+        place();
+        if (staged) {
+          const pr = Math.min(Math.max(.071 * W, 22), 120) + Math.min(.32 * W, 460);
+          stage.style.left = `${(pr + 56).toFixed(0)}px`; stage.style.width = `${Math.min(560, (W - pr) * .5).toFixed(0)}px`;
+          stage.classList.toggle('is-on', panel.classList.contains('is-on') && pres > .5);
+        }
         if (pres < .98) { path.style.opacity = 0; }
         const s = cur(); if (s !== sel) { sel = s; g.select(s, t); } else if (g.state.sel !== s) g.select(s, t);
         labels.forEach((l, i) => {

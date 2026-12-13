@@ -148,10 +148,10 @@ void main(){
   S.key = key; S.fill = fill; S.skyU = skyU; S.starU = starU;
 
   const builders = {
-    sun: () => import('./deep-sun.js?v=257').then((m) => m.createSun(S)),
-    galaxy: () => import('./deep-galaxy.js?v=257').then((m) => m.createGalaxy(S)),
-    orbit: () => import('./deep-orbit.js?v=257').then((m) => m.createOrbit(S)),
-    nebula: () => import('./deep-nebula.js?v=257').then((m) => m.createNebula(S)),
+    sun: () => import('./deep-sun.js?v=274').then((m) => m.createSun(S)),
+    galaxy: () => import('./deep-galaxy.js?v=274').then((m) => m.createGalaxy(S)),
+    orbit: () => import('./deep-orbit.js?v=274').then((m) => m.createOrbit(S)),
+    nebula: () => import('./deep-nebula.js?v=274').then((m) => m.createNebula(S)),
   };
   async function ensure(name) {
     if (S.worlds[name]) return S.worlds[name];
@@ -224,7 +224,7 @@ void main(){
           tQ.slerpQuaternions(A.q, qH, sstep(.08, .9, a));
           emit(tP, tQ, out); copyView(view, A.view);
           view.exposure = A.view.exposure * (1 + 2.2 * sstep(.25, 1, a)); view.bloom = A.view.bloom * (1 - .5 * a);
-          view.warp = .95 * Math.pow(a, 2.6); view.heat = 1 - a;
+          view.warp = .6 * Math.pow(a, 2.6); view.heat = 1 - a;
           return 'sun';
         }
         const b = (e - .5) / .5, d = 52000 * Math.pow(1 - b, 2.4);
@@ -232,34 +232,44 @@ void main(){
         tP.copy(to.pos).addScaledVector(H, -d);
         tQ.slerpQuaternions(qH, to.q, sstep(0, 1, b));
         emit(tP, tQ, out); copyView(view, to.view);
-        view.warp = .95 * Math.pow(1 - b, 2.2);
+        view.warp = .55 * Math.pow(1 - b, 2.2);
         return 'galaxy';
       }
       if (id === 'toEducation') {                      // the Milky Way → the Moon: a spiral down to a world below
         if (!W.galaxy) return null;
         const A = frameOf('galaxy', 1, ctx), to = W.orbit ? frameOf('orbit', 0, ctx) : null;
-        const M = W.orbit, down = to ? to.pos.clone().sub(M.centre).normalize().negate() : fwdOf(A.q);
-        const qH = Q(V0, down, to ? fwdOf(to.q) : upOf(A.q));
+        const M = W.orbit;
+        // the approach: from far out, behind the track and above it, so the Moon is first a small lit disc ahead
+        const restDir = to ? to.pos.clone().sub(M.centre).normalize() : null, fT = to ? fwdOf(to.q) : null;
+        // from the night side: the Moon is first a crescent, the terminator runs through the land ahead, and the descent
+        // crosses into the dawn there, where the sun is low and every crater throws its shadow
+        const axis = to ? new THREE.Vector3().crossVectors(restDir, fT).normalize() : null;
+        const sunW = M.centre.clone().negate().normalize(), away = to ? new THREE.Vector3().crossVectors(sunW, restDir).normalize() : null;
+        const dirAt = (b) => { const k = Math.pow(1 - b, 1.6); return restDir.clone().applyAxisAngle(away, .5 * k).applyAxisAngle(axis, -.4 * k); };
+        const hAt = (b, hRest) => Math.exp(Math.log(42000) + (Math.log(hRest) - Math.log(42000)) * (1 - Math.pow(1 - b, 2.3)));
+        const P0 = to ? M.centre.clone().addScaledVector(dirAt(0), M.R + hAt(0, to.pos.distanceTo(M.centre) - M.R)) : null;
+        const qH = to ? Q(P0, M.centre.clone().addScaledVector(fT, M.R * .25), fT) : Q(V0, fwdOf(A.q), upOf(A.q));
         if (e < .5 || !to) {
           const a = Math.min(1, e / .5), fA = fwdOf(A.q);
           tP.copy(A.pos).addScaledVector(fA, 26000 * Math.pow(a, 2.4));
           tQ.slerpQuaternions(A.q, qH, sstep(.15, 1, a));
           roll(tQ, Math.sin(Math.PI * a) * .45);              // banking into the turn
           emit(tP, tQ, out); copyView(view, A.view);
-          view.warp = .9 * Math.pow(a, 2.4);
+          view.warp = .55 * Math.pow(a, 2.6);
           return 'galaxy';
         }
         const b = (e - .5) / .5, R = M.R;
-        // the Moon grows from a disc to a world, then the camera levels out over it and the horizon rises into view
-        const hRest = to.pos.distanceTo(M.centre) - R, h = Math.exp(Math.log(14000) + (Math.log(hRest) - Math.log(14000)) * (1 - Math.pow(1 - b, 2.6)));
-        const dir = to.pos.clone().sub(M.centre).normalize();
-        tP.copy(M.centre).addScaledVector(dir, R + h);
-        to.view.far = Math.max(to.view.far, (h + R * 2) * 1.2); to.view.near = Math.max(to.view.near, h * .0008);
-        tQ.slerpQuaternions(qH, to.q, sstep(.5, 1, b));
-        roll(tQ, Math.sin(Math.PI * Math.min(1, b * 1.4)) * -.25 * (1 - b));
+        // the Moon grows from a disc to a world: the camera falls toward it along a curve, then levels out low over the
+        // ground and the horizon rises into view; the look moves from the whole Moon to the land ahead
+        const hRest = to.pos.distanceTo(M.centre) - R, h = hAt(b, hRest);
+        tP.copy(M.centre).addScaledVector(dirAt(b), R + h);
+        to.view.far = Math.max(to.view.far, (h + R * 2) * 1.2); to.view.near = Math.max(to.view.near, h * .0006);
+        const lookAt = M.centre.clone().addScaledVector(fT, R * .25);
+        tQ.copy(Q(tP, lookAt, fT)).slerp(to.q, sstep(.3, 1, b));
+        roll(tQ, Math.sin(Math.PI * Math.min(1, b * 1.3)) * -.22 * (1 - b));
         emit(tP, tQ, out); copyView(view, to.view);
-        view.exposure = to.view.exposure * (1 + .6 * Math.pow(1 - b, 2));
-        view.warp = .9 * Math.pow(1 - b, 3);
+        view.exposure = to.view.exposure * (1 + .2 * Math.pow(1 - b, 2));
+        view.warp = .45 * Math.pow(Math.max(0, 1 - b * 2.5), 2);
         return 'orbit';
       }
       if (id === 'toChannel') {                        // the Moon → the nebula: an ascent, the horizon curving away below
@@ -272,7 +282,7 @@ void main(){
           const hh = tP.distanceTo(M.centre) - M.R; A.view.far = Math.max(A.view.far, (hh + M.R * 2) * 1.2); A.view.near = Math.max(A.view.near, hh * .0008);
           tQ.slerpQuaternions(A.q, qH, sstep(.1, .95, a));
           emit(tP, tQ, out); copyView(view, A.view);
-          view.warp = .9 * Math.pow(a, 2.8);
+          view.warp = .5 * Math.pow(a, 2.8);
           return 'orbit';
         }
         const b = (e - .5) / .5, nR = rightOf(to.q);
@@ -281,7 +291,7 @@ void main(){
         tQ.slerpQuaternions(qH, to.q, sstep(0, 1, b));
         emit(tP, tQ, out); copyView(view, to.view);
         view.exposure = to.view.exposure * (1 + 1.2 * Math.pow(1 - b, 3));
-        view.warp = .9 * Math.pow(1 - b, 2.4);
+        view.warp = .5 * Math.pow(1 - b, 2.4);
         return 'nebula';
       }
       if (id === 'toLab') {                            // the nebula → home: into the light of the cliffs, out at the station
@@ -291,7 +301,7 @@ void main(){
         tQ.copy(A.q); emit(tP, tQ, out); copyView(view, A.view);
         view.exposure = A.view.exposure * (1 + 7 * Math.pow(a, 3));
         view.bloom = A.view.bloom * (1 + 3 * a);
-        view.warp = .8 * Math.pow(a, 2.2);
+        view.warp = .55 * Math.pow(a, 2.2);
         return 'nebula';
       }
       if (id === 'toTrusted') {                        // Earth → the Sun: out of its glare, the Sun grows to a horizon
@@ -306,7 +316,7 @@ void main(){
         tQ.slerpQuaternions(q0, to.q, sstep(.3, 1, b));
         emit(tP, tQ, out); copyView(view, to.view);
         view.exposure = to.view.exposure * (1 + 1.2 * Math.pow(1 - b, 3)); view.bloom = to.view.bloom + .6 * Math.pow(1 - b, 2); view.bloomT = 1.6;
-        view.warp = .7 * Math.pow(1 - b, 2.5); view.heat = b;
+        view.warp = .5 * Math.pow(1 - b, 2.5); view.heat = b;
         return 'sun';
       }
       return null;

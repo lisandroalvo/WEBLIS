@@ -3,15 +3,15 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=257';
-import { COMPOSITIONS } from './compositions.js?v=257';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=257';
-import { createField } from './field.js?v=257';
-import { createDust } from './dust.js?v=257';
-import { createPebbles } from './pebbles.js?v=257';
-import { createEarth } from './earth.js?v=257';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=257';
-import { createBloom } from './deep.js?v=257';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=274';
+import { COMPOSITIONS } from './compositions.js?v=274';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=274';
+import { createField } from './field.js?v=274';
+import { createDust } from './dust.js?v=274';
+import { createPebbles } from './pebbles.js?v=274';
+import { createEarth } from './earth.js?v=274';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=274';
+import { createBloom } from './deep.js?v=274';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -476,13 +476,13 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'deep') {
-        const { createDeep } = await import('./deep.js?v=257');
+        const { createDeep } = await import('./deep.js?v=274');
         places.deep = await createDeep({ renderer, narrow, texDecoded, fetchBin });
         places.deep.S.sunAxis = sunDir.clone();
         return places.deep;
       }
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=257');
+        const { createAstronaut } = await import('./astronaut.js?v=274');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -493,7 +493,7 @@ export async function createWorld(canvas, opts = {}) {
         await warm(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=257');
+      const mod = await import('./station.js?v=274');
       if (!places.metals) places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex));
       if (name === 'station') {
         const s = mod.createStation(places.metals, { sunDir });
@@ -756,7 +756,7 @@ export async function createWorld(canvas, opts = {}) {
         A.pos.copy(tA.pos).addScaledVector(d, 60 * Math.pow(a, 2.5)).addScaledVector(eUp, 2 * a);
         A.tgt.copy(A.pos).addScaledVector(d, 100);
         view.fov = fov0 + (40 - fov0) * sstep(0, .8, a); view.near = .05; view.dof = .5 * (1 - sstep(0, .3, a)); view.focus = 4000;
-        view.flash = 1 + 7 * Math.pow(a, 3); view.warp = .7 * Math.pow(a, 2.6); view.warpSun = true;
+        view.flash = 1 + 7 * Math.pow(a, 3); view.warp = .5 * Math.pow(a, 2.6); view.warpSun = true;
         break;
       }
       case 'trusted': reachPose('trusted', u, A); break;
@@ -775,7 +775,7 @@ export async function createWorld(canvas, opts = {}) {
         const pts = [tB.pos.clone().addScaledVector(back, 900).addScaledVector(up, 160).addScaledVector(side, 120), tB.pos.clone().addScaledVector(back, 220).addScaledVector(up, 34).addScaledVector(side, 30), tB.pos.clone().addScaledVector(back, 50).addScaledVector(up, 6), tB.pos];
         A.pos.copy(curve(pts, eb)); A.tgt.copy(tB.tgt);
         view.fov = 40 + 6 * Math.pow(1 - b, 2); view.near = .05; view.dof = 0;
-        view.flash = 1 + 5 * Math.pow(1 - b, 3); view.warp = .8 * Math.pow(1 - b, 2.4);
+        view.flash = 1 + 5 * Math.pow(1 - b, 3); view.warp = .5 * Math.pow(1 - b, 2.4);
         break;
       }
       case 'lab': labPose(u, A); break;
@@ -953,11 +953,13 @@ export async function createWorld(canvas, opts = {}) {
     if (j > SEG.earth.j0) {
       if (!places.deep) ensure('deep');
       else {
-        const next = j < SEG.trusted.j0 ? ['sun'] : j < SEG.reviews.j0 ? ['sun', 'galaxy'] : j < SEG.education.j0 ? ['galaxy', 'orbit'] : ['orbit', 'nebula'];
+        // the world here and its neighbours either way are kept ready, so a flight forward or back never waits on one;
+        // the worlds two chapters or more away are let go, so memory follows the visitor
+        const ORDER = ['sun', 'galaxy', 'orbit', 'nebula'];
+        const here = j < SEG.reviews.j0 ? 0 : j < SEG.education.j0 ? 1 : j < SEG.channel.j0 ? 2 : j < SEG.lab.j0 ? 3 : 4;
         const at = DEEP[seg.id] || (DEEP_FLIGHT[seg.id] || [])[1];
-        for (const w of at ? [at, ...next] : next) places.deep.ensure(w).catch(() => {});
-        // and lets go of the worlds two chapters or more away, so memory follows the visitor
-        const ORDER = ['sun', 'galaxy', 'orbit', 'nebula'], here = j < SEG.reviews.j0 ? 0 : j < SEG.education.j0 ? 1 : j < SEG.channel.j0 ? 2 : 3;
+        const keep = ORDER.filter((w, i) => Math.abs(i - here) <= 1);
+        for (const w of at ? [at, ...keep] : keep) places.deep.ensure(w).catch(() => {});
         ORDER.forEach((w, i) => { if (Math.abs(i - here) > 1 && places.deep.ready(w)) places.deep.release(w); });
       }
     } else if (places.deep && j < SEG.earth.j0 - .01) ['sun', 'galaxy', 'orbit', 'nebula'].forEach((w) => places.deep.ready(w) && places.deep.release(w));

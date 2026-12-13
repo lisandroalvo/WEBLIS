@@ -107,7 +107,7 @@ export function createObservatory(S, { nebulaTex }) {
   /* the high-gain dish on its boom, tracking slowly */
   const dishG = new THREE.Group(); dishG.position.set(0, -10, -84);
   const prof = []; for (let i = 0; i <= 16; i++) { const r = i / 16 * 13; prof.push(new THREE.Vector2(r, r * r / 26)); }
-  const bowl = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), M({ color: 0xe6e3dc, metalness: .25, roughness: .4, side: THREE.DoubleSide })); bowl.rotation.x = -Math.PI / 2; dishG.add(bowl);
+  const bowl = new THREE.Mesh(new THREE.LatheGeometry(prof, 48), M({ color: 0xe6e3dc, metalness: .25, roughness: .4, side: THREE.DoubleSide })); bowl.rotation.x = Math.PI / 2; dishG.add(bowl);
   for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI * 2; const l = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, 12, 5), steel); l.position.set(Math.cos(a) * 5, Math.sin(a) * 5, 7); l.lookAt(dishG.localToWorld(new THREE.Vector3(0, 0, 12))); l.rotateX(Math.PI / 2); dishG.add(l); }
   const horn = new THREE.Mesh(new THREE.ConeGeometry(1.2, 3, 12), dark); horn.rotation.x = -Math.PI / 2; horn.position.z = 11; dishG.add(horn);
   obs.add(dishG);
@@ -138,13 +138,23 @@ export function createObservatory(S, { nebulaTex }) {
   });
 
   const aim = new THREE.Vector3(), inv = new THREE.Matrix4(), qT = new THREE.Quaternion(), m4 = new THREE.Matrix4();
+  const qD = new THREE.Quaternion(), qA = new THREE.Quaternion(), wp = new THREE.Vector3(); let wakeK = 0;
   return {
     obs, ring, turrets,
     /** where turret i's light leaves it, in the world */
     emitter(i, out) { return turrets[i].lens.getWorldPosition(out); },
-    update(dt, t, { targets, hov, on }) {
+    update(dt, t, { targets, hov, on, aim: aimAt, camera, ptr, reduced }) {
       ring.rotation.z = t * .05; fins.rotation.z = -t * .08;
-      dishG.rotation.y = Math.sin(t * .13) * .35; dishG.rotation.x = Math.sin(t * .09) * .2;
+      // the dish sweeps slowly on its own; given the pointer it slews to it, as a tracking antenna would, and holds
+      qD.copy(dishG.quaternion);
+      if (aimAt && !reduced) { dishG.lookAt(aimAt); qA.copy(dishG.quaternion); }
+      else { dishG.rotation.set(Math.sin(t * .09) * .2, Math.sin(t * .13) * .35, 0); qA.copy(dishG.quaternion); }
+      dishG.quaternion.copy(qD).slerp(qA, Math.min(1, dt * (aimAt ? 2.2 : .8)));
+      // near the station itself the pointer wakes it: the windows warm and the lights come up
+      let wake = 0;
+      if (ptr && camera) { obs.getWorldPosition(wp).project(camera); const dx = (ptr.x - wp.x) * camera.aspect, dy = ptr.y - wp.y; wake = Math.exp(-(dx * dx + dy * dy) * 18); }
+      wakeK += (wake - wakeK) * Math.min(1, dt * 4);
+      windows.color.setRGB(1.5 + 1.4 * wakeK, 1.2 + .9 * wakeK, .8 + .3 * wakeK);
       obs.updateMatrixWorld(true);
       turrets.forEach((tr, i) => {
         // each turret turns on its gimbal to its screen; the one in focus settles on it exactly, kicks a little, glows
@@ -154,7 +164,7 @@ export function createObservatory(S, { nebulaTex }) {
         tr.gimbal.quaternion.slerp(qT, Math.min(1, dt * (hov === i ? 6 : 2))); tr.gimbal.rotateY(wob * dt);
         tr.recoil += ((hov === i ? 1 : 0) - tr.recoil) * Math.min(1, dt * 5);
         tr.gimbal.position.z = -.6 * Math.sin(Math.min(1, tr.recoil) * Math.PI);
-        const k = .5 + 1.6 * on[i]; tr.lensMat.color.setRGB(.6 * k, .8 * k, 1.5 * k);
+        const k = .5 + 1.6 * on[i] + .5 * wakeK; tr.lensMat.color.setRGB(.6 * k, .8 * k, 1.5 * k);
       });
       // lights blink: port and starboard steady, the strobe twice a second and a half
       navs[2].color.setScalar(((t * .66) % 1) < .06 ? 6 : .2);

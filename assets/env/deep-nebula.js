@@ -3,8 +3,8 @@
 // layers of gas drifting in front at their own pace and its stars set out in the space between. In the foreground a
 // small observatory turns, and projects three screens: the three videos on the channel.
 import * as THREE from 'three';
-import { NOISE, galToWorld } from './deep.js?v=257';
-import { createObservatory } from './deep-observatory.js?v=257';
+import { NOISE, galToWorld } from './deep.js?v=274';
+import { createObservatory } from './deep-observatory.js?v=274';
 
 const DIR = new URL('./deep/', import.meta.url).href;
 export const N0 = new THREE.Vector3(-900000, 140000, 2600000);
@@ -163,6 +163,7 @@ export async function createNebula(S) {
 
   /* the observatory (deep-observatory.js): its turrets aim at the screens */
   const O = createObservatory(S, { nebulaTex: tNeb }), obs = O.obs;
+  const aimV = new THREE.Vector3();
   const key = new THREE.DirectionalLight(0xffd9b0, 1.5); key.position.copy(basis.u.clone().multiplyScalar(.6).addScaledVector(basis.f, 1).addScaledVector(basis.r, -.3)); group.add(key); group.add(key.target);
   const rim = new THREE.DirectionalLight(0x7fa6ff, 1.2); rim.position.copy(basis.f.clone().multiplyScalar(-1).addScaledVector(basis.u, -.4)); group.add(rim); group.add(rim.target);
   group.add(obs);
@@ -244,7 +245,10 @@ export async function createNebula(S) {
         const h = Math.max(...screens.map((s) => s.hov)), i = screens.findIndex((s) => s.hov === h);
         if (i >= 0 && h > .01) { const p = screens[i].w.clone().project(st.camera); relU.uSpill.value.set(p.x, p.y, h, 0); } else relU.uSpill.value.z = 0;
       }
-      O.update(dt, t, { targets: screens.map((s) => s.w), hov: state.hov, on: screens.map((s) => s.on) });
+      // where the pointer is, out in the nebula: the station's dish turns to follow it
+      let aimAt = null;
+      if (ptr) { aimV.set(ptr.x, ptr.y, .5).unproject(st.camera).sub(st.camera.position).normalize(); aimAt = st.camera.position.clone().addScaledVector(aimV, 900); }
+      O.update(dt, t, { targets: screens.map((s) => s.w), hov: state.hov, on: screens.map((s) => s.on), aim: aimAt, camera: st.camera, ptr, reduced: st.reduced });
       beams();
     },
   };

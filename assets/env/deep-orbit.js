@@ -3,7 +3,7 @@
 // the Apennine mountains and Archimedes, one for each course, in the order they were taken. The sun stands seven
 // degrees above the horizon, so every crater rim and mountain throws a long shadow, raymarched over the real heights.
 import * as THREE from 'three';
-import { NOISE } from './deep.js?v=257';
+import { NOISE } from './deep.js?v=274';
 
 const DIR = new URL('./deep/', import.meta.url).href;
 export const MOON_R = 1737.4;
@@ -14,13 +14,58 @@ const D2R = Math.PI / 180;
 const panelRight = (W) => Math.min(Math.max(.071 * W, 22), 120) + Math.min(.32 * W, 460);
 export const MARKS = [[-20.08, 9.62, 50], [-11.32, 14.47, 31], [-3.6, 19.6, 48], [-4.0, 29.7, 44]];
 
+// Simple craters below the altimeter's resolution, procedural and labelled as such in the credits: bowls with raised
+// rims, their ejecta and the shadow each rim throws into its own floor under the low sun. They sit on a fixed tangent
+// plane at the region's centre (km), so the same craters are drawn by the globe far away and by the terrain up close.
+const CRATERS = `
+uniform vec3 uE0, uN0, uC0;
+vec4 h44(vec2 p){ vec4 p4 = fract(vec4(p.xyxy) * vec4(.1031, .1030, .0973, .1099)); p4 += dot(p4, p4.wzxy + 33.33); return fract((p4.xxyz + p4.yzzw) * p4.zywx); }
+void craterLayer(vec2 km, float cell, float dens, vec2 sd, float tanE, float amt, inout vec4 acc){
+  if (amt <= .001) return;
+  vec2 id = floor(km / cell);
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 c = id + vec2(float(i), float(j)); vec4 r = h44(c + cell * 17.31);
+    if (r.w > dens) continue;
+    float R = cell * (.14 + .36 * r.z * r.z);
+    vec2 ctr = (c + .5 + (r.xy - .5) * .9) * cell;
+    vec2 q = (km - ctr) / R; float q2 = dot(q, q);
+    if (q2 > 7.) continue;
+    float rr = sqrt(q2), fresh = fract(r.w * 13.7 + r.z * 5.3), f3 = fresh * fresh * fresh, D = .06 + .46 * f3, Hr = (.12 + .1 * fresh) * D;  // most are worn shallow, a few are fresh and deep
+    float dh = rr < 1. ? 2. * D * rr : -3. * Hr / (q2 * q2) * smoothstep(2.65, 1.8, rr);
+    acc.xy += (rr > 1e-4 ? q / rr : vec2(0.)) * dh * amt;
+    if (rr < 1.) {
+      float qs = dot(q, sd), t = -qs + sqrt(max(qs * qs - q2 + 1., 0.));
+      acc.z = min(acc.z, 1. - amt * (1. - smoothstep(-.04, .04, t * tanE - D * (1. - q2))));
+    }
+    acc.w += amt * f3 * fresh * (exp(-pow((rr - 1.) / .22, 2.)) * .7 + (rr > 1. ? exp(-(rr - 1.) * 1.6) * .35 : .12));
+  }
+}
+// all the populations, fading each in as it grows larger than a few pixels: the slope in the plane, the light, the brightness
+vec4 craters(vec3 d, float R, vec3 sl, float pix, float highland, float q){
+  vec2 km = vec2(dot(d, uE0), dot(d, uN0)) * R;
+  float valid = smoothstep(.55, .8, dot(d, uC0));
+  vec2 s2 = vec2(dot(sl, uE0), dot(sl, uN0)); float hl = max(length(s2), 1e-3);
+  vec2 sd = s2 / hl; float tanE = dot(sl, d) / hl;
+  vec4 acc = vec4(0., 0., 1., 0.);
+  float dm = mix(.55, 1.6, highland);
+  for (int k = 0; k < 5; k++) {
+    if (float(k) > 1. + 2. * q) break;
+    // a production function of sorts: each population three times smaller and several times more numerous
+    float cell = k == 0 ? 7. : k == 1 ? 2.6 : k == 2 ? 1. : k == 3 ? .38 : .15;
+    float dens = (k == 0 ? .05 : k == 1 ? .1 : k == 2 ? .17 : k == 3 ? .24 : .3) * dm;
+    craterLayer(km + float(k) * 113.7, cell, dens, sd, tanE, valid * smoothstep(3., 9., cell / pix), acc);
+  }
+  return acc;
+}
+`;
 const TER_VS = `
 attribute vec2 aLL; uniform sampler2D tH; uniform vec4 uBox; uniform float uR;
 varying vec2 vT; varying vec3 vW; varying vec3 vL;
 vec3 dirOf(vec2 ll){ return vec3(cos(ll.y) * sin(ll.x), sin(ll.y), cos(ll.y) * cos(ll.x)); }
 void main(){
   vT = vec2((aLL.x - uBox.x) / (uBox.y - uBox.x), (aLL.y - uBox.z) / (uBox.w - uBox.z));
-  float h = texture2D(tH, vT).r;
+  vec2 ed = min(vT, 1. - vT);
+  float h = texture2D(tH, vT).r * smoothstep(0., .07, ed.x) * smoothstep(0., .07, ed.y);
   vec3 d = dirOf(aLL * ${D2R});
   vL = d;
   vec4 w = modelMatrix * vec4(d * (uR + h), 1.); vW = w.xyz;
@@ -32,7 +77,9 @@ varying vec2 vT; varying vec3 vW; varying vec3 vL;
 uniform sampler2D tH, tAlb; uniform vec4 uBox; uniform vec2 uTex; uniform float uR, uT, uQ;
 uniform vec3 uSunL; uniform float uDet;          // the sun, in the Moon's own frame
 uniform vec4 uMarks[4]; uniform float uOn[4]; uniform vec4 uCur;     // cursor: lon, lat (deg), on, -
+uniform float uAlt;
 ${NOISE}
+${CRATERS}
 float H(vec2 t){ return texture2D(tH, t).r; }
 void main(){
   float lat = mix(uBox.z, uBox.w, vT.y) * ${D2R}, lon = mix(uBox.x, uBox.y, vT.x) * ${D2R};
@@ -42,7 +89,8 @@ void main(){
   vec2 e = 1. / uTex;
   float h = H(vT), hx = (H(vT + vec2(e.x, 0.)) - H(vT - vec2(e.x, 0.))) / (2. * kx), hy = (H(vT + vec2(0., e.y)) - H(vT - vec2(0., e.y))) / (2. * ky);
   // small craters and regolith texture below the altimeter's resolution
-  vec2 km = vec2(lon * uR * cos(lat), lat * uR);
+  vec2 km = vec2(dot(up, uE0), dot(up, uN0)) * uR;
+  float pix = max(length(fwidth(vW)), 1e-4);
   // hummocky ground below the altimeter's resolution: three octaves of baked fbm, as slopes
   float cx = 0., cy = 0.;
   for (int k = 0; k < 3; k++) {
@@ -52,9 +100,12 @@ void main(){
     cx += (bx - a) / (e / fq) * amp; cy += (by - a) / (e / fq) * amp;
   }
   float rough = nz(km * .08).a + nz(km * .31).a * .5;
-  vec3 n = normalize(up - east * (hx + cx * uDet) - north * (hy + cy * uDet));
-  // long shadows: march toward the sun over the real heights
+  float alb0 = texture2D(tAlb, vT).r;
   vec3 sl = normalize(uSunL);
+  vec4 cr = craters(up, uR, sl, pix, smoothstep(.36, .56, alb0), uQ);
+  vec3 g3 = cr.x * uE0 + cr.y * uN0; g3 -= up * dot(g3, up);
+  vec3 n = normalize(up - east * (hx + cx * uDet) - north * (hy + cy * uDet) - g3);
+  // long shadows: march toward the sun over the real heights
   float se = dot(sl, up);
   vec2 sdir = normalize(vec2(dot(sl, east) / kx, dot(sl, north) / ky));
   float tanE = se / max(length(vec2(dot(sl, east), dot(sl, north))), 1e-3);
@@ -75,11 +126,11 @@ void main(){
   float mu = max(dot(n, V), 0.);
   // the Moon's surface: between Lambert and Lommel-Seeliger, a touch of the opposition surge
   float lom = mu0 / (mu0 + mu + 1e-3);
-  float shade = mu0 * (.75 + .5 * lom) * vis;
-  float alb = texture2D(tAlb, vT).r;
+  float shade = mu0 * (.75 + .5 * lom) * vis * cr.z;
+  float alb = alb0;
   alb = (.018 + .2 * pow(smoothstep(.26, .66, alb), 1.4)) * (.85 + .3 * rough);
-  vec3 col = vec3(alb) * vec3(1., .97, .93);
-  vec3 c = col * shade * 4.2 + col * (.04 + .05 * max(dot(n, -sl), 0.));               // earthshine and scattered light: barely there
+  vec3 col = vec3(alb) * vec3(1., .97, .93) * (1. + .55 * cr.w);
+  vec3 c = col * shade * 4.2 + col * (.06 + .05 * max(dot(n, -sl), 0.));               // earthshine and scattered light: barely there
   // the milestones: survey rings drawn on the ground round each landmark
   for (int i = 0; i < 4; i++) {
     vec4 m = uMarks[i];
@@ -100,34 +151,59 @@ void main(){
     line = smoothstep(.85, 1., 1. - abs(fract(hm) - .5) * 2.);
     c += vec3(.75, .88, 1.) * line * fall * .7;
     c += vec3(.75, .88, 1.) * exp(-pow((r - 1.2) / .25, 2.)) * uCur.z * .8;
+    // and a lamp from the orbiter, low and turning, that rakes the ground under it and finds the relief in the shadows
+    vec3 Lc = normalize(up * .32 + east * cos(uT * .35) + north * sin(uT * .35));
+    c += col * vec3(.9, .95, 1.05) * max(dot(n, Lc), 0.) * exp(-r * r / 26.) * uCur.z * 3.2;
   }
+  // depth: ground far beyond the camera's own height loses a little contrast, so the ranges stand one behind another
+  float far = max(length(cameraPosition - vW) - uAlt * 1.3, 0.);
+  c *= 1. - (1. - exp(-far / 700.)) * .3;
   gl_FragColor = vec4(c, 1.);
 }`;
 const GLOBE_VS = `varying vec3 vL, vW; void main(){ vL = normalize(position); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+// the whole Moon: albedo and slopes from the same LRO data as the terrain (baked at the same relief), cast shadows over
+// the global heights, and the same craters below them, so from afar to close by it is one surface
 const GLOBE_FS = `
-precision highp float; varying vec3 vL, vW; uniform sampler2D tA, tGH; uniform vec3 uSunL; uniform vec4 uBox;
+precision highp float; varying vec3 vL, vW; uniform sampler2D tG, tGH; uniform vec3 uSunL; uniform vec4 uBox; uniform float uR, uQ, uGW;
+${CRATERS}
+float HG(vec2 uv){ return mix(-25., 27., texture2D(tGH, uv).r); }
 void main(){
   vec3 d = normalize(vL);
   float lat = asin(d.y), lon = atan(d.x, d.z);
   vec2 uv = vec2(lon / 6.2831853 + .5, lat / 3.1415927 + .5);
-  // where the detailed terrain covers it, the globe stays out of the way
   float lonD = lon / ${D2R}, latD = lat / ${D2R};
-  if (lonD > uBox.x + .3 && lonD < uBox.y - .3 && latD > uBox.z + .3 && latD < uBox.w - .3) discard;
-  vec2 e = vec2(1. / 1440., 1. / 720.);
-  float hx = texture2D(tGH, uv + vec2(e.x, 0.)).r - texture2D(tGH, uv - vec2(e.x, 0.)).r, hy = texture2D(tGH, uv + vec2(0., e.y)).r - texture2D(tGH, uv - vec2(0., e.y)).r;
+  if (lonD > uBox.x + .05 && lonD < uBox.y - .05 && latD > uBox.z + .05 && latD < uBox.w - .05) discard;
+  vec3 g = texture2D(tG, uv).rgb; vec2 sl2 = (g.gb - .5) * 3.;
   vec3 east = normalize(vec3(cos(lon), 0., -sin(lon))), north = cross(d, east);
-  vec3 n = normalize(d - (east * hx + north * hy) * 1.6);
-  float mu0 = max(dot(n, normalize(uSunL)), 0.);
-  float alb = texture2D(tA, uv).r;
-  // the same light as the detailed terrain: Lambert with a Lommel-Seeliger lift, so the two meet without a seam
-  float mu = max(dot(n, normalize(cameraPosition - vW)), .05), lom = mu0 / (mu0 + mu);
-  gl_FragColor = vec4(vec3(.018 + .2 * pow(smoothstep(.26, .66, alb), 1.4)) * vec3(1., .97, .93) * mu0 * (.75 + .5 * lom) * 4.2, 1.);
+  vec3 sl = normalize(uSunL);
+  float pix = max(length(fwidth(vW)), 1e-3);
+  vec4 cr = craters(d, uR, sl, pix, smoothstep(.36, .56, g.r), uQ);
+  vec3 g3 = cr.x * uE0 + cr.y * uN0; g3 -= d * dot(g3, d);
+  vec3 n = normalize(d - east * sl2.x - north * sl2.y - g3);
+  // shadows over the global heights: a coarse march toward the sun
+  float se = dot(sl, d), sh = length(vec2(dot(sl, east), dot(sl, north)));
+  float vis = 1.;
+  if (se > -.05 && se < .6) {
+    vec2 sd = normalize(vec2(dot(sl, east), dot(sl, north))), tanE = vec2(se / max(sh, 1e-3));
+    float h0 = HG(uv), dist = 0., cl = max(cos(lat), .05);
+    for (int i = 0; i < 22; i++) {
+      dist += 1.6 * (1. + float(i) * .3);
+      vec2 tq = uv + vec2(sd.x / (6.2831853 * uR * cl), sd.y / (3.1415927 * uR)) * dist;
+      float dd = h0 + dist * tanE.x - dist * dist / (2. * uR) - HG(tq);
+      vis = min(vis, clamp(dd / (dist * .035) + .5, 0., 1.));
+    }
+  }
+  float mu0 = max(dot(n, sl), 0.), mu = max(dot(n, normalize(cameraPosition - vW)), .05), lom = mu0 / (mu0 + mu);
+  float alb = (.018 + .2 * pow(smoothstep(.26, .66, g.r), 1.4)) * (1. + .55 * cr.w);
+  vec3 col = vec3(alb) * vec3(1., .97, .93);
+  gl_FragColor = vec4(col * mu0 * (.75 + .5 * lom) * 4.2 * vis * cr.z + col * (.06 + .05 * max(dot(n, -sl), 0.)), 1.);
 }`;
 
 export async function createOrbit(S) {
   const group = new THREE.Group();
   const R = MOON_R;
-  const [buf, tAlb, tGA, tGH] = await Promise.all([S.fetchBin(DIR + 'moon-h.bin?v=200'), S.texDecoded(DIR + 'moon-albedo.webp?v=200', false), S.texDecoded(DIR + 'moon-global.webp?v=200', false), S.texDecoded(DIR + 'moon-global-h.webp?v=200', false)]);
+  const [buf, tAlb, tGA, tGH] = await Promise.all([S.fetchBin(DIR + 'moon-h.bin?v=200'), S.texDecoded(DIR + 'moon-albedo.webp?v=200', false), S.texDecoded(DIR + 'moon-2k.webp?v=260', false), S.texDecoded(DIR + 'moon-hg.webp?v=260', false)]);
+  for (const t of [tGA, tGH]) { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; }
   const hdr = new Int16Array(buf, 0, 4), dims = new Uint16Array(buf, 8, 2);
   const [LON0, LON1, LAT0, LAT1] = hdr, TW = dims[0], TH = dims[1];
   const raw = new Uint16Array(buf, 12, TW * TH);
@@ -152,17 +228,20 @@ export async function createOrbit(S) {
   const tg = new THREE.BufferGeometry(); tg.setAttribute('aLL', new THREE.BufferAttribute(ll, 2)); tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array((GX + 1) * (GY + 1) * 3), 3)); tg.setIndex(idx);
   const sunL = new THREE.Vector3();
   const marks = MARKS.map(([a, b, r]) => new THREE.Vector4(a, b, r, 0));
-  const terU = { tNoise: { value: S.noise }, tH: { value: tH }, tAlb: { value: tAlb }, uBox: { value: new THREE.Vector4(LON0, LON1, LAT0, LAT1) }, uTex: { value: new THREE.Vector2(TW, TH) }, uR: { value: R }, uT: { value: 0 }, uQ: { value: S.narrow ? 0 : 1 }, uSunL: { value: sunL }, uMarks: { value: marks }, uDet: { value: 1 }, uOn: { value: [0, 0, 0, 0] }, uCur: { value: new THREE.Vector4() } };
+  const terU = { tNoise: { value: S.noise }, tH: { value: tH }, tAlb: { value: tAlb }, uBox: { value: new THREE.Vector4(LON0, LON1, LAT0, LAT1) }, uTex: { value: new THREE.Vector2(TW, TH) }, uR: { value: R }, uT: { value: 0 }, uQ: { value: S.narrow ? 0 : 1 }, uSunL: { value: sunL }, uMarks: { value: marks }, uDet: { value: 1 }, uOn: { value: [0, 0, 0, 0] }, uCur: { value: new THREE.Vector4() }, uAlt: { value: 50 }, uE0: { value: new THREE.Vector3() }, uN0: { value: new THREE.Vector3() }, uC0: { value: new THREE.Vector3() } };
   const terrain = new THREE.Mesh(tg, new THREE.ShaderMaterial({ vertexShader: TER_VS, fragmentShader: TER_FS, uniforms: terU, extensions: { derivatives: true } }));
   terrain.frustumCulled = false; group.add(terrain);
-  const globeU = { tA: { value: tGA }, tGH: { value: tGH }, uSunL: { value: sunL }, uBox: terU.uBox };
-  const globe = new THREE.Mesh(new THREE.SphereGeometry(R - .6, 256, 128), new THREE.ShaderMaterial({ vertexShader: GLOBE_VS, fragmentShader: GLOBE_FS, uniforms: globeU }));
+  const globeU = { tG: { value: tGA }, tGH: { value: tGH }, uSunL: { value: sunL }, uBox: terU.uBox, uR: { value: R }, uQ: terU.uQ, uE0: terU.uE0, uN0: terU.uN0, uC0: terU.uC0 };
+  const globe = new THREE.Mesh(new THREE.SphereGeometry(R - 2, 256, 128), new THREE.ShaderMaterial({ vertexShader: GLOBE_VS, fragmentShader: GLOBE_FS, uniforms: globeU, extensions: { derivatives: true } }));
+  // the sharper map follows once the region is up: the descent starts with the 2k, the 4k takes over when it arrives
+  if (!S.narrow) S.texDecoded(DIR + 'moon-4k.webp?v=260', false).then((t) => { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; try { S.renderer.initTexture(t); } catch { /* later */ } const old = globeU.tG.value; globeU.tG.value = t; old.dispose(); }).catch(() => {});
   group.add(globe);
 
   /* orient the Moon: the sun 7 degrees above the horizon in the west-south-west of the region, as the flight heads
      north-east, so the shadows fall ahead and to the right */
   const dirOf = (lon, lat) => new THREE.Vector3(Math.cos(lat * D2R) * Math.sin(lon * D2R), Math.sin(lat * D2R), Math.cos(lat * D2R) * Math.cos(lon * D2R));
   const c0 = dirOf(-12, 20), e0 = new THREE.Vector3(Math.cos(-12 * D2R), 0, -Math.sin(-12 * D2R)).normalize(), n0 = new THREE.Vector3().crossVectors(c0, e0);
+  terU.uC0.value.copy(c0); terU.uE0.value.copy(e0); terU.uN0.value.copy(n0);
   const az = 245 * D2R, el = 13 * D2R;
   // the sun is kept low over whatever ground the flight is looking at, so the shadows stay long all the way
   const sunFor = (lon, lat, o) => {
@@ -204,9 +283,13 @@ export async function createOrbit(S) {
       // the camera stands back and above, a little to the left, so the landmark sits in the open part of the frame
       // each leg has its own move: a sweeping pass that banks, a climb over the Apennines, a turn round Archimedes
       const arc = Math.sin(Math.PI * f), back = 1.45 * rad + 22;
-      const sideK = i0 === 0 ? .9 * arc : 0, altK = i0 === 1 ? 1.5 * arc : 0, orb = i0 === 2 ? 1.05 * f : 0, bank = i0 === 0 ? .1 * arc : i0 === 2 ? -.06 * arc : 0;
-      const side = (portrait ? 0 : -.3 * back) + sideK * back * (portrait ? .5 : 1), alt = .62 * back * (1 + altK);
-      let de = -he * back + hn * side, dn = -hn * back - he * side;
+      // between landmarks the flight drops low over the ground, then rises to frame the next one:
+      // a banking pass over the mare, a dive that climbs over the Apennines, a low turn round Archimedes
+      const sideK = i0 === 0 ? .9 * arc : 0, orb = i0 === 2 ? 1.05 * f : 0, bank = i0 === 0 ? .13 * arc : i0 === 1 ? .05 * Math.sin(2 * Math.PI * f) : -.08 * arc;
+      const altM = i0 === 0 ? 1 - .74 * arc : i0 === 1 ? (f < .5 ? 1 - .7 * Math.sin(2 * Math.PI * f) : 1 + .9 * Math.sin(2 * Math.PI * (f - .5))) : 1 - .6 * arc;
+      const backM = 1 - .35 * arc;
+      const side = (portrait ? 0 : -.3 * back) + sideK * back * (portrait ? .5 : 1), alt = .62 * back * altM;
+      let de = -he * back * backM + hn * side, dn = -hn * back * backM - he * side;
       if (orb) { const c = Math.cos(orb), s = Math.sin(orb); [de, dn] = [de * c - dn * s, de * s + dn * c]; }
       const clon = lon + de / (R * cl * D2R), clat = lat + dn / (R * D2R);
       const hT = heightAt(lon, lat);
@@ -232,7 +315,7 @@ export async function createOrbit(S) {
     cursor(c) { state.cur = c; },
     update(dt, t, st) {
       S.skyU.uGain.value = .35; S.skyU.uSat.value = .3; S.skyU.uBlur.value = 1.5; S.skyU.uRes.value = .6; S.skyU.uTint.value.setRGB(1, 1, 1); S.starU.uGain.value = 1.1;
-      terU.uT.value = t;
+      terU.uT.value = t; terU.uAlt.value = Math.max(1, st.camera.position.distanceTo(M0) - R);
       // the milestone nearest the flight lights up as it passes below
       const s = state.s, pts = [.12, .38, .62, .9];
       for (let i = 0; i < 4; i++) {

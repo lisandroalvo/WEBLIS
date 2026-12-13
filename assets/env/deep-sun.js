@@ -6,7 +6,7 @@
 // is drawn as emission shaped by warped noise rather than as geometry. The visitor's hand draws the plasma toward it.
 // Surface activity follows the Solar System Scope map (CC BY 4.0, from NASA imagery); everything else is computed.
 import * as THREE from 'three';
-import { NOISE } from './deep.js?v=257';
+import { NOISE } from './deep.js?v=274';
 
 export const SUN_R = 7000;
 const DIR = new URL('./deep/', import.meta.url).href;
@@ -165,6 +165,18 @@ void main(){
     if (reach > .01 && abs(dpa) < .2) {
       vec4 P = vec4(0., .05, .025 + .06 * clamp(ph, 0., .5), 1.37);
       c += prom(dpa, h, P, reach * .9) * 2.4;
+      // coronal rain: knots of cooled plasma sliding down the field lines of loops beneath the hand, each its own arch
+      for (int k = 0; k < 12; k++) {
+        float fk = float(k), sk = fract(sin(fk * 12.9898 + 4.1) * 43758.5453);
+        float wk = .02 + .055 * sk, Hk = (.025 + .065 * fract(sk * 7.13)) * (.7 + .6 * clamp(ph * 2., 0., 1.));
+        float ck = (fract(sk * 3.31) - .5) * .09;                        // each arch's centre, near the hand
+        float pk = fract(sk * 5.7 + uT * (.035 + .05 * fract(sk * 9.1)));  // from the top of the arch down one leg
+        float th = 1.5708 * (1. + pk) * (fract(sk * 17.) > .5 ? 1. : -1.) + (fract(sk * 17.) > .5 ? 0. : 3.14159);
+        vec2 bp = vec2(ck + wk * cos(th), Hk * abs(sin(th)));
+        vec2 dd = vec2(dpa, h) - bp;
+        float fall = smoothstep(0., .15, pk) * smoothstep(1., .8, pk);
+        c += mix(vec3(1., .42, .16), vec3(1., .75, .45), fall) * exp(-dot(dd, dd) / .000022) * reach * fall * 1.7;
+      }
     }
   }
   // the corona: a glow falling away from the limb, helmet streamers, fine rays, all slowly evolving
