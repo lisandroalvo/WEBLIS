@@ -1,5 +1,5 @@
-// The astronaut: NASA's Extravehicular Mobility Unit (NASA 3D Resources; insignia patch removed), anonymous behind a
-// mirrored visor. The model's opaque visor is removed and replaced by a gold-coated mirror that reflects the real surroundings: the sun,
+// The astronaut: NASA's Extravehicular Mobility Unit (NASA 3D Resources; insignia patch removed), worn by the site's
+// author. At a distance the visor is a gold mirror; as the camera arrives head-on it clears and the author's face shows inside. The model's opaque visor is removed and replaced by a gold-coated mirror that reflects the real surroundings: the sun,
 // the planet, the stars and the station nearby. As the camera arrives its coating warms and the reflections sharpen.
 import * as THREE from 'three';
 
@@ -37,7 +37,7 @@ void main(){ vL = position; vec4 w = modelMatrix * vec4(position, 1.); vP = w.xy
   vCamL = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const VISOR_FS = `
 precision highp float;
-uniform vec3 uSun, uPlanet, uStation, uStUp, uMix; uniform vec2 uLook; uniform float uTint, uTime, uR, uPlanetSize, uStSize, uReveal;
+uniform vec3 uSun, uPlanet, uStation, uStUp, uMix; uniform vec2 uLook; uniform float uTint, uTime, uR, uPlanetSize, uStSize, uReveal, uClear;
 varying vec3 vN; varying vec3 vP; varying vec3 vL; varying vec3 vCamL;
 float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -229,12 +229,23 @@ void main(){
   float ring = smoothstep(.8, .86, e) * smoothstep(.97, .91, e);
   col = mix(col, env(R) * vec3(.85, .86, .88) + vec3(.07, .07, .075) + vec3(1.) * pow(max(dot(R, uSun), 0.), 40.) * 1.5, ring * .9);
   float a = smoothstep(1., .94, e);
+  // the reveal: head-on and close, the gold steps back and the glass lets the face through. What it still reflects
+  // (the sun, bright skies, a chosen skill) and the glass at grazing angles stay, so it reads as a visor, not a hole.
+  float facing = smoothstep(.78, .97, normalize(vCamL).z);
+  float cl = uClear * facing;
+  if (cl > .001) {
+    float lum = dot(col, vec3(.3, .59, .11));
+    float ga = clamp(.05 + f * 1.1 + lum * lum * 4., 0., 1.);
+    ga = max(ga, smoothstep(.72, .93, e));                  // the seal and its ring stay solid
+    a *= mix(1., ga, cl);
+    col *= mix(1., .85, cl);
+  }
   gl_FragColor = vec4(col, a);
 }`;
 
 export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir }) {
   const T = (n, s) => tex(`${DIR}astronaut/${n}.webp`, s).then((t) => { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; });
-  const [sb, flag, label] = await Promise.all([fetchBin(`${DIR}astronaut/emu.bin`), T('emu-flag', true), T('emu-label', true)]);
+  const [sb, flag, label, faceTex] = await Promise.all([fetchBin(`${DIR}astronaut/emu.bin`), T('emu-flag', true), T('emu-label', true), T('face', true)]);
 
   /* ---- the suit (see tools/astronaut-emu.mjs for the format) ---- */
   const h = new Float32Array(sb, 0, 16), nv = h[0], ni = h[1], lo = h.slice(2, 5), hi = h.slice(5, 8);
@@ -248,6 +259,8 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
   const P = new Float32Array(nv * 3), Nn = new Float32Array(nv * 3), U2 = new Float32Array(nv * 2), KD = new Float32Array(nv), AO = new Float32Array(nv);
   for (let i = 0; i < nv; i++) {
     for (let k = 0; k < 3; k++) { P[i*3+k] = lo[k] + Q[i*3+k] / 65535 * (hi[k] - lo[k]); Nn[i*3+k] = NK[i*4+k] / 127; }
+    // a vertex without a normal would shade NaN, which the frame accumulation would then keep: give it one
+    if (Math.abs(Nn[i*3]) + Math.abs(Nn[i*3+1]) + Math.abs(Nn[i*3+2]) < .05) { Nn[i*3] = 0; Nn[i*3+1] = 1; Nn[i*3+2] = 0; }
     KD[i] = NK[i*4+3]; AO[i] = AOq[i] / 255; U2[i*2] = UVq[i*2] / 65535; U2[i*2+1] = UVq[i*2+1] / 65535;
   }
   const g = new THREE.BufferGeometry();
@@ -265,11 +278,12 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
     uStation: { value: new THREE.Vector3(1, 0, 0) }, uStUp: { value: new THREE.Vector3(0, 1, 0) }, uStSize: { value: .2 },
     uR: { value: VISOR_R }, uPlanetSize: { value: .46 },
     uGlow: { value: new THREE.Vector3() },
-    uMix: { value: new THREE.Vector3() }, uLook: { value: new THREE.Vector2() },
+    uMix: { value: new THREE.Vector3() }, uLook: { value: new THREE.Vector2() }, uClear: { value: 0 },
   };
   /* one material for the whole suit; each vertex says what it is made of:
      0 cloth (the white outer layer), 1 hard parts (the chest control module, fittings, rings), 2 the red identification stripes,
-     3 hoses, 4 the helmet's dark interior, 5 lamp housings, 6 lamp lenses, 7 lamp reflectors, 8 the control module's dial label, 9 the flag */
+     3 hoses, 4 the helmet's dark interior, 5 lamp housings, 6 lamp lenses, 7 lamp reflectors, 8 the control module's dial label, 9 the flag,
+     10 gloves */
   const suitMat = new THREE.MeshStandardMaterial({ roughness: .85, metalness: 0, side: THREE.DoubleSide, color: 0xffffff });
   suitMat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uReveal: U.uReveal, uGlow: U.uGlow, tFlag: { value: flag }, tLabel: { value: label } });
@@ -283,7 +297,7 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
         float rough = .85, metal = 0.;
         vec3 base = vec3(.86, .855, .84);
         if (K == 1) { base = vec3(.6, .61, .62); rough = .42; metal = .15; }
-        else if (K == 2) { base = vec3(.5, .045, .05); rough = .8; }
+        else if (K == 2) { base = length(vLoc - uGlow) < .27 ? vec3(.03) : vec3(.5, .045, .05); rough = .8; }   // the neck ring's inside stays dark
         else if (K == 3) { base = vec3(.36, .24, .12); rough = .55; }
         else if (K == 4) { base = vec3(.02); rough = .7; }
         else if (K == 5) { base = vec3(.74, .74, .72); rough = .4; metal = .25; }
@@ -291,7 +305,15 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
         else if (K == 7) { base = vec3(.9); rough = .18; metal = .85; }
         else if (K == 8) { base = texture2D(tLabel, vUv0).rgb * vec3(.92); rough = .5; }
         else if (K == 9) { base = texture2D(tFlag, vUv0).rgb * .85; rough = .85; }
+        else if (K == 10) { base = vec3(.5, .5, .51); rough = .72; }                                   // gloves: grey rubberised fabric
         if (cloth) {
+          // the grey reinforcements of the references: knee pads at the front, rubber soles and toe caps
+          float knee = smoothstep(.4, .45, vLoc.y) * smoothstep(.64, .59, vLoc.y) * smoothstep(-.1, .35, vLocN.z);
+          float sole = smoothstep(.075, .055, vLoc.y);
+          float toe = smoothstep(.13, .11, vLoc.y) * smoothstep(.1, .5, vLocN.z);
+          base = mix(base, vec3(.42, .42, .43), knee * .9);
+          base = mix(base, vec3(.3, .3, .31), max(sole, toe * .8));
+          rough = mix(rough, .7, max(knee, sole));
           // a flown suit's outer layer: bright, with the faintest wear in the creases, never grey
           base *= .97 + .05 * grime;
           base = mix(base, base * vec3(.93, .91, .88), (1. - smoothstep(.35, .8, vAO)) * .5);
@@ -339,8 +361,52 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
   const visor = new THREE.Mesh(vg, visorMat);
   visor.position.copy(HELMET); visor.renderOrder = 5;
 
+  /* ---- the face: the author's portrait on a sculpted relief (brow, nose, cheeks, chin), lit by the helmet ----
+     Made for the close, head-on view the reveal happens in; from the side the visor stays a mirror. */
+  const FW = .3, FH = FW * 550 / 512;
+  const fg = new THREE.PlaneGeometry(FW, FH, 96, 104);
+  {
+    const Pp = fg.attributes.position, g2 = (x, y, cx, cy, sx, sy) => Math.exp(-(((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2));
+    for (let i = 0; i < Pp.count; i++) {
+      const x = Pp.getX(i), y = Pp.getY(i);
+      // texture space: u 0..1 left to right, v 0..1 top to bottom; the face's features sit at known places in it
+      const u = x / FW + .5, v = .5 - y / FH;
+      const e = ((u - .5) / .4) ** 2 + ((v - .52) / .47) ** 2;
+      let z = e < 1 ? .062 * Math.sqrt(1 - e) : -.12 * (e - 1);
+      z += .022 * g2(u, v, .49, .56, .045, .1) + .01 * g2(u, v, .49, .6, .05, .035);       // nose: bridge and tip
+      z += .008 * g2(u, v, .49, .37, .22, .05);                                           // brow
+      z -= .007 * (g2(u, v, .36, .43, .07, .035) + g2(u, v, .62, .43, .07, .035));      // eye sockets
+      z += .006 * (g2(u, v, .3, .55, .08, .08) + g2(u, v, .68, .55, .08, .08));          // cheekbones
+      z += .006 * g2(u, v, .49, .7, .07, .03) + .008 * g2(u, v, .49, .82, .12, .06);      // lips, chin
+      Pp.setZ(i, z);
+    }
+    fg.computeVertexNormals();
+  }
+  const faceMat = new THREE.ShaderMaterial({
+    uniforms: { tFace: { value: faceTex }, uClear: U.uClear, uReveal: U.uReveal, uSun: U.uSun },
+    vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+      void main(){ vUv = vec2(uv.x, 1. - uv.y); vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform sampler2D tFace; uniform float uClear, uReveal; uniform vec3 uSun; varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+      void main(){
+        vec4 t = texture2D(tFace, vUv);
+        vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
+        // the portrait carries its own soft light; the relief adds the helmet's: a warm light from above the brow,
+        // a little of the sun through the glass, and darkness falling off toward the sides of the helmet
+        float top = max(dot(N, normalize(vec3(0., .7, .7))), 0.);
+        float sun = max(dot(N, uSun), 0.);
+        float wrap = .55 + .45 * max(dot(N, V), 0.);
+        vec3 c = t.rgb * (1.02 * wrap + .16 * top + .08 * sun);
+        c += vec3(1., .82, .62) * .018 * top * (.5 + uReveal);
+        gl_FragColor = vec4(c, t.a * smoothstep(0., .35, uClear));
+      }`,
+    transparent: true, depthWrite: true,
+  });
+  const face = new THREE.Mesh(fg, faceMat);
+  face.position.set(HELMET.x, HELMET.y - .018, HELMET.z + .085); face.renderOrder = 4; face.visible = false;
+  const faceRest = face.position.clone();
+
   const body = new THREE.Group();
-  body.add(suit, visor);
+  body.add(suit, face, visor);
   const group = new THREE.Group();
   group.add(body);
   // pivot the drift about the chest, not the feet
@@ -381,6 +447,14 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
       U.uMix.value.set(...state.mix);
       U.uLook.value.copy(state.look);
       U.uTint.value = smoothstepJS(.15, .85, reveal);
+      // the face appears only in the last part of the approach; a chosen skill brings the mirror half back to read it
+      const busy = Math.max(...state.mix);
+      U.uClear.value = smoothstepJS(.4, .95, near) * (1 - .5 * busy);
+      face.visible = U.uClear.value > .002;
+      if (face.visible) {   // alive, not a statue: the head follows the visitor a little and drifts with breathing
+        face.rotation.set(-state.look.y * .07 + Math.sin(t * .31) * .01, state.look.x * .12, Math.sin(t * .23 + 1.) * .012);
+        face.position.copy(faceRest).add(sTmp.set(state.look.x * .006, Math.sin(t * 1.1) * .0012, 0));
+      }
       group.updateMatrixWorld(true);
     },
   };

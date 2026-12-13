@@ -34,6 +34,7 @@ All third-party assets here come from Poly Haven and are released under **CC0 1.
 | `terrain-plain.bin` | The plain: heights and soft sun visibility | `tools/bake-terrain.mjs`, from `terrain.js` |
 | `sand.js`, `dust.js`, `pebbles.js`, `field.js` | Interactive regolith heightfield, dust, loose pebbles and the field of bodies | Original code |
 | `world.js`, `terrain.js`, `compositions.js` | The renderer and the scene definitions | Three.js r187 (MIT, `assets/vendor/three/LICENSE`) |
+| `astronaut/face.webp` | The site author's own portrait inside the helmet, from an AI-generated astronaut image of themself supplied by the author for this use | Cropped; the source's baked visor glare filled from the mirrored face; oval alpha |
 | `journey.js` | The scroll timeline: chapters, flights and their lengths | Original code |
 | `astronaut.js` | The suit's materials and its gold-coated mirror visor, reflecting the sun, the planet, the stars and the station | Original code |
 | `earth.js` | Earth's rotation, turning to a chosen place, and placing markers on screen | Original code |

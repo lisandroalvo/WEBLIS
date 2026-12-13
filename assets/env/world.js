@@ -3,14 +3,14 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=137';
-import { COMPOSITIONS } from './compositions.js?v=137';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=137';
-import { createField } from './field.js?v=137';
-import { createDust } from './dust.js?v=137';
-import { createPebbles } from './pebbles.js?v=137';
-import { createEarth } from './earth.js?v=137';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=137';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=142';
+import { COMPOSITIONS } from './compositions.js?v=142';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=142';
+import { createField } from './field.js?v=142';
+import { createDust } from './dust.js?v=142';
+import { createPebbles } from './pebbles.js?v=142';
+import { createEarth } from './earth.js?v=142';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=142';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -458,7 +458,7 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=137');
+        const { createAstronaut } = await import('./astronaut.js?v=142');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -469,7 +469,7 @@ export async function createWorld(canvas, opts = {}) {
         await warm(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=137');
+      const mod = await import('./station.js?v=142');
       if (!places.metals) places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex));
       if (name === 'station') {
         const s = mod.createStation(places.metals, { sunDir });

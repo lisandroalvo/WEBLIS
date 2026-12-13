@@ -13,7 +13,7 @@ const arr = (k) => { const p = parts[k]; return {
 const A = parts.map((p, k) => arr(k));
 
 // what each source material becomes
-const KIND = { cloth: 0, hard: 1, red: 2, hose: 3, inner: 4, housing: 5, lens: 6, reflector: 7, dcmlabel: 8, flag: 9 };
+const KIND = { cloth: 0, hard: 1, red: 2, hose: 3, inner: 4, housing: 5, lens: 6, reflector: 7, dcmlabel: 8, flag: 9, glove: 10 };
 const kindOf = { 0: 'cloth', 2: 'cloth', 10: 'cloth', 19: 'cloth', 20: 'cloth', 12: 'hard', 14: 'hard', 1: 'hard', 7: 'hard', 9: 'red', 15: 'hose',
   22: 'inner', 16: 'housing', 23: 'housing', 17: 'lens', 24: 'lens', 18: 'reflector', 11: 'dcmlabel', 21: 'flag' };
 const DROP_PART = new Set([3, 4, 5, 6, 8, 13]);           // SAFER pieces and the opaque gold visor
@@ -41,6 +41,11 @@ const cb = new Map(); tris.forEach(([k, a, b, c], i) => { let B = cb.get(cid[i])
 const dropC = new Set(), hit = new Set();
 for (const [c, B] of cb) DROP_BOX.forEach((X, j) => { if (X.every((x, d) => Math.abs(x - B[d]) < .012)) { dropC.add(c); hit.add(j); } });
 console.log('SAFER boxes matched', hit.size, 'of', DROP_BOX.length, 'pieces dropped', dropC.size);
+// the gloves: two pieces of their own, given their own material
+const GLOVE_BOX = [[-0.456,1.134,-0.353,-0.197,1.344,-0.086], [0.388,1.134,-0.163,0.548,1.344,0.138]];
+const gloveC = new Set(); for (const [c, B] of cb) if (GLOVE_BOX.some((X) => X.every((x, d) => Math.abs(x - B[d]) < .015))) gloveC.add(c);
+console.log('glove pieces', gloveC.size);
+const isGlove = new Set(); tris.forEach((t, i) => { if (gloveC.has(cid[i])) isGlove.add(t); });
 tris = tris.filter((t, i) => !dropC.has(cid[i]) && !DROP_PART.has(t[0]));
 
 // 3. fit the visor sphere to the original gold visor surface (part 13)
@@ -65,10 +70,14 @@ tris = tris.filter(([k, a, b, c]) => !(inside(A[k].P, a) && inside(A[k].P, b) &&
 // 5. build one vertex list, per source part (normals and uvs stay split where the model splits them)
 const vmap = new Map(); const Vp = [], Vn = [], Vk = [], Vuv = []; const IDX = [];
 const kindIdx = (k) => KIND[kindOf[k] || 'cloth'];
-for (const [k, a, b, c] of tris) for (const i of [a, b, c]) { const key = k * 1e7 + i; let v = vmap.get(key);
+for (const t of tris) { const [k, a, b, c] = t; const gl = isGlove.has(t);
+  for (const i of [a, b, c]) { const key = k * 1e7 + i + (gl ? .5 : 0); let v = vmap.get(key);
   if (v === undefined) { v = Vk.length; vmap.set(key, v); const { P, N, UV } = A[k];
-    Vp.push(P[i*3], P[i*3+1], P[i*3+2]); Vn.push(N[i*3], N[i*3+1], N[i*3+2]); Vk.push(kindIdx(k)); Vuv.push(UV[i*2], UV[i*2+1]); }
-  IDX.push(v); }
+    // a vertex with no usable normal gets one pointing up, rather than shading NaN
+    const nl = Math.hypot(N[i*3], N[i*3+1], N[i*3+2]);
+    if (nl < .05) Vn.push(0, 1, 0); else Vn.push(N[i*3], N[i*3+1], N[i*3+2]);
+    Vp.push(P[i*3], P[i*3+1], P[i*3+2]); Vk.push(gl ? KIND.glove : kindIdx(k)); Vuv.push(UV[i*2], UV[i*2+1]); }
+  IDX.push(v); } }
 
 // 6. simplify the helmet lamps (vertex clustering, 2 mm) - they carry half the model's triangles in a few centimetres
 { const isLamp = (v) => [KIND.housing, KIND.lens, KIND.reflector].includes(Vk[v]);
