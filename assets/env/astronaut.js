@@ -256,10 +256,33 @@ export async function createAstronaut(o) {
 function photoGeometry(buf) {
   const h = new Float32Array(buf, 0, 16), [gw, gh, W, H, cx, top, hy, hz, vr, zlo, zhi] = h;
   const q = new Uint16Array(buf, 64, gw * gh);
-  const g = new THREE.PlaneGeometry(W, H, gw - 1, gh - 1), P = g.attributes.position;
-  for (let i = 0; i < P.count; i++) P.setZ(i, zlo + q[i] / 65535 * (zhi - zlo));
-  g.translate(cx, top - H / 2, 0);
-  g.computeVertexNormals(); g.computeBoundingSphere();
+  // the grid, its triangles and its normals exactly as PlaneGeometry and computeVertexNormals would make them (same
+  // order, same arithmetic), on plain arrays: a few milliseconds instead of ~50 in the middle of a flight
+  const n = gw * gh, sx = W / (gw - 1), sy = H / (gh - 1), oy = top - H / 2;
+  const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), nrm = new Float32Array(n * 3);
+  for (let iy = 0, i = 0; iy < gh; iy++) for (let ix = 0; ix < gw; ix++, i++) {
+    pos[i * 3] = Math.fround(ix * sx - W / 2) + cx; pos[i * 3 + 1] = Math.fround(-(iy * sy - H / 2)) + oy; pos[i * 3 + 2] = zlo + q[i] / 65535 * (zhi - zlo);
+    uv[i * 2] = ix / (gw - 1); uv[i * 2 + 1] = 1 - iy / (gh - 1);
+  }
+  const idx = new Uint32Array((gw - 1) * (gh - 1) * 6);
+  for (let iy = 0, k = 0; iy < gh - 1; iy++) for (let ix = 0; ix < gw - 1; ix++) {
+    const a = ix + gw * iy, b = ix + gw * (iy + 1), c = ix + 1 + gw * (iy + 1), d = ix + 1 + gw * iy;
+    idx[k++] = a; idx[k++] = b; idx[k++] = d; idx[k++] = b; idx[k++] = c; idx[k++] = d;
+  }
+  for (let k = 0; k < idx.length; k += 3) {
+    const A = idx[k] * 3, B = idx[k + 1] * 3, C = idx[k + 2] * 3;
+    const cbx = pos[C] - pos[B], cby = pos[C + 1] - pos[B + 1], cbz = pos[C + 2] - pos[B + 2];
+    const abx = pos[A] - pos[B], aby = pos[A + 1] - pos[B + 1], abz = pos[A + 2] - pos[B + 2];
+    const nx = cby * abz - cbz * aby, ny = cbz * abx - cbx * abz, nz = cbx * aby - cby * abx;
+    nrm[A] += nx; nrm[A + 1] += ny; nrm[A + 2] += nz; nrm[B] += nx; nrm[B + 1] += ny; nrm[B + 2] += nz; nrm[C] += nx; nrm[C + 1] += ny; nrm[C + 2] += nz;
+  }
+  for (let i = 0; i < n * 3; i += 3) { const x = nrm[i], y = nrm[i + 1], z = nrm[i + 2], r = 1 / (Math.sqrt(x * x + y * y + z * z) || 1); nrm[i] = x * r; nrm[i + 1] = y * r; nrm[i + 2] = z * r; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.computeBoundingSphere();
   return { g, helmet: [0, hy, hz], visorR: vr };
 }
 const PHOTO_VS = `varying vec2 vUv; varying vec3 vN; varying vec3 vNl; varying vec3 vW; varying vec3 vL; varying vec3 vFwd;

@@ -10,8 +10,8 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=148';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=148';
+import { sound } from './audio.js?v=151';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=151';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -49,7 +49,7 @@ const canvas = $('.l-canvas');
 const webgl = (() => { try { return !q.has('nogl') && !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=148');
+    const { createWorld } = await import('../env/world.js?v=151');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -386,10 +386,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=148'), import('./strata.js?v=148'),
+  import('./case-hero.js?v=151'), import('./strata.js?v=151'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=148' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=151' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -779,7 +779,7 @@ function setMeet(on, pinned = meetPinned) {
 }
 // the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
 let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=148').then((m) => {
+const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=151').then((m) => {
   holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
   if (holo) root.classList.add('l-holo');
   return holo;
@@ -818,7 +818,24 @@ function vizApply() {
   vizBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === vizLock)));
   vizOff.hidden = vizLock < 0;
   vizSay.textContent = m >= 0 ? VIZ_SAY[m] : '';
+  vizHold();
 }
+// some captions take two lines, and the panel grows upward: a caption changing under a hovering pointer would move
+// the chips out from under it and back again, over and over. While the pointer is among the chips the caption keeps
+// the tallest height it has had; it lets go only once the pointer is well clear, so at rest the layout is unchanged.
+const vizRow = $('.l-viz');
+let vizHeld = 0;
+function vizHold() {
+  if (!vizRow.matches(':hover')) return;
+  vizSay.style.minHeight = '';
+  vizHeld = Math.max(vizHeld, vizSay.offsetHeight);
+  vizSay.style.minHeight = vizHeld + 'px';
+}
+addEventListener('pointermove', (e) => {
+  if (!vizHeld) return;
+  const r = vizRow.getBoundingClientRect(), m = 32;
+  if (e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m) { vizHeld = 0; vizSay.style.minHeight = ''; }
+}, { passive: true });
 vizBtns.forEach((b, i) => {
   b.dataset.sound = 'chip'; b.dataset.i = i; b.dataset.soundClick = 'none';
   b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { vizHover = i; vizApply(); } });
