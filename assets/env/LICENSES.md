@@ -18,7 +18,7 @@ All third-party assets here come from Poly Haven and are released under **CC0 1.
 
 | File(s) | Asset | Source | Terms | Changes |
 |---|---|---|---|---|
-| `astronaut/emu.bin`, `astronaut/emu-flag.webp`, `astronaut/emu-label.webp` | Extravehicular Mobility Unit (3D model) | [NASA 3D Resources](https://science.nasa.gov/3d-resources/) ([GitHub](https://github.com/nasa/NASA-3D-Resources)) | NASA media guidelines: free to use; NASA is credited as the source. Use here does not imply NASA endorsement. | Draco decoded offline (`tools/astronaut-emu-decode.mjs` and `-build.mjs`, Google draco3d, Apache-2.0); duplicate surfaces merged; SAFER jet pack, opaque visor and the astronaut-corps patch removed; helmet lamps simplified; ambient occlusion baked; re-oriented and quantised. The flag and control-module label are the model's own images |
+| `astronaut/emu.bin`, `astronaut/emu-flag.webp`, `astronaut/emu-label.webp` | Extravehicular Mobility Unit (3D model), the fallback figure if the photographic one cannot load | [NASA 3D Resources](https://science.nasa.gov/3d-resources/) ([GitHub](https://github.com/nasa/NASA-3D-Resources)) | NASA media guidelines: free to use; NASA is credited as the source. Use here does not imply NASA endorsement. | Draco decoded offline (`tools/astronaut-emu-decode.mjs` and `-build.mjs`, Google draco3d, Apache-2.0); duplicate surfaces merged; SAFER jet pack, opaque visor and the astronaut-corps patch removed; helmet lamps simplified; ambient occlusion baked; re-oriented and quantised. The flag and control-module label are the model's own images |
 
 ## Earth
 
@@ -34,9 +34,10 @@ All third-party assets here come from Poly Haven and are released under **CC0 1.
 | `terrain-plain.bin` | The plain: heights and soft sun visibility | `tools/bake-terrain.mjs`, from `terrain.js` |
 | `sand.js`, `dust.js`, `pebbles.js`, `field.js` | Interactive regolith heightfield, dust, loose pebbles and the field of bodies | Original code |
 | `world.js`, `terrain.js`, `compositions.js` | The renderer and the scene definitions | Three.js r187 (MIT, `assets/vendor/three/LICENSE`) |
-| `astronaut/face.webp` | The site author's own portrait inside the helmet, from an AI-generated astronaut image of themself supplied by the author for this use | Cropped; the source's baked visor glare filled from the mirrored face; oval alpha |
+| `astronaut/astro.webp`, `astronaut/astro.bin` | The astronaut: the site author, from an AI-generated astronaut image of themself supplied by the author for this use | Cut out of its backdrop and placed on a depth relief (`tools/astronaut-photo-*.py`): rounded volumes from the outline plus relative depth from Depth Anything V2 Small (Apache-2.0, run locally at build time; no model ships with the site) |
+| `astronaut/face.webp` | The site author's own portrait inside the helmet of the fallback suit, from the same kind of image | Cropped; the source's baked visor glare filled from the mirrored face; oval alpha |
 | `journey.js` | The scroll timeline: chapters, flights and their lengths | Original code |
-| `astronaut.js` | The suit's materials and its gold-coated mirror visor, reflecting the sun, the planet, the stars and the station | Original code |
+| `astronaut.js` | The photographic figure's lighting, the fallback suit's materials and the gold-coated mirror visor, reflecting the sun, the planet, the stars and the station | Original code |
 | `earth.js` | Earth's rotation, turning to a chosen place, and placing markers on screen | Original code |
 | `station.js` | The orbital station (Lab), its sprung pod, and the relay dish (Contact) | Original code, procedural geometry |
 

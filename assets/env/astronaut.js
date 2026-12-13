@@ -1,6 +1,10 @@
-// The astronaut: NASA's Extravehicular Mobility Unit (NASA 3D Resources; insignia patch removed), worn by the site's
-// author. At a distance the visor is a gold mirror; as the camera arrives head-on it clears and the author's face shows inside. The model's opaque visor is removed and replaced by a gold-coated mirror that reflects the real surroundings: the sun,
-// the planet, the stars and the station nearby. As the camera arrives its coating warms and the reflections sharpen.
+// The astronaut: the site's author, from their own photographic reference (astronaut/astro.webp), standing on a depth
+// relief (astronaut/astro.bin: rounded volumes from the outline plus a depth model's relief, the helmet one sphere).
+// It is made for the views the journey gives it: from the front it turns gently to keep facing the visitor, as anything
+// adrift in space may; from behind it is a backlit silhouette. If it cannot load, NASA's Extravehicular Mobility Unit
+// (NASA 3D Resources; insignia patch removed) stands in, with the author's face in its helmet.
+// Over either, a gold-coated visor reflects the real surroundings: the sun, the planet, the stars and the station nearby.
+// At a distance it is a mirror; as the camera arrives head-on it clears and the author's face shows inside.
 import * as THREE from 'three';
 
 const HELMET = new THREE.Vector3(0, 1.714, .03);     // helmet centre, suit-local (metres; feet at 0, facing +z); read from the asset
@@ -37,7 +41,7 @@ void main(){ vL = position; vec4 w = modelMatrix * vec4(position, 1.); vP = w.xy
   vCamL = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const VISOR_FS = `
 precision highp float;
-uniform vec3 uSun, uPlanet, uStation, uStUp, uMix; uniform vec2 uLook; uniform float uTint, uTime, uR, uPlanetSize, uStSize, uReveal, uClear;
+uniform vec3 uSun, uPlanet, uStation, uStUp, uMix; uniform vec2 uLook; uniform float uTint, uTime, uR, uPlanetSize, uStSize, uReveal, uClear, uPow;
 varying vec3 vN; varying vec3 vP; varying vec3 vL; varying vec3 vCamL;
 float h31(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
@@ -186,7 +190,7 @@ vec3 env(vec3 r){
 void main(){
   // the opening of the helmet, as an angular superellipse on the cap
   float ax = atan(vL.x, vL.z), ay = asin(clamp(vL.y / uR, -1., 1.));
-  float e = pow(abs(ax / .78), 4.) + pow(abs(ay / .7), 4.);
+  float e = pow(abs(ax / .78), uPow) + pow(abs(ay / .7), uPow);      // 4: the suit's squared visor; 2: the photograph's round glass
   if (e > 1.) discard;
   vec3 V = normalize(cameraPosition - vP), N = normalize(vN);
   if (dot(N, V) < 0.) N = -N;
@@ -243,9 +247,74 @@ void main(){
   gl_FragColor = vec4(col, a);
 }`;
 
-export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir }) {
+export async function createAstronaut(o) {
+  try { return await build(o, true); }
+  catch (e) { console.warn('astronaut: the photographic figure did not load; the suit model stands in', e); return build(o, false); }
+}
+
+/* the photographic figure: the reference cut out, on its depth grid (see tools/astronaut-photo.py for the format) */
+function photoGeometry(buf) {
+  const h = new Float32Array(buf, 0, 16), [gw, gh, W, H, cx, top, hy, hz, vr, zlo, zhi] = h;
+  const q = new Uint16Array(buf, 64, gw * gh);
+  const g = new THREE.PlaneGeometry(W, H, gw - 1, gh - 1), P = g.attributes.position;
+  for (let i = 0; i < P.count; i++) P.setZ(i, zlo + q[i] / 65535 * (zhi - zlo));
+  g.translate(cx, top - H / 2, 0);
+  g.computeVertexNormals(); g.computeBoundingSphere();
+  return { g, helmet: [0, hy, hz], visorR: vr };
+}
+const PHOTO_VS = `varying vec2 vUv; varying vec3 vN; varying vec3 vNl; varying vec3 vW; varying vec3 vL; varying vec3 vFwd;
+void main(){ vUv = vec2(uv.x, 1. - uv.y); vFwd = normalize(mat3(modelMatrix) * vec3(0., 0., 1.)); vL = position; vNl = normal; vN = normalize(mat3(modelMatrix) * normal);
+  vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const PHOTO_FS = `uniform sampler2D tMap; uniform vec3 uSun, uPlanet, uHelm; uniform float uReveal;
+varying vec2 vUv; varying vec3 vN; varying vec3 vNl; varying vec3 vW; varying vec3 vL; varying vec3 vFwd;
+void main(){
+  vec4 t = texture2D(tMap, vUv);
+  if (t.a < .02) discard;
+  vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
+  vec3 c = vec3(0.);
+  float inHelm = smoothstep(.17, .13, length(vL.xy - uHelm.xy));
+  // which side the visitor is on: the photograph exists only for the front; from the side and behind, a silhouette
+  float front = smoothstep(-.05, .3, dot(normalize(cameraPosition - vW), normalize(vFwd)));
+  if (gl_FrontFacing && front > 0.) {
+    // the photograph carries a soft studio light from the front and a little above: divide part of it out and light
+    // the figure as space does, a hard sun, the planet's cool blue, nearly nothing elsewhere
+    float studio = .62 + .38 * max(dot(normalize(vNl), normalize(vec3(-.15, .35, 1.))), 0.);
+    float ns = dot(N, uSun);
+    float sun = clamp((ns + .18) / 1.18, 0., 1.);
+    sun *= sun;
+    float planet = clamp(dot(N, uPlanet) * .5 + .5, 0., 1.);
+    vec3 light = vec3(1., .96, .9) * sun * 1.25 + vec3(.3, .37, .52) * (.22 + .3 * planet);
+    vec3 lit = t.rgb / studio * light;
+    // inside the helmet more of the photograph stays, so the face keeps its own light and stays the author's
+    c = mix(lit, t.rgb * (.72 + .4 * sun), mix(.4, .72, inHelm));
+    c += c * vec3(.3, .38, .52) * pow(1. - max(dot(N, V), 0.), 3.) * .35;   // the planet's light along the edges
+  }
+  if (front < 1. || !gl_FrontFacing) {
+    // seen from behind there is no photograph: the white suit, keeping only the photograph's broadest light and dark
+    // (a heavily blurred read of it, so nothing mirrored can show), the helmet a plain shell, lit by the sun and planet
+    vec3 Nb = gl_FrontFacing ? N : -N;
+    float lum = dot(texture2D(tMap, vUv, 5.).rgb, vec3(.3, .59, .11));
+    vec3 alb = mix(vec3(.5, .5, .49) * mix(.8, 1.2, lum), vec3(.62, .62, .6), inHelm);
+    float sunB = clamp((dot(Nb, uSun) + .1) / 1.1, 0., 1.);
+    float planetB = clamp(dot(Nb, uPlanet) * .5 + .5, 0., 1.);
+    vec3 sil = alb * (vec3(1., .96, .9) * sunB * sunB * 1.1 + vec3(.3, .37, .52) * (.1 + .25 * planetB));
+    sil += alb * vec3(.3, .38, .52) * pow(1. - abs(dot(N, V)), 3.) * .3;
+    c = gl_FrontFacing ? mix(sil, c, front) : sil;
+  }
+  gl_FragColor = vec4(c, t.a);
+  #include <colorspace_fragment>
+}`;
+
+async function build({ DIR, fetchBin, tex, narrow, sunDir, planetDir }, photo) {
   const T = (n, s) => tex(`${DIR}astronaut/${n}.webp`, s).then((t) => { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; });
-  const [sb, flag, label, faceTex] = await Promise.all([fetchBin(`${DIR}astronaut/emu.bin`), T('emu-flag', true), T('emu-label', true), T('face', true)]);
+  let fig = null, g = null, flag, label, faceTex;
+  if (photo) {
+    const [pb, map] = await Promise.all([fetchBin(`${DIR}astronaut/astro.bin`), T('astro', true)]);
+    map.anisotropy = 8; fig = photoGeometry(pb); fig.map = map;
+    HELMET.set(...fig.helmet); VISOR_R = fig.visorR;
+  } else {
+  const [sb, fl, lb, ft] = await Promise.all([fetchBin(`${DIR}astronaut/emu.bin`), T('emu-flag', true), T('emu-label', true), T('face', true)]);
+  flag = fl; label = lb; faceTex = ft;
 
   /* ---- the suit (see tools/astronaut-emu.mjs for the format) ---- */
   const h = new Float32Array(sb, 0, 16), nv = h[0], ni = h[1], lo = h.slice(2, 5), hi = h.slice(5, 8);
@@ -263,7 +332,7 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
     if (Math.abs(Nn[i*3]) + Math.abs(Nn[i*3+1]) + Math.abs(Nn[i*3+2]) < .05) { Nn[i*3] = 0; Nn[i*3+1] = 1; Nn[i*3+2] = 0; }
     KD[i] = NK[i*4+3]; AO[i] = AOq[i] / 255; U2[i*2] = UVq[i*2] / 65535; U2[i*2+1] = UVq[i*2+1] / 65535;
   }
-  const g = new THREE.BufferGeometry();
+  g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(P, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
   g.setAttribute('uvd', new THREE.BufferAttribute(U2, 2));
@@ -271,6 +340,7 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
   g.setAttribute('ao', new THREE.BufferAttribute(AO, 1));
   g.setIndex(new THREE.BufferAttribute(I, 1));
   g.computeBoundingSphere();
+  }
 
   const U = {
     uReveal: { value: 0 }, uTint: { value: 1 }, uTime: { value: 0 },
@@ -278,7 +348,7 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
     uStation: { value: new THREE.Vector3(1, 0, 0) }, uStUp: { value: new THREE.Vector3(0, 1, 0) }, uStSize: { value: .2 },
     uR: { value: VISOR_R }, uPlanetSize: { value: .46 },
     uGlow: { value: new THREE.Vector3() },
-    uMix: { value: new THREE.Vector3() }, uLook: { value: new THREE.Vector2() }, uClear: { value: 0 },
+    uMix: { value: new THREE.Vector3() }, uLook: { value: new THREE.Vector2() }, uClear: { value: 0 }, uPow: { value: photo ? 2 : 4 },
   };
   /* one material for the whole suit; each vertex says what it is made of:
      0 cloth (the white outer layer), 1 hard parts (the chest control module, fittings, rings), 2 the red identification stripes,
@@ -347,8 +417,17 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
         if (K == 6) totalEmissiveRadiance += vec3(1., .94, .86) * .8;
         if (inner) totalEmissiveRadiance += vec3(1., .8, .6) * uReveal * .05 * exp(-pow(length(vLoc - uGlow) / .16, 2.));`);
   };
-  const suit = new THREE.Mesh(g, suitMat);
-  suit.castShadow = suit.receiveShadow = true;
+  let suit;
+  if (photo) {
+    suit = new THREE.Mesh(fig.g, new THREE.ShaderMaterial({
+      uniforms: { tMap: { value: fig.map }, uSun: U.uSun, uPlanet: U.uPlanet, uReveal: U.uReveal, uHelm: { value: HELMET } },
+      vertexShader: PHOTO_VS, fragmentShader: PHOTO_FS, side: THREE.DoubleSide, transparent: true, depthWrite: true,
+    }));
+    suit.renderOrder = 3;
+  } else {
+    suit = new THREE.Mesh(g, suitMat);
+    suit.castShadow = suit.receiveShadow = true;
+  }
   U.uGlow.value.copy(HELMET).add(new THREE.Vector3(0, .02, .02));
   U.uR.value = VISOR_R;
 
@@ -363,6 +442,8 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
 
   /* ---- the face: the author's portrait on a sculpted relief (brow, nose, cheeks, chin), lit by the helmet ----
      Made for the close, head-on view the reveal happens in; from the side the visor stays a mirror. */
+  let face = null, faceRest = null;
+  if (!photo) {
   const FW = .3, FH = FW * 550 / 512;
   const fg = new THREE.PlaneGeometry(FW, FH, 96, 104);
   {
@@ -401,32 +482,37 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
       }`,
     transparent: true, depthWrite: true,
   });
-  const face = new THREE.Mesh(fg, faceMat);
+  face = new THREE.Mesh(fg, faceMat);
   face.position.set(HELMET.x, HELMET.y - .018, HELMET.z + .085); face.renderOrder = 4; face.visible = false;
-  const faceRest = face.position.clone();
+  faceRest = face.position.clone();
+  }
 
   const body = new THREE.Group();
-  body.add(suit, face, visor);
+  body.add(suit, visor); if (face) body.add(face);
   const group = new THREE.Group();
   group.add(body);
   // pivot the drift about the chest, not the feet
   body.position.set(0, -1.1, 0);
   const pivot = new THREE.Group(); pivot.position.set(0, 1.1, 0); pivot.add(body); group.add(pivot);
 
-  const state = { yaw: 0, look: new THREE.Vector2(), calm: 0, mode: -1, mix: [0, 0, 0] };
+  const state = { yaw: 0, look: new THREE.Vector2(), calm: 0, mode: -1, mix: [0, 0, 0], ty: 0, tp: 0, seen: false };
+  if (photo) pivot.rotation.order = 'YXZ';      // turn toward the visitor, then lean
   const sTmp = new THREE.Vector3();
   return {
     group, uniforms: U, helmet: HELMET,
     /** world position of a point given in suit-local metres */
     toWorld: (v, out = new THREE.Vector3()) => out.copy(v).applyMatrix4(body.matrixWorld),
     helmetWorld: (out = new THREE.Vector3()) => out.copy(HELMET).applyMatrix4(body.matrixWorld),
+    /** where the helmet would be without the drift: the camera frames this, so the drift shows */
+    helmetRest: (out = new THREE.Vector3()) => out.copy(HELMET).applyMatrix4(group.matrixWorld),
     /** dt, t (s); near: 0 far .. 1 at the helmet; reveal 0..1; look: pointer -1..1 */
     /** world position and up of the station, so the visor can mirror it */
     /** which skill the visor reflects: 0 design systems, 1 web and SaaS, 2 AI; -1 the sky alone */
     setMode(i) { state.mode = i; },
     get busy() { return state.mix.some((m, i) => m > 0 && m < 1) || state.mode >= 0; },
     setStation(pos, up, size) { U.uStation.value.copy(pos).sub(this.helmetWorld(sTmp)).normalize(); U.uStUp.value.copy(up); U.uStSize.value = size / Math.max(pos.distanceTo(sTmp), 1); },
-    update(dt, t, { near = 0, reveal = 0, look = null } = {}) {
+    photo,
+    update(dt, t, { near = 0, reveal = 0, look = null, cam = null } = {}) {
       U.uTime.value = t;
       // drifting in free space: a slow turn and roll that settle as the visitor arrives
       const calm = near;
@@ -434,12 +520,32 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
       if (look) state.look.lerp(look, 1 - Math.exp(-dt * 2.2));
       // weightless drift: several slow, unrelated periods, so the motion never visibly repeats; close up it keeps a
       // faint residual sway and turns a little toward the visitor's pointer
-      const sw = .25 + .75 * wander;
-      pivot.rotation.set(
+      const sw = (photo ? .5 : .25) + (photo ? .5 : .75) * wander;
+      if (photo) {
+        // the photograph holds up only near the angle it was taken from: while the visitor is in front, the figure
+        // turns to face them (slowly, as a body adrift does) and keeps only a small sway of its own; seen from behind
+        // it is let go and reads as a silhouette
+        let ty = 0, tp = 0;
+        if (cam) {
+          group.worldToLocal(sTmp.copy(cam)); sTmp.y -= 1.1;
+          const az = Math.atan2(sTmp.x, sTmp.z), el = Math.atan2(sTmp.y, Math.hypot(sTmp.x, sTmp.z));
+          const k = smoothstepJS(2.1, 1.3, Math.abs(az));
+          ty = az * k; tp = -el * .75 * k;
+          visor.visible = Math.abs(az) < 1.75;      // from behind the glass is inside the helmet, out of sight
+        }
+        const f = state.seen ? 1 - Math.exp(-dt * 2.4) : 1; state.seen = true;
+        state.ty += (ty - state.ty) * f; state.tp += (tp - state.tp) * f;
+        // however fast the visitor scrolls, it never shows more than ~12 degrees off the angle of the photograph
+        state.ty = Math.max(ty - .12, Math.min(ty + .12, state.ty)); state.tp = Math.max(tp - .08, Math.min(tp + .08, state.tp));
+        pivot.rotation.set(
+          state.tp + (Math.sin(t * .11) * .05 + Math.sin(t * .043 + 2.1) * .02) * sw + state.look.y * -.04 * calm,
+          state.ty + (Math.sin(t * .07 + 1.3) * .09 + Math.sin(t * .031 + .7) * .03) * sw + state.look.x * .07 * calm,
+          (Math.sin(t * .09 + .4) * .09 + Math.sin(t * .057 + 1.9) * .03 + Math.sin(t * .37 + .2) * .012) * sw);
+      } else pivot.rotation.set(
         (Math.sin(t * .11) * .08 + Math.sin(t * .043 + 2.1) * .035) * sw + state.look.y * -.06 * calm,
         Math.sin(t * .07 + 1.3) * .45 * wander + Math.sin(t * .031 + .7) * .03 * calm + state.look.x * .12 * calm,
         (Math.sin(t * .09 + .4) * .1 + Math.sin(t * .057 + 1.9) * .03) * sw);
-      pivot.position.set(Math.sin(t * .05 + .3) * .02 * sw, 1.1 + (Math.sin(t * .23) * .05 + Math.sin(t * .071 + 1.1) * .02) * sw, Math.sin(t * .061 + 2.4) * .015 * sw);
+      pivot.position.set(Math.sin(t * .05 + .3) * .02 * sw + (photo ? Math.sin(t * .21) * .008 : 0), 1.1 + (Math.sin(t * .23) * .05 + Math.sin(t * .071 + 1.1) * .02) * sw + (photo ? Math.sin(t * .52 + .8) * .01 : 0), Math.sin(t * .061 + 2.4) * .015 * sw);
       U.uReveal.value = reveal;
       // the chosen skill unfolds in the glass over about a second and a half; the previous one folds away faster
       for (let i = 0; i < 3; i++) { const to = state.mode === i ? 1 : 0, m = state.mix[i];
@@ -450,8 +556,8 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
       // the face appears only in the last part of the approach; a chosen skill brings the mirror half back to read it
       const busy = Math.max(...state.mix);
       U.uClear.value = smoothstepJS(.4, .95, near) * (1 - .5 * busy);
-      face.visible = U.uClear.value > .002;
-      if (face.visible) {   // alive, not a statue: the head follows the visitor a little and drifts with breathing
+      if (face) face.visible = U.uClear.value > .002;
+      if (face?.visible) {   // alive, not a statue: the head follows the visitor a little and drifts with breathing
         face.rotation.set(-state.look.y * .07 + Math.sin(t * .31) * .01, state.look.x * .12, Math.sin(t * .23 + 1.) * .012);
         face.position.copy(faceRest).add(sTmp.set(state.look.x * .006, Math.sin(t * 1.1) * .0012, 0));
       }
