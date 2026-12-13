@@ -18,6 +18,7 @@ export function createEarth({ tex, DIR, planetDir, planetSize }) {
     loading ||= Promise.all([tex(`${DIR}earth/day.webp`, true), tex(`${DIR}earth/night-clouds.webp`, false)]).then(([d, nc]) => {
       for (const t of [d, nc]) { t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; t.needsUpdate = true; }
       U.tDay.value = d; U.tNightCloud.value = nc; ready = true;
+      return [d, nc];
     });
     return loading;
   }

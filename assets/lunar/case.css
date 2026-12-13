@@ -1,6 +1,6 @@
 /* The case studies, in the homepage's world: its palette, its type, its top bar, and an arrival built from the
    project's own screens. Loaded after each page's own styles; it restyles, it does not remove content. */
-@view-transition { navigation: auto; }
+/* the dive carries the composition across; no cross-document view transition is needed */
 html.lc {
   --ink: #0b0c0e; --stone: #ebe6de; --mute: rgba(235, 230, 222, .72); --faint: rgba(235, 230, 222, .52); --line: rgba(235, 230, 222, .22);
   --warm: #d9b48a; --pad: clamp(22px, 3.4vw, 58px); --ease: cubic-bezier(.22, .8, .24, 1);
@@ -89,12 +89,12 @@ html.lc .geometry { display: none !important; }
 .lc-plate[data-kind="resp"] .lc-shot-3 { right: 0; bottom: 0; width: 14%; aspect-ratio: 9 / 19.5; z-index: 3; border-radius: 10px; }
 
 /* devices: product mockups that are already devices, standing free in the light with their own shadows */
-.lc-plate[data-kind="devices"] { aspect-ratio: 16 / 12; }
+.lc-plate[data-kind="devices"] { aspect-ratio: 1560 / 765; }
 .lc-plate[data-kind="devices"] .lc-shot { background: none; box-shadow: none; border-radius: 0; overflow: visible; filter: drop-shadow(0 28px 34px rgba(0, 0, 0, .6)); }
 .lc-plate[data-kind="devices"] .lc-shot img { object-fit: contain; object-position: center bottom; }
-.lc-plate[data-kind="devices"] .lc-shot-1 { left: 2%; top: 9%; width: 33%; height: 86%; filter: drop-shadow(0 28px 34px rgba(0, 0, 0, .6)) brightness(.78); }
-.lc-plate[data-kind="devices"] .lc-shot-2 { left: 29%; top: 0; width: 42%; height: 100%; z-index: 2; }
-.lc-plate[data-kind="devices"] .lc-shot-3 { left: 69%; top: 8%; width: 29%; height: 86%; z-index: 1; filter: drop-shadow(0 28px 34px rgba(0, 0, 0, .6)) brightness(.78); }
+.lc-plate[data-kind="devices"] .lc-shot-1 { left: 1.54%; top: 5.23%; width: 22.69%; height: 90.46%; }
+.lc-plate[data-kind="devices"] .lc-shot-2 { left: 38.91%; top: 3.14%; width: 25.13%; height: 90.98%; z-index: 2; }
+.lc-plate[data-kind="devices"] .lc-shot-3 { left: 78.53%; top: 7.32%; width: 19.94%; height: 89.54%; z-index: 1; }
 /* phones stand taller than they are wide: give them a narrower stage so they stay large */
 .lc-arrive[data-kind="phones"] .lc-stage { width: min(100%, 66vh * 1.34); justify-self: center; }
 .lc-anchor { display: block; height: 0; scroll-margin-top: 90px; }
@@ -104,8 +104,8 @@ html.lc-dived .lc-arrive, html.lc-dived .lc-arrive * { transition: none !importa
 html.lc-dived .lc-begin-line i { animation-delay: .6s; }
 
 /* ---------------- reading: masked reveals */
-.lc-mask { clip-path: inset(0 0 100% 0); transform: translateY(30px); transition: clip-path 1.3s var(--ease), transform 1.4s var(--ease); }
-.lc-mask.lc-in { clip-path: inset(0 0 -2% 0); transform: none; }
+.lc-mask { clip-path: inset(0 0 98% 0); translate: 0 30px; transition: clip-path 1.3s var(--ease), translate 1.4s var(--ease); }
+.lc-mask.lc-in { clip-path: inset(0 0 -2% 0); translate: none; }
 .lc-rise { opacity: 0; transform: translateY(18px); transition: opacity 1s var(--ease), transform 1.2s var(--ease); }
 .lc-rise.lc-in { opacity: 1; transform: none; }
 
@@ -135,12 +135,12 @@ html.lc-leaving body { opacity: 0; transition: opacity .38s var(--ease); }
 }
 @media (max-width: 520px) { .lc-exit span:last-child { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .lc-w > span, .lc-shot, .lc-begin, .lc-k, .lc-mask, .lc-rise { transition: none !important; transform: none !important; clip-path: none !important; opacity: 1 !important; }
+  .lc-w > span, .lc-shot, .lc-begin, .lc-k, .lc-mask, .lc-rise { transition: none !important; transform: none !important; translate: none !important; clip-path: none !important; opacity: 1 !important; }
   .lc-begin-line i { animation: none; }
-  @view-transition { navigation: none; }
+
 }
 
-.lc-arrive[data-kind="devices"] .lc-stage { width: min(100%, 70vh * 1.33); justify-self: center; }
+.lc-arrive[data-kind="devices"] .lc-stage { width: min(100%, 64vh * 2.04); justify-self: center; }
 .lc-plate[data-kind="devices"] .lc-shot { clip-path: inset(100% -20% -30% -20%); }
 :is(html.lc-ready, .lc-arrive.is-ready) .lc-plate[data-kind="devices"] .lc-shot { clip-path: inset(-20% -20% -30% -20%); }
 
@@ -151,3 +151,33 @@ html.lc-leaving body { opacity: 0; transition: opacity .38s var(--ease); }
 .lc-plate[data-kind="devices"] .lc-shot img { scale: 1; }
 .lc-arrive::before { background-position: calc(var(--mx) * 30px) calc(var(--my) * 20px); transition: background-position 1.6s var(--ease); }
 @media (prefers-reduced-motion: reduce) { .lc-plate, .lc-shot img { transform: none !important; translate: none !important; } }
+
+/* ---------------- inside the asteroid: the rock behind every case study */
+.lc-strata { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; display: block; pointer-events: none; image-rendering: auto; }
+html.lc.lc-rock body { background: transparent !important; }
+html.lc-rock .lc-horizon { display: none; }
+html.lc-rock .lc-arrive::before { background: radial-gradient(50% 50% at 70% 50%, color-mix(in srgb, var(--acc, #d9b48a) 7%, transparent), transparent 70%); }
+
+/* ---------------- the exhibition, all the way down */
+/* an image comes forward out of the depth, is read flat, and leans back as it leaves; the scroll drives it */
+@keyframes lc-hang {
+  0% { transform: perspective(1500px) translateZ(-140px) rotateX(11deg); opacity: .35; }
+  32%, 72% { transform: perspective(1500px) translateZ(0) rotateX(0); opacity: 1; }
+  100% { transform: perspective(1500px) translateZ(-60px) rotateX(-5deg); opacity: .8; }
+}
+.lc-hung { animation: lc-hang linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; transform-origin: 50% 70%; }
+/* under the cursor: a slight turn toward it, and a sheen of the lamp moving across the surface */
+.lc-mask { --tx: 0; --ty: 0; }
+.lc-mask:not(img) { position: relative; }
+.lc-mask::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .7s var(--ease);
+  background: radial-gradient(40% 55% at calc(50% + var(--tx) * 50%) calc(50% + var(--ty) * 50%), rgba(255, 244, 226, .10), transparent 70%); mix-blend-mode: screen; }
+.lc-mask.lc-near::after { opacity: 1; }
+.lc-mask { transition: clip-path 1.3s var(--ease), translate 1.4s var(--ease), rotate .9s var(--ease); }
+.lc-mask.lc-near { rotate: calc(var(--tx) * .6deg); }
+/* a hairline of the project's light introduces each section */
+.lc-thread { display: block; width: min(140px, 22vw); height: 1px; margin: 0 0 26px; background: linear-gradient(90deg, var(--lc-acc, #d9b48a), transparent);
+  transform: scaleX(0); transform-origin: left; transition: transform 1.6s var(--ease) .1s; opacity: .8; }
+.lc-thread.lc-in { transform: scaleX(1); }
+.lc-rise { filter: blur(6px); transition: opacity 1s var(--ease), transform 1.2s var(--ease), filter 1.1s var(--ease); }
+.lc-rise.lc-in { filter: none; }
+@media (prefers-reduced-motion: reduce) { .lc-hung { animation: none; } .lc-thread { transform: none; transition: none; } .lc-rise { filter: none; } .lc-mask.lc-near { rotate: none; } }

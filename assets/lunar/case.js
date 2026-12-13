@@ -5,9 +5,9 @@
    cross-document view transitions, that composition and the project's name carry across from the homepage.
    Images then reveal through masks as they are reached, with a little depth between layers. No 3D here: the
    world is unloaded while reading and rebuilt, at the same asteroid, on the way back. */
-import { sound } from './audio.js?v=115';
+import { sound } from './audio.js?v=133';
 
-import { PROJECTS, topHTML, heroHTML } from './case-hero.js?v=115';
+import { PROJECTS, ACC, topHTML, heroHTML } from './case-hero.js?v=133';
 const root = document.documentElement;
 const slug = location.pathname.split('/').pop().replace('-case-study.html', '');
 const P = PROJECTS[slug];
@@ -15,10 +15,39 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 root.classList.add('lc');
+if (P) root.style.setProperty('--lc-acc', ACC[slug] || '#d9b48a');
 // arriving through the asteroid: the opening is already composed on screen, so it appears in place, not again
 let dived = false;
 try { dived = sessionStorage.getItem('lunar:dive') === slug; sessionStorage.removeItem('lunar:dive'); } catch { /* storage unavailable */ }
 if (dived) root.classList.add('lc-dived', 'lc-ready');
+
+/* ---------------- the space: inside the asteroid the visitor flew into. On arrival through the rock the light is
+   already up, as it was at the end of the dive; arriving any other way, it rises out of the dark. Scrolling carries
+   the lamp deeper along the passage, the cursor turns it. */
+let rock = null;
+if (P) {
+  const cv = document.createElement('canvas');
+  cv.className = 'lc-strata'; cv.setAttribute('aria-hidden', 'true');
+  document.body.prepend(cv);
+  import('./strata.js?v=133').then(({ createStrata, seedOf }) => {
+    rock = createStrata(cv, { acc: ACC[slug] || '#d9b48a', seed: seedOf(slug) });
+    if (!rock) { cv.remove(); return; }
+    root.classList.add('lc-rock');
+    const depth = () => scrollY / innerHeight * 1.7;
+    const read = () => 1 - .3 * Math.min(1, Math.max(0, scrollY / innerHeight - .4));      // a little dimmer for reading
+    rock.set({ z: depth(), now: true, light: dived || reduced ? read() : 0 });
+    rock.start();
+    if (!dived && !reduced) {
+      const t0 = performance.now();
+      const rise = (now) => { const k = Math.min(1, (now - t0) / 1600); rock.set({ light: read() * k * k * (3 - 2 * k) }); if (k < 1) requestAnimationFrame(rise); };
+      requestAnimationFrame(rise);
+    }
+    addEventListener('scroll', () => rock.set({ z: depth(), light: Math.min(rock.light, read()) > 0 ? read() : rock.light }), { passive: true });
+    if (!reduced && matchMedia('(pointer: fine)').matches) {
+      addEventListener('pointermove', (e) => rock.set({ lx: e.clientX / innerWidth * 2 - 1, ly: -(e.clientY / innerHeight * 2 - 1) }), { passive: true });
+    }
+  });
+}
 
 /* ---------------- the top bar: the same as the homepage, with one consistent way back */
 const order = Object.keys(PROJECTS).sort((a, b) => PROJECTS[a].i - PROJECTS[b].i);
@@ -94,17 +123,52 @@ if (P && !reduced && matchMedia('(pointer: fine)').matches) {
   h.addEventListener('pointerleave', () => { h.style.setProperty('--mx', 0); h.style.setProperty('--my', 0); });
 }
 
-/* ---------------- reading: images reveal through masks as they are reached */
-const figs = $$('main figure, main .screen, main .walk-preview, main picture').filter((el) => !el.closest('.lc-arrive') && !el.closest('figure figure'));
-const uniq = figs.filter((el) => !figs.some((o) => o !== el && o.contains(el)));
-if ('IntersectionObserver' in window && !reduced) {
-  uniq.forEach((el) => el.classList.add('lc-mask'));
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('lc-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px', threshold: .08 });
-  uniq.forEach((el) => io.observe(el));
-  // headings settle in, line by line
-  $$('main h2').forEach((el) => el.classList.add('lc-rise'));
-  const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('lc-in'); io2.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-  $$('.lc-rise').forEach((el) => io2.observe(el));
+/* ---------------- reading, all the way down: the exhibition continues past the opening.
+   Every image is hung in the space: it comes forward out of the rock's depth as it is reached, settles flat while it
+   is read, and leans back a little as it goes; the cursor turns it and lays a sheen across it. Every section heading
+   is introduced by a hairline of the project's light. Pages that build their content late are picked up as it
+   arrives. Text is never moved while it can be read. */
+const deep = !reduced && CSS.supports?.('animation-timeline: view()');
+const fine = matchMedia('(pointer: fine)').matches;
+const io = 'IntersectionObserver' in window && !reduced
+  ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('lc-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0 })
+  : null;
+const seen = new WeakSet();
+function hang() {
+  const figs = $$('main figure, main .screen, main .walk-preview, main picture, main > section img, main .card img, main [class*="gallery"] img, main [class*="mock"] img, body > section img')
+    .filter((el) => !el.closest('.lc-arrive, .lc-next, .lc-top, .lc-mask') && !seen.has(el));
+  const uniq = figs.filter((el) => !figs.some((o) => o !== el && o.contains(el)));
+  uniq.forEach((el) => {
+    seen.add(el);
+    const r = el.getBoundingClientRect();
+    if (r.width && r.width < 160) return;                                    // icons and logos stay as they are
+    el.classList.add('lc-mask');
+    if (deep) el.classList.add('lc-hung');
+    if (io) io.observe(el); else el.classList.add('lc-in');
+  });
+  $$('main h2, body > section h2').filter((el) => !el.closest('.lc-arrive, .lc-next') && !seen.has(el)).forEach((el) => {
+    seen.add(el);
+    el.classList.add('lc-rise');
+    if (!el.previousElementSibling?.classList.contains('lc-thread')) el.insertAdjacentHTML('beforebegin', '<span class="lc-thread" aria-hidden="true"></span>');
+    if (io) { io.observe(el); io.observe(el.previousElementSibling); } else el.classList.add('lc-in');
+  });
+}
+hang();
+addEventListener('load', hang);
+setTimeout(hang, 1500);
+new MutationObserver(() => { clearTimeout(hang.t); hang.t = setTimeout(hang, 200); }).observe(document.body, { childList: true, subtree: true });
+
+// the cursor over a hung image: it turns toward the pointer and the light slides across it
+if (!reduced && fine) {
+  let cur = null, raf = 0, ex = 0, ey = 0;
+  const apply = () => { raf = 0; if (cur) { const r = cur.getBoundingClientRect();
+    cur.style.setProperty('--tx', ((ex - r.left) / r.width * 2 - 1).toFixed(3)); cur.style.setProperty('--ty', ((ey - r.top) / r.height * 2 - 1).toFixed(3)); } };
+  addEventListener('pointermove', (e) => {
+    ex = e.clientX; ey = e.clientY;
+    const t = e.target.closest?.('.lc-mask');
+    if (t !== cur) { cur?.classList.toggle('lc-near', false); cur = t && t.getBoundingClientRect().width > 240 ? t : null; cur?.classList.toggle('lc-near', true); }
+    if (cur && !raf) raf = requestAnimationFrame(apply);
+  }, { passive: true });
 }
 
 /* ---------------- the next project, as a quiet invitation at the end */

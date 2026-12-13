@@ -2,7 +2,7 @@
 // Each body has its own geology (baked by tools/asteroids.mjs), spin axis, period and drift. They have
 // inertia: a passing cursor can turn them, and they ease back to their own rotation afterwards.
 import * as THREE from 'three';
-import { icosphere, vertsAt } from './icosphere.js?v=115';
+import { icosphere, vertsAt } from './icosphere.js?v=133';
 
 /* screen-composed layout for a 16:10 frame: [nx, ny, depth z (toward the viewer), diameter m] */
 const LAYOUT = [
@@ -45,9 +45,12 @@ function bodyMaterial(rock, dust, uniforms) {
       .replace('#include <map_fragment>', `
         vec3 gN = normalize(vON), tw = pow(abs(gN), vec3(6.)); tw /= dot(tw, vec3(1.));
         vec3 q = vOP * uSize;                                   // metres on the body
-        vec3 q1 = q / 7.5, q2 = q / 29.;
+        // the rock texture repeats every few metres; a gentle warp keeps its brightest grains from lining up in rows
+        vec3 wq = (vec3(vn3(q / 3.1), vn3(q / 3.1 + 9.2), vn3(q / 3.1 + 17.7)) - .5) * .55;
+        vec3 q1 = q / 7.5 + wq, q2 = q / 29. + wq * .4;
         #define TRI(t, p) (texture(t, (p).zy) * tw.x + texture(t, (p).xz) * tw.y + texture(t, (p).xy) * tw.z)
         vec3 rk = mix(TRI(tRD, q1).rgb, TRI(tRD, q2 + .37).rgb, .45);
+        { float lr = dot(rk, vec3(.333)); rk /= 1. + 2.5 * max(0., lr - .3); }
         vec3 du = TRI(tDD, q / 3.2).rgb;
         // dust lies in hollows and on gentle ground; rock shows on ridges and fresh faces
         float macro = vn3(q / 18.) * .6 + vn3(q / 6.) * .4;
@@ -70,26 +73,28 @@ function bodyMaterial(rock, dust, uniforms) {
         }`)
       .replace('#include <aomap_fragment>', `
         float ambientOcclusion = vAO;
-        // entering a project: hairline fissures take the project's colour, then the surface opens like a portal
-        // from the point that faces the viewer, and the inside of the rock shows as a cavity lit by that colour
+        // entering a project: no portal and no glow. The view flies into the rock itself: the surface darkens as it
+        // fills the frame (the visitor's own shadow), and once through the shell the inside is solid stone in beds,
+        // lit only by a lamp travelling with the visitor, falling to darkness as the dive ends
         vec3 lcIn = vec3(-1.);
+        // the inner faces exist only for the way in: seen from outside they would show through hairline gaps in the mesh
+        if (!gl_FrontFacing && (uDive < .001 || length(cameraPosition - modelMatrix[3].xyz) > length(vWPos - modelMatrix[3].xyz) * .995)) discard;
         if (uDive > .001) {
           vec3 cW = modelMatrix[3].xyz;
-          float face = 1. - dot(normalize(vWPos - cW), normalize(cameraPosition - cW));     // 0 facing us .. 2 behind
-          float fz = vn3(q / 5.5) * .62 + vn3(q / 1.6) * .38;
-          float wv = fwidth(fz);
-          float vein = 1. - smoothstep(wv * .6, wv * 1.8 + .004, abs(fz - .5));
-          float th = uDive * 2.3 - .55 + (fz - .5) * .55;                // the rim is ragged, following the rock
-          if (face < th) discard;
-          float rim = 1. - smoothstep(th, th + .05 + wv * 2., face);
-          float on = smoothstep(0., .4, uDive);
+          float rad = max(length(vWPos - cW), 1e-3);
+          float dc = length(cameraPosition - vWPos) / rad;                 // distance from the eye, in radii
           if (!gl_FrontFacing) {
-            // the hollow: unlit by the sun, a faint glow of the project's colour deepening toward the far wall
-            float deep = pow(clamp(1. - face * .5, 0., 1.), 2.);
-            lcIn = uAcc * (.012 + .16 * deep) * on * (.75 + .5 * fz) + diffuseColor.rgb * .004;
+            vec3 ax = normalize(vec3(.35, 1., .2));
+            float bd = dot(q, ax) / 2.4 + vn3(q / 7.) * .7;
+            float lyr = fract(sin(floor(bd) * 91.7) * 43758.5);
+            vec3 alb = vec3(.37, .33, .29) * (.6 + .6 * lyr) * (.7 + .6 * vn3(q / 1.3)) * (.9 + .1 * smoothstep(.0, .08, fract(bd)));
+            alb = mix(alb, uAcc * .4 + alb * .5, step(.88, lyr) * .22);
+            float lamp = 1. / (1. + 9. * dc * dc);
+            float fall = 1. - smoothstep(.62, .96, uDive);
+            lcIn = alb * vec3(1., .9, .78) * lamp * 1.6 * fall + uAcc * .006 * fall;
           } else {
-            totalEmissiveRadiance += uAcc * (vein * on * .9 * (1. - .6 * smoothstep(.0, .9, face)) + rim * 3.2 * step(-.4, th));
-            diffuseColor.rgb *= 1. - .3 * smoothstep(.3, .9, uDive);
+            float near = smoothstep(1.3, .2, dc) * smoothstep(.04, .3, uDive);
+            diffuseColor.rgb *= 1. - .96 * near;
           }
         }
         reflectedLight.indirectDiffuse *= ambientOcclusion;

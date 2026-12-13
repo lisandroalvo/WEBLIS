@@ -270,7 +270,8 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
         if (inner) diffuseColor.rgb = vec3(.022, .021, .02);
         else { float lw = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
           vec3 cl = mix(vec3(lw), diffuseColor.rgb, .4);
-          diffuseColor.rgb = mix(cl, vec3(.86, .85, .83), .52 * smoothstep(.18, .6, lw)); }`)
+          // clean, bright cloth as on a flown suit: the texture keeps its seams, rings and folds, not its grime
+          diffuseColor.rgb = mix(cl, vec3(.89, .88, .86), .78 * smoothstep(.03, .32, lw)); }`)
       .replace('#include <roughnessmap_fragment>', `
         float specK = texture2D(tSpec, vMapUv).r;
         // worn cloth is not uniformly matte: handling polishes some areas, dust dulls others
@@ -278,18 +279,21 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
         float roughnessFactor = clamp(mix(.95, .42, specK) * (.9 + .2 * grime), .3, 1.);
         // cavities between folds and seams hold less light
         float cav = texture2D(bumpMap, vMapUv).r;
-        diffuseColor.rgb *= mix(.78, 1.04, smoothstep(.18, .62, cav)) * (.96 + .08 * grime);`)
+        diffuseColor.rgb *= mix(.78, 1.04, smoothstep(.18, .62, cav)) * (.98 + .04 * grime);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {
           float px = length(fwidth(vLoc * 150.));
           float k = (1. - smoothstep(.08, .3, px)) * (1. - smoothstep(.45, .8, specK));
           if (k > .001) {
             float hgt = fabric(vLoc, normalize(vLocN));
-            normal = perturbNormalArb(-vViewPosition, normal, vec2(dFdx(hgt), dFdy(hgt)) * .14 * k, faceDirection);
+            normal = perturbNormalArb(-vViewPosition, normal, vec2(dFdx(hgt), dFdy(hgt)) * .2 * k, faceDirection);
           }
         }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // the helmet's interior light spills onto the inside of the shell
+        // the planet's cool light wraps the edges the sun does not reach, so the figure never dissolves into the dark
+        { float rim = pow(1. - abs(dot(normal, normalize(vViewPosition))), 3.);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(.3, .38, .52) * rim * .28; }
         if (vLoc.y > 1.45) totalEmissiveRadiance += vec3(1., .8, .6) * uReveal * .05 * exp(-pow(length(vLoc - uGlow) / .16, 2.)) * (inner ? 1. : .0);`);
   };
   const suit = new THREE.Mesh(g, suitMat);
@@ -308,7 +312,7 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
   /* ---- the helmet's lights: a housing on each side, two lamps in each, and a small camera, as on EVA helmets ---- */
   const lamps = new THREE.Group();
   {
-    const shell = new THREE.MeshStandardMaterial({ color: 0xd6d3cc, roughness: .55, metalness: .08 });
+    const shell = new THREE.MeshStandardMaterial({ color: 0xc9c6bf, roughness: .6, metalness: .1 });
     const plate = new THREE.MeshStandardMaterial({ color: 0x8d8f93, roughness: .32, metalness: .85 });
     const dark = new THREE.MeshStandardMaterial({ color: 0x1b1c1e, roughness: .4, metalness: .6 });
     const lamp = new THREE.MeshStandardMaterial({ emissive: 0xfff1dc, emissiveIntensity: .75, roughness: .15, metalness: .3, color: 0xcfd2d6 });
@@ -326,14 +330,16 @@ export async function createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, plan
     const disc = (r, d, m) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d, 28), m); o.rotation.x = Math.PI / 2; return o; };
     for (const sgn of [-1, 1]) {
       const hs = new THREE.Group();
-      const a = 1.06 * sgn, R = VISOR_R - .005;
-      hs.position.set(Math.sin(a) * R, HELMET.y + .085, HELMET.z + Math.cos(a) * R - .02);
-      hs.rotation.y = .62 * sgn; hs.rotation.z = -.12 * sgn;
-      hs.add(box(.062, .118, .07, shell));
-      const face = box(.054, .108, .006, plate); face.position.z = .037; hs.add(face);
+      const a = 1.16 * sgn, R = VISOR_R - .035;
+      hs.position.set(Math.sin(a) * R, HELMET.y + .07, HELMET.z + Math.cos(a) * R - .015);
+      hs.rotation.y = .7 * sgn; hs.rotation.z = -.1 * sgn;
+      hs.add(box(.056, .104, .062, shell));
+      // the bracket that clamps the housing to the shell
+      const br = box(.05, .026, .05, plate); br.position.set(-.04 * sgn, -.01, -.022); hs.add(br);
+      const face = box(.048, .096, .006, plate); face.position.z = .033; hs.add(face);
       for (const y of [-.027, .027]) {
-        const ring = disc(.0165, .008, plate); ring.position.set(0, y, .041); hs.add(ring);
-        const l = disc(.0115, .006, lamp); l.position.set(0, y, .045); hs.add(l);
+        const ring = disc(.0165, .008, plate); ring.position.set(0, y, .037); hs.add(ring);
+        const l = disc(.0115, .006, lamp); l.position.set(0, y, .041); hs.add(l);
       }
       
       if (sgn > 0) { const cam = box(.04, .034, .05, shell); cam.position.set(0, .078, .005); hs.add(cam);

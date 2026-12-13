@@ -3,14 +3,14 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=115';
-import { COMPOSITIONS } from './compositions.js?v=115';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=115';
-import { createField } from './field.js?v=115';
-import { createDust } from './dust.js?v=115';
-import { createPebbles } from './pebbles.js?v=115';
-import { createEarth } from './earth.js?v=115';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=115';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=133';
+import { COMPOSITIONS } from './compositions.js?v=133';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=133';
+import { createField } from './field.js?v=133';
+import { createDust } from './dust.js?v=133';
+import { createPebbles } from './pebbles.js?v=133';
+import { createEarth } from './earth.js?v=133';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=133';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -20,6 +20,12 @@ const texLoader = new THREE.TextureLoader();
 const tex = (u, srgb) => new Promise((res, rej) => texLoader.load(u, (t) => {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; res(t);
 }, undefined, rej));
+// large images decoded off the main thread, already the right way up, so uploading them is only a copy
+const texDecoded = (u, srgb) => (typeof createImageBitmap !== 'function' ? tex(u, srgb) : fetch(u).then((r) => r.blob())
+  .then((b) => createImageBitmap(b, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+  .then((bm) => { const t = new THREE.Texture(bm); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; })
+  .catch(() => tex(u, srgb)));
 
 /* ---------- assets ---------- */
 async function loadRock(id, lod) {
@@ -418,15 +424,41 @@ export async function createWorld(canvas, opts = {}) {
     rF.updateMatrixWorld(true);
   }
   const R0 = rF.position.clone();
-  const earth = createEarth({ tex, DIR, planetDir: planetW, planetSize: C.planet.size });
+  let earthWarm = null;
+  const earth = createEarth({ tex: texDecoded, DIR, planetDir: planetW, planetSize: C.planet.size });
   const places = { astro: null, station: null, relay: null, metals: null };
   const loading = {};
+  /* warming a place before it is seen: its textures go up to the GPU one per idle moment, and its shaders compile in
+     parallel where the browser can, so the first frame it appears in costs no more than any other */
+  const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 300 }) : setTimeout(f, 50));
+  const warmTextures = (list) => new Promise((res) => {
+    const q = [...new Set(list)];
+    const step = () => { const t = q.shift(); if (!t) return res(); try { renderer.initTexture(t); } catch { /* not ready */ } idle(step); };
+    idle(step);
+  });
+  const texturesOf = (root) => {
+    const out = [];
+    root.traverse((o) => {
+      (o.material ? [].concat(o.material) : []).forEach((m) => {
+        for (const k in m) if (m[k]?.isTexture) out.push(m[k]);
+        if (m.uniforms) for (const k in m.uniforms) if (m.uniforms[k]?.value?.isTexture) out.push(m.uniforms[k].value);
+      });
+    });
+    return out;
+  };
+  async function warm(g) {
+    await warmTextures(texturesOf(g));
+    const was = g.visible; g.visible = true;
+    const p = renderer.compileAsync ? renderer.compileAsync(g, camera, scene) : Promise.resolve(renderer.compile(g, camera, scene));
+    g.visible = was;
+    try { await p; } catch { /* compiled on first use instead */ }
+  }
   async function ensure(name) {
     if (places[name]) return places[name];
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=115');
+        const { createAstronaut } = await import('./astronaut.js?v=133');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -434,9 +466,10 @@ export async function createWorld(canvas, opts = {}) {
         a.group.updateMatrixWorld(true);
         a.setStation(L(sF, 0, 3, 0), L(sF, 0, 1, 0).sub(S0), 30);
         a.group.visible = false; scene.add(a.group);
+        await warm(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=115');
+      const mod = await import('./station.js?v=133');
       if (!places.metals) places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex));
       if (name === 'station') {
         const s = mod.createStation(places.metals, { sunDir });
@@ -445,6 +478,7 @@ export async function createWorld(canvas, opts = {}) {
         s.group.updateMatrixWorld(true);
         s.orient(sunDir.clone().applyQuaternion(s.group.quaternion.clone().invert()));
         s.group.visible = false; scene.add(s.group);
+        await warm(s.group);
         return (places.station = s);
       }
       if (name === 'relay') {
@@ -453,6 +487,7 @@ export async function createWorld(canvas, opts = {}) {
         r.group.quaternion.copy(rF.quaternion);
         r.group.updateMatrixWorld(true);
         r.group.visible = false; scene.add(r.group);
+        await warm(r.group);
         return (places.relay = r);
       }
     })();
@@ -897,7 +932,7 @@ export async function createWorld(canvas, opts = {}) {
     project,
     /** Earth: load its maps, turn it toward a place (or let it drift), and find a place on screen */
     earth: {
-      load: () => earth.load(), focus: (lat, lon) => earth.focus(lat, lon), view: earth.view, nudge: (a, b) => earth.nudge(a, b), light: (lat, lon) => earth.light(lat, lon),
+      load: () => (earthWarm ||= earth.load().then((ts) => warmTextures(ts || []))), focus: (lat, lon) => earth.focus(lat, lon), view: earth.view, nudge: (a, b) => earth.nudge(a, b), light: (lat, lon) => earth.light(lat, lon),
       screen(lat, lon) {
         const d = new THREE.Vector3(), facing = earth.place(lat, lon, d);
         const p = camera.position.clone().addScaledVector(d, 1000), q = project(p);

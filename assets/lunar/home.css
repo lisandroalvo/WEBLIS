@@ -226,12 +226,12 @@ html.l-index-open .l-list li { opacity: 1; transform: none; transition-delay: ca
 .l-plate[data-kind="resp"] .l-shot-3 { right: 0; bottom: 0; width: 14%; aspect-ratio: 9 / 19.5; z-index: 3; border-radius: 8px; }
 
 /* devices: product mockups that are already devices, standing free in the light with their own shadows */
-.l-plate[data-kind="devices"] { aspect-ratio: 16 / 12; }
+.l-plate[data-kind="devices"] { aspect-ratio: 1560 / 765; }
 .l-plate[data-kind="devices"] .l-shot { background: none; box-shadow: none; border-radius: 0; overflow: visible; filter: drop-shadow(0 28px 34px rgba(0, 0, 0, .6)); }
 .l-plate[data-kind="devices"] .l-shot img { object-fit: contain; object-position: center bottom; }
-.l-plate[data-kind="devices"] .l-shot-1 { left: 2%; top: 9%; width: 33%; height: 86%; filter: drop-shadow(0 28px 34px rgba(0, 0, 0, .6)) brightness(.78); }
-.l-plate[data-kind="devices"] .l-shot-2 { left: 29%; top: 0; width: 42%; height: 100%; z-index: 2; }
-.l-plate[data-kind="devices"] .l-shot-3 { left: 69%; top: 8%; width: 29%; height: 86%; z-index: 1; filter: drop-shadow(0 28px 34px rgba(0, 0, 0, .6)) brightness(.78); }
+.l-plate[data-kind="devices"] .l-shot-1 { left: 1.54%; top: 5.23%; width: 22.69%; height: 90.46%; }
+.l-plate[data-kind="devices"] .l-shot-2 { left: 38.91%; top: 3.14%; width: 25.13%; height: 90.98%; z-index: 2; }
+.l-plate[data-kind="devices"] .l-shot-3 { left: 78.53%; top: 7.32%; width: 19.94%; height: 89.54%; z-index: 1; }
 .l-label-cta { margin-top: 10px; color: var(--faint); font-size: 9.5px; }
 
 /* ------------------------------------------------------- arrived at a project */
@@ -246,26 +246,20 @@ html.l-arrived .l-arrive-num, html.l-arrived .l-arrive-field, html.l-arrived .l-
 html.l-arrived .l-arrive-name { clip-path: inset(0 0 -10% 0); transform: none; }
 html.l-arrived .l-world::after { opacity: 1; background: linear-gradient(90deg, rgba(8, 9, 11, .8), rgba(8, 9, 11, .35) 45%, transparent 70%); }
 html.l-leaving .l-top, html.l-leaving .l-arrive, html.l-leaving .l-rail { opacity: 0; transition: opacity .5s var(--ease); }
-/* into a case study, through the asteroid: the project's opening grows out of the point where the rock parts,
-   and is the same composition the case study opens with, so the page beneath simply takes its place */
-@property --dr { syntax: '<length>'; inherits: true; initial-value: 0px; }
-.l-dive { position: fixed; inset: 0; z-index: 30; visibility: hidden; pointer-events: none; --dr: 0px;
-  transition: --dr 1.15s cubic-bezier(.65, 0, .25, 1), visibility 0s 1.15s; }
-html.l-dive-open .l-dive { visibility: visible; --dr: 160vmax; transition: --dr 1.15s cubic-bezier(.65, 0, .25, 1); }
+/* into a case study, through the asteroid: once the view is inside the rock and everything is dark, the space
+   inside takes over (the same rock the case study is shown in), its light rises, and the project's opening
+   emerges in it: the same composition the page beneath then simply continues */
+.l-dive { position: fixed; inset: 0; z-index: 30; visibility: hidden; opacity: 0; pointer-events: none; background: #000;
+  transition: opacity .35s linear, visibility 0s .35s; }
+html.l-dive-open .l-dive { visibility: visible; opacity: 1; transition: opacity .35s linear; }
 html.l-dive-open .l-dive.is-cut { transition: none; }
-.l-dive-in { position: absolute; inset: 0; background: var(--ink);
-  -webkit-mask-image: radial-gradient(circle at var(--dvx, 50%) var(--dvy, 50%), #000 var(--dr), transparent calc(var(--dr) + 80px));
-          mask-image: radial-gradient(circle at var(--dvx, 50%) var(--dvy, 50%), #000 var(--dr), transparent calc(var(--dr) + 80px)); }
-.l-dive-ring { position: absolute; inset: 0;
-  background: radial-gradient(circle at var(--dvx, 50%) var(--dvy, 50%), transparent calc(var(--dr) + 10px), color-mix(in srgb, var(--dacc, #d9b48a) 50%, transparent) calc(var(--dr) + 44px), transparent calc(var(--dr) + 120px)); }
+.l-dive-rock { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.l-dive-in { position: absolute; inset: 0; }
 .l-dive .lc-top { position: absolute; background: none; }
 .l-dive .lc-arrive { margin: 0; height: 100%; min-height: 0; }
-.l-dive .lc-w > span, .l-dive .lc-shot { transition-duration: .95s; }
-.l-dive .lc-arrive::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .9s var(--ease);
-  background: radial-gradient(circle at var(--dvx, 50%) var(--dvy, 50%), color-mix(in srgb, var(--dacc, #d9b48a) 40%, transparent), transparent 40%); }
-html.l-dive-open .l-dive .lc-arrive::after { animation: l-dive-flash 1.3s var(--ease) both; }
-@keyframes l-dive-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
-html.l-diving .l-top, html.l-diving .l-arrive, html.l-diving .l-rail, html.l-diving .l-label { opacity: 0; transition: opacity .5s var(--ease); }
+.l-dive .lc-arrive::before { background: radial-gradient(50% 50% at 70% 50%, color-mix(in srgb, var(--acc, #d9b48a) 7%, transparent), transparent 70%); }
+.l-dive .lc-horizon { display: none; }
+html.l-diving :is(.l-top, .l-arrive, .l-rail, .l-label, .l-panel, .l-hints, .l-cursor) { opacity: 0 !important; transition: opacity .5s var(--ease); }
 
 /* ------------------------------------------------------- the lab's spring */
 .l-spring { display: grid; gap: 14px; margin-top: 24px; }
@@ -354,6 +348,10 @@ html.l-holo .l-meet-photo, html.l-holo .l-meet[open].is-in .l-meet-photo { clip-
 html.l-holo .l-meet-photo::after { display: none; }
 html.l-holo .l-meet-photo img { opacity: 0; }
 .l-holo-cv { position: absolute; left: -8%; top: 0; width: 116%; height: 128.2%; pointer-events: none; }
+/* the air the projection hangs in: the scene behind it bends and brightens a little, held to the projection's shape */
+.l-holo-air { position: absolute; left: -6%; top: -3%; width: 112%; height: 100%; pointer-events: none; opacity: 0;
+  -webkit-backdrop-filter: blur(1.6px) brightness(1.12) saturate(.8); backdrop-filter: blur(1.6px) brightness(1.12) saturate(.8);
+  -webkit-mask-image: radial-gradient(ellipse 44% 50% at 50% 48%, #000 25%, transparent 72%); mask-image: radial-gradient(ellipse 44% 50% at 50% 48%, #000 25%, transparent 72%); }
 /* while the record is open, the headline and its lines step back: the record takes their place */
 .l-p-home > :is(.l-eyebrow, .l-title, .l-lede, .l-explore) { transition: opacity .7s var(--ease), transform .9s var(--ease), max-height .9s var(--ease); }
 html.l-meeting .l-p-home > :is(.l-title, .l-lede) { opacity: 0; transform: translateY(-14px); max-height: 0; overflow: hidden; margin: 0; pointer-events: none; }
