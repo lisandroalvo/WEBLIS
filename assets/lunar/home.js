@@ -6,12 +6,14 @@
      Surface  the regolith answers the cursor (furrow, berms, pebbles, dust); dragging the sky turns the view
      Work     the ten bodies are the work: hover names one, choose it and the camera comes close
      About    the pointer moves the light across the visor
+     Reach    Trusted by, Reviews, Education and the Channel hang in open sky round the installation (reach.js)
      Lab      a sample pod hangs on a real spring; drag it, release it, tune it, copy it as CSS
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=151';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=151';
+import { sound } from './audio.js?v=163';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=163';
+import { createReach } from './reach.js?v=163';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -49,11 +51,12 @@ const canvas = $('.l-canvas');
 const webgl = (() => { try { return !q.has('nogl') && !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=151');
+    const { createWorld } = await import('../env/world.js?v=163');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
 if (!world) root.classList.add('l-nogl');
+const reach = world ? createReach({ world, sound, root, fine, reduced }) : null;
 setTimeout(() => root.classList.add('l-ready'), 60);
 const st = world?.state;
 
@@ -67,7 +70,7 @@ function tween(obj, key, to, dur, ease = (t) => t) {
 
 /* ------------------------------------------------------------ the track */
 const ORDER = CHAPTERS.map((c) => c.chapter);                       // home, work, about, lab, contact
-const ANCHOR = { home: 0, work: .3, about: .3, earth: .3, lab: .3, contact: .25 };   // where in its stretch each chapter is "arrived"
+const ANCHOR = { home: 0, work: .3, about: .3, earth: .3, trusted: .3, reviews: .25, education: .12, channel: .3, lab: .3, contact: .25 };   // where in its stretch each chapter is "arrived"
 const els = $$('.l-track [data-seg]');
 let skip = reduced || localStorage.getItem('lunar:skip') === '1';
 let tops = [], maxY = 0;
@@ -386,10 +389,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=151'), import('./strata.js?v=151'),
+  import('./case-hero.js?v=163'), import('./strata.js?v=163'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=151' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=163' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -619,7 +622,7 @@ function chooseCity(g, lead = null) {
 const earthQ = matchMedia('(max-width: 760px)');
 function placePins() {
   if (!world || !cities.length) return;
-  const vis = sstep(.75, 1, span01('toEarth')) * (1 - sstep(0, .18, span01('toLab')));
+  const vis = sstep(.75, 1, span01('toEarth')) * (1 - sstep(0, .18, span01('toTrusted')));
   root.classList.toggle('l-pins-on', vis > .02);
   if (vis <= .02) { if (orgCard.classList.contains('is-on') && !orgSel) showCity(null); return; }
   for (const g of cities) {
@@ -652,7 +655,7 @@ function setChapter(ch) {
   if (ch) {
     panels[ch]?.classList.add('is-on'); if (fine || ch === 'home') hints[ch]?.classList.add('is-on'); root.classList.add(`l-on-${ch}`);
     current = ch;
-    sound.place({ about: 'suit', earth: 'suit', lab: 'station', contact: 'comms' }[ch] || null);
+    sound.place({ about: 'suit', earth: 'suit', reviews: 'comms', channel: 'comms', lab: 'station', contact: 'comms' }[ch] || null);
     navLinks.forEach((a) => (a.dataset.go === ch ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     railItems.forEach((li) => li.classList.toggle('is-on', li.dataset.ch === ch));
     const want = ch === 'home' ? '' : `#${ch}`;
@@ -756,6 +759,7 @@ function loop(now) {
   if (!(P.down && P.kind === 'globe') && Math.abs(globeV) > .05) { world.earth.nudge(globeV * dt, 0); globeV *= Math.exp(-dt * 2.2); }
   world.frame(now / 1000, { touch, cursor: gravK > .01 ? { x: P.x, y: P.y, k: gravK } : null });
   placeLabel(); placePins(); placeAstro();
+  reach?.frame(st.j, now / 1000, dt, seg);
   sound.scene(clamp(st.k, 0, 1));
   // adaptive quality, from measured GPU time where the browser reports it
   qT += dt;
@@ -779,7 +783,7 @@ function setMeet(on, pinned = meetPinned) {
 }
 // the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
 let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=151').then((m) => {
+const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=163').then((m) => {
   holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
   if (holo) root.classList.add('l-holo');
   return holo;

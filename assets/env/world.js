@@ -3,14 +3,14 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=151';
-import { COMPOSITIONS } from './compositions.js?v=151';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=151';
-import { createField } from './field.js?v=151';
-import { createDust } from './dust.js?v=151';
-import { createPebbles } from './pebbles.js?v=151';
-import { createEarth } from './earth.js?v=151';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=151';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=163';
+import { COMPOSITIONS } from './compositions.js?v=163';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=163';
+import { createField } from './field.js?v=163';
+import { createDust } from './dust.js?v=163';
+import { createPebbles } from './pebbles.js?v=163';
+import { createEarth } from './earth.js?v=163';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=163';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -458,7 +458,7 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=151');
+        const { createAstronaut } = await import('./astronaut.js?v=163');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -469,7 +469,7 @@ export async function createWorld(canvas, opts = {}) {
         await warm(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=151');
+      const mod = await import('./station.js?v=163');
       if (!places.metals) places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex));
       if (name === 'station') {
         const s = mod.createStation(places.metals, { sunDir });
@@ -619,6 +619,54 @@ export async function createWorld(canvas, opts = {}) {
     view.fov = portrait ? 52 : 62; view.near = .05; view.focus = 4000; view.dof = .5;
     return out;
   }
+  /* the reach: four stations on a wide arc round the installation, each looking outward, so the astronaut and the
+     station are always behind the camera and the sky ahead is clear. From the Earth the arc turns away from the
+     planet, a little further at each chapter, until only deep space is left. */
+  const REACH = { trusted: -122, reviews: -88, education: -54, channel: -20 };     // azimuth of each look, degrees
+  const RR = 300, RD = 110;                                             // arc radius; how far ahead of the camera each composition hangs
+  const xF = {}, rU = new THREE.Vector3(0, 1, 0);
+  for (const [ch, az] of Object.entries(REACH)) {
+    const a = az * Math.PI / 180, f = new THREE.Vector3(Math.sin(a), .05, Math.cos(a)).normalize();
+    xF[ch] = { o: A0.clone().addScaledVector(f, RR).add(new THREE.Vector3(0, 12, 0)), f, r: new THREE.Vector3().crossVectors(f, rU).normalize() };
+    xF[ch].u = new THREE.Vector3().crossVectors(xF[ch].r, f).normalize();
+  }
+  /** a point in a chapter's own space: x to the right, y up, z away from the camera; the composition centres at (0, 0, 0) */
+  const reachAt = (ch, x, y, z, out = new THREE.Vector3()) => { const R = xF[ch]; return out.copy(R.o).addScaledVector(R.r, x).addScaledVector(R.u, y).addScaledVector(R.f, z + RD); };
+  function reachPose(ch, u, out) {
+    const R = xF[ch], a = camera.aspect, portrait = a < .9;
+    // the composition (about 70 m across) sits right of the words on a wide screen and above them on a phone;
+    // on narrower windows the camera stands further back so all of it stays in view
+    // wide: frame the composition (about 80 x 52 m) in the space right of the panel, standing back until it fits
+    const T20 = Math.tan(20 * Math.PI / 180);
+    let back = 0, side = 0, lift = 0;
+    if (portrait) {
+      // a phone: the composition fits the width and sits between the header and the words below
+      const W = innerWidth, Hh = innerHeight, Tq = Math.tan(40 * (1 + .75 * (1 - a)) * Math.PI / 360);
+      const ppm = Math.min((W / 2 - 12) / 40, (Hh * .2) / 26), dist = (Hh / 2) / Tq / Math.max(ppm, 1);
+      back = Math.max(0, dist - RD);
+      lift = -(1 - 2 * .29) * (RD + back) * Tq;
+    } else {
+      const W = innerWidth, Hh = innerHeight, panelR = Math.min(Math.max(.071 * W, 22), 120) + Math.min(.32 * W, 460), free = W - panelR;
+      const ppm = Math.min((free / 2 - 36) / 40, (Hh / 2 - 90) / 26), dist = (Hh / 2) / T20 / Math.max(ppm, 1);
+      back = Math.max(0, dist - RD);
+      side = -((panelR + free / 2) / (W / 2) - 1) * (RD + back) * T20 * a;
+    }
+    const x = side + st.look2.x * 1.8, y = lift + st.look2.y * 1.1, z = -6 - back + u * 10;
+    out.pos.copy(R.o).addScaledVector(R.r, x).addScaledVector(R.u, y).addScaledVector(R.f, z);
+    out.tgt.copy(out.pos).addScaledVector(R.f, 100).addScaledVector(R.r, -st.look2.x * 3).addScaledVector(R.u, -st.look2.y * 2);
+    view.fov = 40; view.near = .1; view.focus = RD; view.dof = 0;
+    return out;
+  }
+  /** a flight between two chapters of the reach: out along the arc, the view turning with it */
+  function reachFlight(a, b, e, out) {
+    reachPose(a, 1, tA); reachPose(b, 0, tB);
+    const mid = tA.pos.clone().lerp(tB.pos, .5).addScaledVector(xF[a].f.clone().add(xF[b].f).normalize(), 46).add(new THREE.Vector3(0, 10, 0));
+    out.pos.copy(curve([tA.pos, mid, tB.pos], e));
+    const d = tA.tgt.clone().sub(tA.pos).normalize().lerp(tB.tgt.clone().sub(tB.pos).normalize(), sstep(.08, .92, e)).normalize();
+    out.tgt.copy(out.pos).addScaledVector(d, 100);
+    view.fov = 40 + 5 * Math.sin(Math.PI * e) ** 2;
+    return out;
+  }
   function pushOut(p) {
     // keep flights out of the bodies themselves
     const inv = field.group.matrixWorld.clone().invert(), q = p.clone().applyMatrix4(inv);
@@ -670,14 +718,34 @@ export async function createWorld(canvas, opts = {}) {
         break;
       }
       case 'earth': earthPose(u, A); break;
-      case 'toLab': {
-        earthPose(1, tA); const fov0 = view.fov; labPose(0, tB);
+      case 'toTrusted': {
+        earthPose(1, tA); const fov0 = view.fov; reachPose('trusted', 0, tB);
         const e = flight(u);
-        // past the astronaut and across the gap to the station it works beside
-        const pts = [tA.pos, L(aF, -2.5, 3.2, 4.5), L(aF, -16, 6, 16), L(sF, 30, 4, 34), tB.pos];
-        const tg = [tA.tgt, L(aF, -8, 2.5, 2), S0.clone(), L(sF, 6, 2, 0), tB.tgt];
+        // up and away from the astronaut's shoulder, the planet sliding off to the side of the view
+        const pts = [tA.pos, tA.pos.clone().addScaledVector(planetW, -6).add(new THREE.Vector3(0, 5, 0)), A0.clone().lerp(tB.pos, .55).add(new THREE.Vector3(0, 30, 0)), tB.pos];
+        A.pos.copy(curve(pts, e));
+        const d = tA.tgt.clone().sub(tA.pos).normalize().lerp(tB.tgt.clone().sub(tB.pos).normalize(), sstep(.1, .85, e)).normalize();
+        A.tgt.copy(A.pos).addScaledVector(d, 100);
+        view.fov = fov0 + (40 - fov0) * sstep(.05, .7, e) + 4 * Math.sin(Math.PI * e) ** 2;
+        view.near = .05 + .05 * e; view.dof = .5 * (1 - sstep(0, .3, e)); view.focus = 4000;
+        break;
+      }
+      case 'trusted': reachPose('trusted', u, A); break;
+      case 'toReviews': reachFlight('trusted', 'reviews', flight(u), A); break;
+      case 'reviews': reachPose('reviews', u, A); break;
+      case 'toEducation': reachFlight('reviews', 'education', flight(u), A); break;
+      case 'education': reachPose('education', u, A); break;
+      case 'toChannel': reachFlight('education', 'channel', flight(u), A); break;
+      case 'channel': reachPose('channel', u, A); break;
+      case 'toLab': {
+        reachPose('channel', 1, tA); labPose(0, tB);
+        const e = flight(u);
+        // back across the arc to the installation, turning to find the station beside the astronaut
+        const R = xF.channel;
+        const pts = [tA.pos, tA.pos.clone().addScaledVector(R.r, 40).addScaledVector(R.f, -30).add(new THREE.Vector3(0, 18, 0)), A0.clone().lerp(tA.pos, .45).add(new THREE.Vector3(0, 26, 0)), L(sF, 30, 4, 34), tB.pos];
+        const tg = [tA.tgt, tA.pos.clone().addScaledVector(R.r, 160).addScaledVector(R.f, 20), S0.clone().add(new THREE.Vector3(0, 10, 0)), L(sF, 6, 2, 0), tB.tgt];
         A.pos.copy(curve(pts, e)); A.tgt.copy(curve(tg, sstep(0, .9, e)));
-        view.fov = fov0 + (40 - fov0) * sstep(0, .6, e) + 4 * Math.sin(Math.PI * e) ** 2;
+        view.fov = 40 + 4 * Math.sin(Math.PI * e) ** 2;
         view.near = .05; view.dof = 0;
         break;
       }
@@ -930,6 +998,8 @@ export async function createWorld(canvas, opts = {}) {
     accent(i, hex) { field.bodies[i]?.U.uAcc.value.set(hex); },
     /** a world point on screen */
     project,
+    /** a point in one of the reach's chapters (trusted, reviews, education, channel), in that chapter's own space */
+    reachAt,
     /** Earth: load its maps, turn it toward a place (or let it drift), and find a place on screen */
     earth: {
       load: () => (earthWarm ||= earth.load().then((ts) => warmTextures(ts || []))), focus: (lat, lon) => earth.focus(lat, lon), view: earth.view, nudge: (a, b) => earth.nudge(a, b), light: (lat, lon) => earth.light(lat, lon),
