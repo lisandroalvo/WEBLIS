@@ -41,6 +41,23 @@ All third-party assets here come from Poly Haven and are released under **CC0 1.
 | `earth.js` | Earth's rotation, turning to a chosen place, and placing markers on screen | Original code |
 | `station.js` | The orbital station (Lab), its sprung pod, and the relay dish (Contact) | Original code, procedural geometry |
 
+## Deep space chapters (`deep/`, `deep*.js`)
+
+Trusted by, Reviews, Education and the Channel. All imagery below is used without implying endorsement by NASA, ESA, CSA, STScI or Gaia/DPAC. Built by `tools/deep-assets.py` from the original downloads.
+
+| File | What it is | Source and licence | Modification |
+|---|---|---|---|
+| `deep/sun.webp` | Activity map that modulates the Sun's procedural surface | Solar System Scope, 8k_sun.jpg, CC BY 4.0 | Luminance only, poles calmed, 2048×1024 |
+| `deep/galaxy.webp`, `galaxy-2k.webp` | The Milky Way behind all four chapters | NASA/Goddard Space Flight Center Scientific Visualization Studio, Deep Star Maps 2020 (SVS 4851). Gaia DR2: ESA/Gaia/DPAC | Log tone-mapped from the EXR, galactic projection kept |
+| `deep/stars.bin` | 9,000 brightest stars, drawn as points | Same, Hipparcos-Tycho star map (SVS 4851) | Positions, colours and magnitudes extracted |
+| `deep/moon-h.bin`, `moon-global-h.webp` | Real lunar elevation, Mare Imbrium region and global | NASA's Scientific Visualization Studio, CGI Moon Kit (SVS 4720), LRO LOLA | Cropped, 16-bit; relief exaggerated ×2.4 in the renderer |
+| `deep/moon-albedo.webp`, `moon-global.webp` | Lunar surface colour | Same, LRO LROC colour mosaic (SVS 4720) | Cropped and resized |
+| `deep/nebula.webp`, `nebula-stars.bin` | "Cosmic Cliffs" in the Carina Nebula (weic2205a) | NASA, ESA, CSA, and STScI. CC BY 4.0 | Stars removed and re-drawn in depth; resized |
+| `deep/nebula-depth.webp` | An estimate of the nebula's depth, for its relief | Derived from weic2205a | **Generated with an AI model** (Depth Anything V2 Small, Apache-2.0, run locally at build time) |
+| `deep/yt-*.webp` | The three videos' thumbnails, 1280×720 | The owner's YouTube channel | Resized |
+
+Procedural, not data: the Sun's granulation, prominences and corona; the gas and dust volumes of the Milky Way; the lunar terrain's detail finer than about 2 km (the altimetry's resolution) and the survey rings; the observatory. All original code (`deep*.js`, `assets/lunar/deep-ui.js`).
+
 ## Rebuilding the generated files
 
 ```

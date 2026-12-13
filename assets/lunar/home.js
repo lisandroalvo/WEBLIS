@@ -11,9 +11,10 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=163';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=163';
-import { createReach } from './reach.js?v=163';
+import { sound } from './audio.js?v=239';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=239';
+import { createReach } from './reach.js?v=239';
+import { createDeepUI } from './deep-ui.js?v=239';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -51,12 +52,13 @@ const canvas = $('.l-canvas');
 const webgl = (() => { try { return !q.has('nogl') && !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=163');
+    const { createWorld } = await import('../env/world.js?v=239');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
 if (!world) root.classList.add('l-nogl');
 const reach = world ? createReach({ world, sound, root, fine, reduced }) : null;
+const deepUI = world ? createDeepUI({ world, sound, fine, reduced }) : null;
 setTimeout(() => root.classList.add('l-ready'), 60);
 const st = world?.state;
 
@@ -389,10 +391,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=163'), import('./strata.js?v=163'),
+  import('./case-hero.js?v=239'), import('./strata.js?v=239'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=163' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=239' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -757,9 +759,10 @@ function loop(now) {
   gravK += (wantG - gravK) * (1 - Math.exp(-dt / .5));
   // a flung globe keeps turning, then settles back to its own slow spin
   if (!(P.down && P.kind === 'globe') && Math.abs(globeV) > .05) { world.earth.nudge(globeV * dt, 0); globeV *= Math.exp(-dt * 2.2); }
-  world.frame(now / 1000, { touch, cursor: gravK > .01 ? { x: P.x, y: P.y, k: gravK } : null });
+  world.frame(now / 1000, { touch, cursor: gravK > .01 ? { x: P.x, y: P.y, k: gravK } : null, pointer: P.in ? { x: P.x, y: P.y, k: 1 } : null });
   placeLabel(); placePins(); placeAstro();
-  reach?.frame(st.j, now / 1000, dt, seg);
+  if (!world.deepView()) reach?.frame(st.j, now / 1000, dt, seg); else reach?.frame(-1, now / 1000, dt, seg);
+  deepUI?.frame(now / 1000);
   sound.scene(clamp(st.k, 0, 1));
   // adaptive quality, from measured GPU time where the browser reports it
   qT += dt;
@@ -783,7 +786,7 @@ function setMeet(on, pinned = meetPinned) {
 }
 // the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
 let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=163').then((m) => {
+const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=239').then((m) => {
   holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
   if (holo) root.classList.add('l-holo');
   return holo;
