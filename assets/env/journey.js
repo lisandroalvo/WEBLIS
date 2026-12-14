@@ -42,4 +42,4 @@ export function span(j, from, to = from) { const a = SEG[from].j0, b = SEG[to].j
 export const smoother = (k) => k * k * k * (k * (k * 6 - 15) + 10);
 export const smoothstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** a flight: slow out of a place, steady through the middle, slow into the next */
-export const flight = (u) => smoother(Math.max(0, Math.min(1, u)));
+export const flight = (u) => { const t = Math.max(0, Math.min(1, u)); return t + (smoother(t) - t) * .75; };

@@ -3,7 +3,7 @@
 // the Apennine mountains and Archimedes, one for each course, in the order they were taken. The sun stands seven
 // degrees above the horizon, so every crater rim and mountain throws a long shadow, raymarched over the real heights.
 import * as THREE from 'three';
-import { NOISE } from './deep.js?v=293';
+import { NOISE } from './deep.js?v=295';
 
 const DIR = new URL('./deep/', import.meta.url).href;
 export const MOON_R = 1737.4;
@@ -283,20 +283,28 @@ export async function createOrbit(S) {
     pose(u, ctx, out, view) {
       const { W, H } = ctx, portrait = W / H < .9;
       // the flight passes each landmark in turn: k runs 0..3 across the chapter, dwelling a little at each
-      const kk = Math.max(0, Math.min(3, u * 3.4 - .2)), i0 = Math.min(2, Math.floor(kk)), fq = Math.max(0, Math.min(1, (kk - i0 - .3) / .4)), f = fq * fq * (3 - 2 * fq);
+      // progress is continuous: the flight slows as it passes each landmark (to 40% speed) but never stops, and its
+      // speed is the same on both sides of a landmark, so forward and back feel alike
+      const kk = Math.max(0, Math.min(3, u * 3)), i0 = Math.min(2, Math.floor(kk)), x = kk - i0, f = x - .6 * Math.sin(2 * Math.PI * x) / (2 * Math.PI);
+      // each leg's own move (bank, dip, climb, turn) fades in and out, so position and orientation join smoothly at a landmark
+      const ss = (a) => { const t = Math.max(0, Math.min(1, a)); return t * t * (3 - 2 * t); }, win = ss(f / .22) * ss((1 - f) / .22);
       state.s = [.12, .38, .62, .9][i0] + ([.38, .62, .9, .9][i0] - [.12, .38, .62, .9][i0]) * f;
       const A = MARKS[i0], B = MARKS[i0 + 1];
       const lon = A[0] + (B[0] - A[0]) * f, lat = A[1] + (B[1] - A[1]) * f, rad = A[2] + (B[2] - A[2]) * f;
       const cl = Math.cos(lat * D2R);
       // heading: from this landmark toward the next, on the ground (km east, north)
-      let he = (B[0] - A[0]) * cl, hn = B[1] - A[1]; const hl = Math.hypot(he, hn); he /= hl; hn /= hl;
+      // the heading at a landmark is between the leg arriving and the leg leaving; along a leg it turns from one to the next
+      const legDir = (j) => { const P = MARKS[j], Q = MARKS[j + 1], e = (Q[0] - P[0]) * cl, n = Q[1] - P[1], l = Math.hypot(e, n); return [e / l, n / l]; };
+      const headAt = (j) => { const a = legDir(Math.max(0, Math.min(2, j - 1))), b = legDir(Math.max(0, Math.min(2, j))); const e = a[0] + b[0], n = a[1] + b[1], l = Math.hypot(e, n); return [e / l, n / l]; };
+      const h0 = headAt(i0), h1 = headAt(i0 + 1);
+      let he = h0[0] + (h1[0] - h0[0]) * f, hn = h0[1] + (h1[1] - h0[1]) * f; const hl = Math.hypot(he, hn); he /= hl; hn /= hl;
       // the camera stands back and above, a little to the left, so the landmark sits in the open part of the frame
       // each leg has its own move: a sweeping pass that banks, a climb over the Apennines, a turn round Archimedes
-      const arc = Math.sin(Math.PI * f), back = 1.45 * rad + 22;
+      const arc = Math.sin(Math.PI * f) * win, back = 1.45 * rad + 22;
       // between landmarks the flight drops low over the ground, then rises to frame the next one:
       // a banking pass over the mare, a dive that climbs over the Apennines, a low turn round Archimedes
-      const sideK = i0 === 0 ? .9 * arc : 0, orb = i0 === 2 ? 1.05 * f : 0, bank = i0 === 0 ? .13 * arc : i0 === 1 ? .05 * Math.sin(2 * Math.PI * f) : -.08 * arc;
-      const altM = i0 === 0 ? 1 - .74 * arc : i0 === 1 ? (f < .5 ? 1 - .7 * Math.sin(2 * Math.PI * f) : 1 + .9 * Math.sin(2 * Math.PI * (f - .5))) : 1 - .6 * arc;
+      const sideK = i0 === 0 ? .9 * arc : 0, orb = i0 === 2 ? 1.05 * f * ss(f / .3) : 0, bank = i0 === 0 ? .13 * arc : i0 === 1 ? .05 * Math.sin(2 * Math.PI * f) * win : -.08 * arc;
+      const altM = i0 === 0 ? 1 - .74 * arc : i0 === 1 ? 1 - (f < .5 ? .7 : .9) * Math.sin(2 * Math.PI * f) * win : 1 - .6 * arc;
       const backM = 1 - .35 * arc;
       const side = (portrait ? 0 : -.3 * back) + sideK * back * (portrait ? .5 : 1), alt = .62 * back * altM;
       let de = -he * back * backM + hn * side, dn = -hn * back * backM - he * side;

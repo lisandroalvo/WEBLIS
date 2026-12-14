@@ -11,10 +11,10 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=293';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=293';
-import { createReach } from './reach.js?v=293';
-import { createDeepUI } from './deep-ui.js?v=293';
+import { sound } from './audio.js?v=295';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=295';
+import { createReach } from './reach.js?v=295';
+import { createDeepUI } from './deep-ui.js?v=295';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -52,7 +52,7 @@ const canvas = $('.l-canvas');
 const webgl = (() => { try { return !q.has('nogl') && !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=293');
+    const { createWorld } = await import('../env/world.js?v=295');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -391,10 +391,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=293'), import('./strata.js?v=293'),
+  import('./case-hero.js?v=295'), import('./strata.js?v=295'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=293' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=295' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -691,7 +691,7 @@ function loop(now) {
       else st.j = jj;
     } else if (Math.abs(jt - st.j) > .22) cutTo(scrollY);           // a jump across half the journey is a cut, not a blur
     else {
-      const w = 5.2, x = st.j - jt;
+      const w = 9, x = st.j - jt;
       jv += (-w * w * x - 2 * w * jv) * dt; st.j += jv * dt;
       if (Math.abs(x) < 2e-6 && Math.abs(jv) < 1e-5) { st.j = jt; jv = 0; }
     }
@@ -789,7 +789,7 @@ function setMeet(on, pinned = meetPinned) {
 }
 // the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
 let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=293').then((m) => {
+const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=295').then((m) => {
   holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
   if (holo) root.classList.add('l-holo');
   return holo;
