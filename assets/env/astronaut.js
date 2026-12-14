@@ -576,9 +576,10 @@ async function build({ DIR, fetchBin, tex, narrow, sunDir, planetDir }, photo) {
       U.uMix.value.set(...state.mix);
       U.uLook.value.copy(state.look);
       U.uTint.value = smoothstepJS(.15, .85, reveal);
-      // the face appears only in the last part of the approach; a chosen skill brings the mirror half back to read it
+      // the face appears in the last part of the approach and stays through About; a chosen skill only tints the
+      // glass a little, so the face is always there to see
       const busy = Math.max(...state.mix);
-      U.uClear.value = smoothstepJS(.4, .95, near) * (1 - .5 * busy);
+      U.uClear.value = smoothstepJS(.4, .95, near) * (1 - .2 * busy);
       if (face) face.visible = U.uClear.value > .002;
       if (face?.visible) {   // alive, not a statue: the head follows the visitor a little and drifts with breathing
         face.rotation.set(-state.look.y * .07 + Math.sin(t * .31) * .01, state.look.x * .12, Math.sin(t * .23 + 1.) * .012);
