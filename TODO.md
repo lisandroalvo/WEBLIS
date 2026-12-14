@@ -27,8 +27,9 @@ Checked and present (an earlier audit wrongly listed these as missing): both per
   Decide whether the headline may appear over the poster earlier.
 - The emulated-mobile run used this Mac's GPU. **Test on a real phone.**
 
-- **Education → Channel flight:** one frame in the first (lunar) half steps about 16× further than the frames
-  around it, in both directions. Not yet traced in `deep.js` (`toChannel`). Check by eye whether it is visible.
+- **Reviews → Education flight:** one frame registered at the detection threshold (5× its neighbours) in a
+  forward pass. Not investigated (out of scope). The Education → Channel step was fixed: it was the scroll spring's
+  final snap, now 200× finer.
 - Scene hand-offs inside the flights (Sun → galaxy, galaxy → Moon, Moon → nebula) are single-frame cuts by design,
   hidden in glare. Confirm by eye that none reads as a jump.
 
