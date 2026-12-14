@@ -6,7 +6,7 @@
 // is drawn as emission shaped by warped noise rather than as geometry. The visitor's hand draws the plasma toward it.
 // Surface activity follows the Solar System Scope map (CC BY 4.0, from NASA imagery); everything else is computed.
 import * as THREE from 'three';
-import { NOISE } from './deep.js?v=286';
+import { NOISE } from './deep.js?v=293';
 
 export const SUN_R = 7000;
 const DIR = new URL('./deep/', import.meta.url).href;
@@ -344,7 +344,7 @@ export async function createSun(S) {
     pose(u, ctx, out, view) {
       const L = layout(ctx), B = L.basis;
       // at rest a slow drift along the horizon, a breath of movement; the pointer tilts the view a little
-      const t = performance.now() / 1000, br = Math.sin(t * .11) * .5 + Math.sin(t * .067 + 1) * .5;
+      const t = performance.now() / 1000, br = ctx.still ? 0 : Math.sin(t * .11) * .5 + Math.sin(t * .067 + 1) * .5;
       out.pos.copy(L.cam).addScaledVector(B.r, (u - .5) * R * .035 + ctx.look2.x * R * .012).addScaledVector(B.u, ctx.look2.y * R * .008 + br * R * .002);
       out.tgt.copy(out.pos).addScaledVector(B.f, 100).addScaledVector(B.r, ctx.look2.x * 1.2).addScaledVector(B.u, ctx.look2.y * .8);
       out.up = B.u;

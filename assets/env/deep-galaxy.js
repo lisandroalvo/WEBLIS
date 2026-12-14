@@ -2,7 +2,7 @@
 // front of it a volume of stars, glowing gas and dark dust that the camera drifts through, so the galaxy has depth.
 // Seven stars stand nearer than the rest: the seven people who wrote a recommendation, the oldest the farthest.
 import * as THREE from 'three';
-import { NOISE, galToWorld } from './deep.js?v=286';
+import { NOISE, galToWorld } from './deep.js?v=293';
 
 export const G0 = new THREE.Vector3(0, 0, 900000);          // where this place is, well away from the Sun
 
@@ -198,7 +198,7 @@ void main(){
     pose(u, ctx, out, view) {
       const L = layout(ctx);
       // the camera drifts slowly forward through the gas; the pointer turns the head a little
-      const tt = performance.now() / 1000;
+      const tt = ctx.still ? 0 : performance.now() / 1000;
       out.pos.copy(L.cam).addScaledVector(basis.f, (u - .5) * 5200 + Math.sin(tt * .045) * 700).addScaledVector(basis.u, Math.sin(tt * .031) * 160).addScaledVector(basis.r, ctx.look2.x * 60).addScaledVector(basis.u, ctx.look2.y * 40);
       out.tgt.copy(out.pos).addScaledVector(basis.f, 1000).addScaledVector(basis.r, ctx.look2.x * 20).addScaledVector(basis.u, ctx.look2.y * 14);
       view.fov = 40; view.near = 5; view.far = 2e6; view.dof = 0; view.exposure = 1.1; view.sat = .1; view.bloom = .05; view.bloomT = 1.4;

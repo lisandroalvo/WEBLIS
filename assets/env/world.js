@@ -3,20 +3,32 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=286';
-import { COMPOSITIONS } from './compositions.js?v=286';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=286';
-import { createField } from './field.js?v=286';
-import { createDust } from './dust.js?v=286';
-import { createPebbles } from './pebbles.js?v=286';
-import { createEarth } from './earth.js?v=286';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=286';
-import { createBloom } from './deep.js?v=286';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=293';
+import { COMPOSITIONS } from './compositions.js?v=293';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=293';
+import { createField } from './field.js?v=293';
+import { createDust } from './dust.js?v=293';
+import { createPebbles } from './pebbles.js?v=293';
+import { createEarth } from './earth.js?v=293';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=293';
+import { createBloom } from './deep.js?v=293';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
 
-const fetchBin = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); };
+const fetchRaw = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); };
+// the largest meshes also ship gzipped beside the original (the same bytes, a third to a half the download).
+// Only used where the browser can inflate them; if the copy is missing, or a server has already inflated it, the
+// original or the inflated bytes are used as they are
+const GZ = /(astronaut\/emu|astronaut\/astro|terrain-plain|deep\/moon-h)\.bin/;
+const fetchBin = async (u) => {
+  if (!GZ.test(u) || typeof DecompressionStream !== 'function') return fetchRaw(u);
+  try {
+    const b = await fetchRaw(u.replace('.bin', '.bin.gz')), h = new Uint8Array(b, 0, 2);
+    if (h[0] !== 0x1f || h[1] !== 0x8b) return b;
+    return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  } catch { return fetchRaw(u); }
+};
 const texLoader = new THREE.TextureLoader();
 const tex = (u, srgb) => new Promise((res, rej) => texLoader.load(u, (t) => {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; res(t);
@@ -498,7 +510,7 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'deep') {
-        const { createDeep } = await import('./deep.js?v=286');
+        const { createDeep } = await import('./deep.js?v=293');
         places.deep = await createDeep({ renderer, narrow, texDecoded, fetchBin });
         places.deep.S.sunAxis = sunDir.clone();
         // the glow pass is first needed mid-flight; its targets and shaders are made in a quiet moment beforehand
@@ -511,7 +523,7 @@ export async function createWorld(canvas, opts = {}) {
         return places.deep;
       }
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=286');
+        const { createAstronaut } = await import('./astronaut.js?v=293');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -522,7 +534,7 @@ export async function createWorld(canvas, opts = {}) {
         await warm(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=286');
+      const mod = await import('./station.js?v=293');
       // the metals are sampled inside a custom shader, out of reach of texturesOf: they are warmed here directly
       if (!places.metals) { places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex)); warmTextures(Object.values(places.metals).flatMap((m) => Object.values(m))); }
       if (name === 'station') {
@@ -730,7 +742,7 @@ export async function createWorld(canvas, opts = {}) {
   const tA = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() }, tB = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
   const DEEP = { trusted: 'sun', reviews: 'galaxy', education: 'orbit', channel: 'nebula' };
   const DEEP_FLIGHT = { toTrusted: ['earth', 'sun'], toReviews: ['sun', 'galaxy'], toEducation: ['galaxy', 'orbit'], toChannel: ['orbit', 'nebula'], toLab: ['nebula', 'lab'] };
-  const deepCtx = () => { const Wc = innerWidth, Hc = innerHeight, a = Wc / Hc; return { W: Wc, H: Hc, fov: a < 1 ? 40 * (1 + .75 * (1 - a)) : 40, look2: st.look2 }; };
+  const deepCtx = () => { const Wc = innerWidth, Hc = innerHeight, a = Wc / Hc; return { W: Wc, H: Hc, fov: a < 1 ? 40 * (1 + .75 * (1 - a)) : 40, look2: st.look2, still }; };
   let deepPointer = null, bloom = null;
   function placeCamera(t) {
     const { seg, u } = locate(st.j);
@@ -928,7 +940,7 @@ export async function createWorld(canvas, opts = {}) {
     renderer.shadowMap.autoUpdate = false;
     if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
     if (view.deep) places.deep.update(1 / 60, t, { camera, show: [view.deep], pointer: deepPointer, px: Math.min(2, W / Math.max(1, canvas.getBoundingClientRect().width)), reduced: still, j: st.j, flying: view.flying });
-    else if (places.deep) places.deep.update(0, t, { camera, show: [] });
+    else if (places.deep) places.deep.update(0, t, { camera, show: [], j: st.j });
     renderer.setRenderTarget(msaa); renderer.clear(); renderer.render(view.deep ? places.deep.scene : scene, camera);
     camera.clearViewOffset();
     const prev = acc[cur], next = acc[1 - cur];
@@ -988,9 +1000,11 @@ export async function createWorld(canvas, opts = {}) {
         const ORDER = ['sun', 'galaxy', 'orbit', 'nebula'];
         const here = j < SEG.reviews.j0 ? 0 : j < SEG.education.j0 ? 1 : j < SEG.channel.j0 ? 2 : j < SEG.lab.j0 ? 3 : 4;
         const at = DEEP[seg.id] || (DEEP_FLIGHT[seg.id] || [])[1];
-        const keep = ORDER.filter((w, i) => Math.abs(i - here) <= 1);
-        for (const w of at ? [at, ...keep] : keep) places.deep.ensure(w).catch(() => {});
-        ORDER.forEach((w, i) => { if (Math.abs(i - here) > 1 && places.deep.ready(w)) places.deep.release(w); });
+        // on a large screen the world after next is fetched as well, so even a fast scroll finds it built and uploaded
+        const ahead = narrow ? 1 : 2;
+        const keep = ORDER.filter((w, i) => i - here >= -1 && i - here <= ahead);
+        for (const w of at ? [at, ...keep] : keep) places.deep.ensure(w, { later: w !== at && ORDER.indexOf(w) - here > 1 }).catch(() => {});
+        ORDER.forEach((w, i) => { if ((i - here < -1 || i - here > ahead) && places.deep.ready(w)) places.deep.release(w); });
       }
     } else if (places.deep && j < SEG.earth.j0 - .01) ['sun', 'galaxy', 'orbit', 'nebula'].forEach((w) => places.deep.ready(w) && places.deep.release(w));
     if (input.pointer && view.deep) { const r = canvas.getBoundingClientRect(); deepPointer = { x: ((input.pointer.x - r.left) / r.width) * 2 - 1, y: -((input.pointer.y - r.top) / r.height) * 2 + 1, k: input.pointer.k ?? 1, cx: input.pointer.x, cy: input.pointer.y }; }

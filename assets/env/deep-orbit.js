@@ -3,7 +3,7 @@
 // the Apennine mountains and Archimedes, one for each course, in the order they were taken. The sun stands seven
 // degrees above the horizon, so every crater rim and mountain throws a long shadow, raymarched over the real heights.
 import * as THREE from 'three';
-import { NOISE } from './deep.js?v=286';
+import { NOISE } from './deep.js?v=293';
 
 const DIR = new URL('./deep/', import.meta.url).href;
 export const MOON_R = 1737.4;
@@ -239,7 +239,7 @@ export async function createOrbit(S) {
     t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true;
     const swap = () => {
       if (!globe.parent?.parent) { t.dispose(); return; }                      // the Moon was let go meanwhile
-      if (S.flying && group.visible) { setTimeout(() => requestIdleCallback ? requestIdleCallback(swap, { timeout: 400 }) : swap(), 400); return; }
+      if ((S.flying && group.visible) || (S.quietNow && !S.quietNow())) { setTimeout(() => requestIdleCallback ? requestIdleCallback(swap, { timeout: 400 }) : swap(), 400); return; }
       try { S.renderer.initTexture(t); } catch { /* later */ }
       const old = globeU.tG.value; globeU.tG.value = t; old.dispose();
     };

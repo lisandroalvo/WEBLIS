@@ -559,7 +559,7 @@ html.l-over-reach .l-surface { cursor: pointer; }
   html.l-on-trusted .l-world::after, html.l-on-reviews .l-world::after, html.l-on-education .l-world::after, html.l-on-channel .l-world::after { background: linear-gradient(to top, rgba(8, 9, 11, .92), rgba(8, 9, 11, .55) 46%, transparent 68%); }
   .l-sectors { margin-top: 12px; }
   .l-sector button { cursor: pointer; }
-  .l-sector:not(.is-on) .l-sector-orgs { display: none; }
+  .l-sector:not(.is-on):not(:focus-within) .l-sector-orgs { display: none; }
   .l-tune { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin-top: 14px; }
   .l-msg blockquote, .l-msg blockquote.l-q-m { font-size: 15.5px; } .l-msg blockquote.l-q-s { font-size: 19px; }
   .l-field-l { display: none; }
@@ -660,6 +660,12 @@ html.l-over-reach .l-surface { cursor: pointer; }
 .l-orb.is-lead .l-orb-m { opacity: 1; }
 .l-orb.is-lead { filter: blur(var(--blur)) drop-shadow(0 0 1px rgba(0, 0, 0, .6)) drop-shadow(0 0 22px rgba(255, 150, 70, .3)); }
 .l-orb.is-lead.is-on { filter: blur(var(--blur)) drop-shadow(0 0 1px rgba(0, 0, 0, .5)) drop-shadow(0 0 26px rgba(255, 160, 80, .6)) drop-shadow(0 0 3px rgba(255, 220, 180, .5)); }
+.l-orb.is-kb { outline: 1px solid var(--stone); outline-offset: 6px; }
+.l-orb-g { position: absolute; z-index: -2; pointer-events: none; transition: opacity .45s var(--ease); }
+.l-orb-g.is-lit { opacity: 0; } .l-orb.is-on .l-orb-g.is-lit { opacity: 1; } .l-orb.is-on .l-orb-g.is-rest { opacity: 0; }
+/* with the glow baked, the marks carry no drop-shadow filter (only the blur they rise with, set inline); the filter
+   chain above remains for a mark whose glow could not be drawn */
+.l-deep-sun .l-orb:not(.is-filtered) { filter: none; }
 .l-orb-k { position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); white-space: nowrap; font-size: 9.5px; letter-spacing: .26em; text-transform: uppercase; color: rgba(255, 214, 170, .85); }
 /* the card: words on the dark side of the mark, a hairline joining them */
 .l-orb-card { z-index: 5; display: grid; justify-items: center; text-align: center; gap: 5px; padding: 10px 22px 12px; min-width: 180px; pointer-events: none;

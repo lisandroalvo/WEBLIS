@@ -39,12 +39,60 @@ export function createDeepUI({ world, sound, fine, reduced }) {
   const T = (() => {
     const panel = $('.l-p-trusted'); if (!panel) return null;
     const lead = $('.l-tr-lead', panel);
-    const sectors = $$('.l-sector', panel).map((li, i) => ({ i, li, name: $('.l-sector-n', li).textContent, orgs: $$('[data-logo]', li).map((o) => ({ name: o.dataset.name, logo: o.dataset.logo, field: $('.l-tr-f', o).textContent, sector: i })) }));
-    const win = { name: 'Winmill', logo: lead.dataset.logo, field: $('.l-tr-f', lead).textContent, sector: -1, lead: true };
+    const sectors = $$('.l-sector', panel).map((li, i) => ({ i, li, name: $('.l-sector-n', li).textContent, orgs: $$('[data-logo]', li).map((o) => ({ name: o.dataset.name, logo: o.dataset.logo, field: $('.l-tr-f', o).textContent, sector: i, src: o })) }));
+    const win = { name: 'Winmill', logo: lead.dataset.logo, field: $('.l-tr-f', lead).textContent, sector: -1, lead: true, src: lead };
     const S = (i) => sectors[i]?.orgs || [];
     // three orbits: Winmill and the other technology work nearest the Sun; then two fields to an orbit
     const rings = [[...S(1).slice(0, 1), win, ...S(1).slice(1), ...S(5)], [...S(0), ...S(2)], [...S(3), ...S(4)]];
     const box = document.createElement('div'); box.className = 'l-deep-w l-deep-sun'; root.append(box);
+    /* the glow round each mark is drawn once, not filtered every frame. A CSS drop-shadow chain over sixteen marks
+       is re-run on every frame the canvas behind them changes, and when the marks rise or scale it re-rasterises
+       them as well (frames of 250 ms). Here each chain is replayed into a canvas: the mark's silhouette, with its
+       pool of shade and its label, is shadowed by each step in turn, each step taking in the shadows before it,
+       exactly as the filter does (a drop-shadow's blur radius is two standard deviations). Rest and lit are two
+       canvases that cross-fade, as the filter used to transition. */
+    const CHAINS = {
+      rest: [[1, 0, 0, 0, .6], [16, 255, 150, 70, .12]],
+      on: [[1, 0, 0, 0, .5], [18, 255, 160, 80, .55], [3, 255, 220, 180, .5]],
+      leadRest: [[1, 0, 0, 0, .6], [22, 255, 150, 70, .3]],
+      leadOn: [[1, 0, 0, 0, .5], [26, 255, 160, 80, .6], [3, 255, 220, 180, .5]],
+    };
+    const PAD = 72;
+    function bakeGlow(el, img, w, h, lead) {
+      el.querySelectorAll('.l-orb-g').forEach((c) => c.remove());
+      const bw = w + 12, bh = h + 20, cw = Math.ceil(bw + PAD * 2), ch = Math.ceil(bh + PAD * 2);
+      // the silhouette: the pool of shade (the ::before), the mark, and for the lead its label
+      const sil = document.createElement('canvas'); sil.width = cw; sil.height = ch;
+      const g = sil.getContext('2d');
+      const pw = bw * 1.36, ph = bh * 1.8, cx = PAD + bw / 2, cy = PAD + bh / 2;
+      g.save(); g.translate(cx, cy); g.scale(pw / 2, ph / 2);
+      const rg = g.createRadialGradient(0, 0, 0, 0, 0, 1); rg.addColorStop(0, 'rgba(0,0,0,.5)'); rg.addColorStop(.6, 'rgba(0,0,0,.22)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.fillRect(-1, -1, 2, 2); g.restore();
+      const m = document.createElement('canvas'); m.width = cw; m.height = ch; const mg = m.getContext('2d');
+      mg.globalAlpha = lead ? 1 : .9; mg.drawImage(img, PAD + 6, PAD + 10, w, h);
+      if (lead) {
+        mg.globalAlpha = .85; mg.font = `300 9.5px ${getComputedStyle(document.body).fontFamily}`; mg.textAlign = 'center'; mg.textBaseline = 'top';
+        try { mg.letterSpacing = '2.47px'; } catch { /* older canvas */ }
+        mg.fillText('MOST RECENT WORK', cx + 1.2, PAD + bh + 4 + 1);
+      }
+      mg.globalCompositeOperation = 'source-in'; mg.globalAlpha = 1; mg.fillStyle = '#000'; mg.fillRect(0, 0, cw, ch);
+      g.drawImage(m, 0, 0);
+      const make = (chain, cls) => {
+        const alpha = document.createElement('canvas'); alpha.width = cw; alpha.height = ch; const ag = alpha.getContext('2d'); ag.drawImage(sil, 0, 0);
+        const out = document.createElement('canvas'); out.width = cw; out.height = ch; out.className = 'l-orb-g ' + cls; const og = out.getContext('2d');
+        const tmp = document.createElement('canvas'); tmp.width = cw; tmp.height = ch; const tg = tmp.getContext('2d');
+        for (const [r, R, G, B, A] of chain) {
+          tg.clearRect(0, 0, cw, ch); tg.globalCompositeOperation = 'source-over'; tg.filter = r > 0 ? `blur(${r / 2}px)` : 'none';
+          tg.drawImage(alpha, 0, 0); tg.filter = 'none';
+          tg.globalCompositeOperation = 'source-in'; tg.fillStyle = `rgba(${R},${G},${B},${A})`; tg.fillRect(0, 0, cw, ch);
+          og.globalCompositeOperation = 'destination-over'; og.drawImage(tmp, 0, 0);       // each new shadow goes beneath
+          ag.drawImage(tmp, 0, 0);                                                          // and is shadowed by the next
+        }
+        out.style.cssText = `left:${-PAD}px;top:${-PAD}px;width:${cw}px;height:${ch}px`;
+        return out;
+      };
+      el.prepend(make(lead ? CHAINS.leadOn : CHAINS.on, 'is-lit'), make(lead ? CHAINS.leadRest : CHAINS.rest, 'is-rest'));
+    }
     const items = [];
     const ringScale = [1, .93, .87];
     rings.forEach((list, r) => list.forEach((o, k) => {
@@ -57,6 +105,7 @@ export function createDeepUI({ world, sound, fine, reduced }) {
         // optically even: a square mark stands taller than a long wordmark
         const h = (o.lead ? 50 : 33 * clamp(Math.sqrt(3.2 / ar), .82, 1.7)) * ringScale[r] * (innerWidth < 600 ? .56 : 1);
         m.style.height = `${h.toFixed(1)}px`; m.style.width = `${(h * ar).toFixed(1)}px`; lay = '';
+        try { bakeGlow(el, img, h * ar, h, !!o.lead); } catch { el.classList.add('is-filtered'); }   // the CSS filter stays as a fallback
       };
       img.src = o.logo;
       box.append(el);
@@ -65,7 +114,7 @@ export function createDeepUI({ world, sound, fine, reduced }) {
     // the order they come out of the Sun: from the apex outward, the nearest orbit first
     items.forEach((it) => { it.order = it.r * .22 + Math.abs(it.th - Math.PI / 2) * .5; });
     const card = document.createElement('div'); card.className = 'l-orb-card'; box.append(card);
-    let lay = '', hover = null, sectorOn = -1, cardFor = null;
+    let lay = '', hover = null, sectorOn = -1, picked = -1, secShown = -2, cardFor = null;
     // the visible arc of each orbit, from where the Sun sits on screen: the marks spread evenly along it
     let orbT = 0;
     function arrange(L) {
@@ -110,9 +159,21 @@ export function createDeepUI({ world, sound, fine, reduced }) {
     for (const it of items) {
       it.el.addEventListener('pointerenter', () => show(it));
       it.el.addEventListener('pointerleave', () => { if (hover === it) hover = null; });
+      // each company named in the panel can be reached on its own: by keyboard, by touch, or by pointing at the name,
+      // it lights its mark in the Sun's light and opens the same card as pointing at the mark does
+      const src = it.o.src; if (!src) continue;
+      src.tabIndex = 0;
+      src.addEventListener('focus', () => { show(it); it.el.classList.add('is-kb'); });
+      src.addEventListener('blur', () => { it.el.classList.remove('is-kb'); if (hover === it) hover = null; });
+      src.addEventListener('pointerenter', () => show(it));
+      src.addEventListener('pointerleave', () => { if (hover === it && document.activeElement !== src) hover = null; });
     }
     // the panel's fields light their marks
-    sectors.forEach((s) => { const b = $('button', s.li); b?.addEventListener('pointerenter', () => { sectorOn = s.i; }); b?.addEventListener('pointerleave', () => { sectorOn = -1; }); b?.addEventListener('focus', () => { sectorOn = s.i; }); b?.addEventListener('blur', () => { sectorOn = -1; }); });
+    sectors.forEach((s) => { const b = $('button', s.li); b?.addEventListener('pointerenter', () => { sectorOn = s.i; }); b?.addEventListener('pointerleave', () => { sectorOn = -1; }); b?.addEventListener('focus', () => { sectorOn = s.i; }); b?.addEventListener('blur', () => { sectorOn = -1; });
+      // a tap or a press opens the field (on a phone its companies are listed only then); again, it closes
+      b?.addEventListener('click', () => { picked = picked === s.i ? -1 : s.i; }); });
+    // the field in hand: the one pointed at or focused, else the one opened
+    const secNow = () => (sectorOn >= 0 ? sectorOn : picked);
     const ease = (k) => 1 - Math.pow(1 - k, 3);
     return {
       box,
@@ -125,6 +186,8 @@ export function createDeepUI({ world, sound, fine, reduced }) {
         // the Sun's centre on screen, for the light on each mark
         proj(sun.C, sunP);
         let anyHov = 0;
+        const sec = secNow();
+        if (sec !== secShown) { secShown = sec; sectors.forEach((x) => x.li.classList.toggle('is-on', x.i === sec)); }
         // the orbits turn, slowly and each at its own pace, and hold still while one is being read
         orbT += dt * (reduced ? 0 : 1 - Math.min(1, items.reduce((m, it) => Math.max(m, it.hov), 0) * 1.5));
         for (const it of items) {
@@ -134,11 +197,12 @@ export function createDeepUI({ world, sound, fine, reduced }) {
           // rising out of the limb along the line from the Sun's centre
           const dx = it.p.x - sunP.x, dy = it.p.y - sunP.y, d = Math.hypot(dx, dy) || 1, rise = (1 - em) * (d - L.rS);
           const x = it.p.x - dx / d * rise, y = it.p.y - dy / d * rise;
-          const others = (hover && hover !== it) || (sectorOn >= 0 && it.o.sector !== sectorOn && !it.o.lead);
-          const lit = it.hov > .5 || (sectorOn >= 0 && it.o.sector === sectorOn);
+          const others = (hover && hover !== it) || (sec >= 0 && it.o.sector !== sec && !it.o.lead);
+          const lit = it.hov > .5 || (sec >= 0 && it.o.sector === sec);
           it.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${((.55 + .45 * em) * (1 + .22 * it.hov) * (others ? .97 : 1)).toFixed(3)})`;
           it.el.style.opacity = it.p.ok ? (em * (others ? .4 : 1)).toFixed(3) : 0;
-          it.el.style.setProperty('--blur', `${((1 - em) * 6 + (others && hover ? 1.2 : 0)).toFixed(2)}px`);
+          const bl = ((1 - em) * 6 + (others && hover ? 1.2 : 0)).toFixed(1);
+          if (bl !== it.bl) { it.bl = bl; it.el.style.setProperty('--blur', `${bl}px`); if (!it.el.classList.contains('is-filtered')) it.el.style.filter = +bl > 0 ? `blur(${bl}px)` : 'none'; }
           // the light comes from the Sun: the gradient runs away from it
           const ang = Math.round(Math.atan2(dx, -dy) * 180 / Math.PI);
           if (ang !== it.ang) { it.ang = ang; it.m.style.setProperty('--sun', `${ang}deg`); }

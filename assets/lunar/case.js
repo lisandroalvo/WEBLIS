@@ -5,9 +5,9 @@
    cross-document view transitions, that composition and the project's name carry across from the homepage.
    Images then reveal through masks as they are reached, with a little depth between layers. No 3D here: the
    world is unloaded while reading and rebuilt, at the same asteroid, on the way back. */
-import { sound } from './audio.js?v=286';
+import { sound } from './audio.js?v=293';
 
-import { PROJECTS, ACC, topHTML, heroHTML } from './case-hero.js?v=286';
+import { PROJECTS, ACC, topHTML, heroHTML } from './case-hero.js?v=293';
 const root = document.documentElement;
 const slug = location.pathname.split('/').pop().replace('-case-study.html', '');
 const P = PROJECTS[slug];
@@ -29,7 +29,7 @@ if (P) {
   const cv = document.createElement('canvas');
   cv.className = 'lc-strata'; cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
-  import('./strata.js?v=286').then(({ createStrata, seedOf }) => {
+  import('./strata.js?v=293').then(({ createStrata, seedOf }) => {
     rock = createStrata(cv, { acc: ACC[slug] || '#d9b48a', seed: seedOf(slug) });
     if (!rock) { cv.remove(); return; }
     root.classList.add('lc-rock');

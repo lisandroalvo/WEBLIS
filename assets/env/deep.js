@@ -148,18 +148,21 @@ void main(){
   S.key = key; S.fill = fill; S.skyU = skyU; S.starU = starU;
 
   const builders = {
-    sun: () => import('./deep-sun.js?v=286').then((m) => m.createSun(S)),
-    galaxy: () => import('./deep-galaxy.js?v=286').then((m) => m.createGalaxy(S)),
-    orbit: () => import('./deep-orbit.js?v=286').then((m) => m.createOrbit(S)),
-    nebula: () => import('./deep-nebula.js?v=286').then((m) => m.createNebula(S)),
+    sun: () => import('./deep-sun.js?v=293').then((m) => m.createSun(S)),
+    galaxy: () => import('./deep-galaxy.js?v=293').then((m) => m.createGalaxy(S)),
+    orbit: () => import('./deep-orbit.js?v=293').then((m) => m.createOrbit(S)),
+    nebula: () => import('./deep-nebula.js?v=293').then((m) => m.createNebula(S)),
   };
   /* a world is made ready before it is seen: shaders compiled in parallel, then its textures uploaded one per idle
      moment and its geometry drawn a few objects at a time into a 1×1 target, so the first frame it appears in costs no
      more than any other. Each step runs inside one idle callback and puts everything back before it returns. */
-  const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 250 }) : setTimeout(f, 40));
-  const nextIdle = () => new Promise((r) => idle(r));
+  /* preparing a world is cut into small steps (one texture, or a few objects drawn into a 1×1 target) kept in a queue.
+     The queue is worked through in idle moments and, so that a fast scroll never outruns it, for about two
+     milliseconds of every frame as well. Texture uploads, the heavier steps, wait for a frame without a flight. */
+  const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 250 }) : setTimeout(() => f({ timeRemaining: () => 8 }), 40));
   const primeRT = new THREE.WebGLRenderTarget(1, 1), primeCam = new THREE.PerspectiveCamera();
-  async function prime(name, w) {
+  const primeQ = [];
+  function* primeSteps(name, w) {
     const texs = new Set(), objs = [];
     w.group.traverse((o) => {
       if (o.isMesh || o.isPoints || o.isLine) objs.push(o);
@@ -168,10 +171,11 @@ void main(){
         for (const k of ['map', 'envMap', 'bumpMap']) if (m[k]?.isTexture) texs.add(m[k]);
       }
     });
-    for (const t of texs) { if (S.worlds[name] !== w) return; try { renderer.initTexture(t); } catch { /* on first use */ } await nextIdle(); }
-    for (let i = 0; i < objs.length; i += 24) {
+    for (const t of texs) { if (S.worlds[name] !== w) return; yield 'tex'; try { renderer.initTexture(t); } catch { /* on first use */ } }
+    for (let i = 0; i < objs.length; i += 8) {
       if (S.worlds[name] !== w || w.group.visible) return;            // released, or already on screen: nothing to gain
-      const batch = new Set(objs.slice(i, i + 24)), saved = objs.map((o) => [o, o.visible, o.frustumCulled]);
+      yield 'obj';
+      const batch = new Set(objs.slice(i, i + 8)), saved = objs.map((o) => [o, o.visible, o.frustumCulled]);
       for (const o of objs) { o.visible = batch.has(o); if (batch.has(o)) o.frustumCulled = false; }
       w.group.visible = true;
       const prev = renderer.getRenderTarget(), ac = renderer.autoClear;
@@ -179,16 +183,39 @@ void main(){
       renderer.setRenderTarget(prev); renderer.autoClear = ac;
       w.group.visible = false;
       for (const [o, v, f] of saved) { o.visible = v; o.frustumCulled = f; }
-      await nextIdle();
     }
   }
-  async function ensure(name) {
+  // each queued job remembers which kind of step it will run next, so a frame can leave texture uploads for later
+  function pump(ms, texOk) {
+    const t0 = performance.now();
+    while (primeQ.length && performance.now() - t0 < ms) {
+      const q = primeQ[0];
+      if (!q.next) { const r = q.it.next(); if (r.done) { primeQ.shift(); continue; } q.next = r.value; }
+      if (q.next === 'tex' && !texOk) return;
+      q.next = null; const r = q.it.next(); if (r.done) primeQ.shift(); else q.next = r.value;
+    }
+  }
+  let idling = false;
+  // the heavy, one-off moments (a large texture upload, building a world) are kept for when the visitor pauses:
+  // a dropped frame while reading is not seen, one in the middle of a flight is
+  S.movedAt = 0;
+  const quietNow = () => performance.now() - S.movedAt > 300;
+  const quiet = (most, name) => new Promise((res) => { const t0 = performance.now(); const chk = () => (quietNow() || S.rush.has(name) || performance.now() - t0 > most ? res() : setTimeout(chk, 90)); chk(); });
+  S.quietNow = quietNow;
+  const idleLoop = () => { if (idling) return; idling = true; idle(function run(dl) { pump(Math.max(2, Math.min(12, dl.timeRemaining() - 1)), quietNow() && !S.flying); if (primeQ.length) idle(run); else idling = false; }); };
+  S.pump = pump;
+  function prime(name, w) { primeQ.push({ it: primeSteps(name, w), next: null }); idleLoop(); }
+  S.rush = new Set();
+  async function ensure(name, { later = false } = {}) {
     if (S.worlds[name]) return S.worlds[name];
-    return (S.loading[name] ||= builders[name]().then(async (w) => {
+    // a world wanted only speculatively (the one after next) is built at the next pause, or within ten seconds;
+    // if it is wanted outright meanwhile, it is started at once
+    if (!later) S.rush.add(name);
+    return (S.loading[name] ||= (later ? quiet(10000, name) : Promise.resolve()).then(() => builders[name]()).then(async (w) => {
       w.group.visible = false; scene.add(w.group);
       if (renderer.compileAsync) { w.group.visible = true; try { await renderer.compileAsync(scene, w.camera || new THREE.PerspectiveCamera()); } catch { /* compiled on first use */ } w.group.visible = false; }
       S.worlds[name] = w;
-      prime(name, w).catch(() => {});
+      prime(name, w);
       return w;
     }));
   }
@@ -356,6 +383,8 @@ void main(){
     update(dt, t, state) {
       const { camera, show = [], pointer } = state;
       S.flying = !!state.flying;
+      if (state.j !== undefined && state.j !== S.lastJ) { S.lastJ = state.j; S.movedAt = performance.now(); }
+      pump(2, !S.flying && quietNow());
       for (const [k, w] of Object.entries(S.worlds)) w.group.visible = show.includes(k);
       starU.uPx.value = Math.min(2, renderer.getPixelRatio() * (camera.userData.dpr || 1));
       if (pointer) starU.uPtr.value.set(pointer.x, pointer.y, pointer.k ?? 1); else starU.uPtr.value.z = 0;
