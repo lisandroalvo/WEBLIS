@@ -78,3 +78,23 @@ Re-authorise the remote Figma connection (`/mcp`, plugin figma) and send me the 
 6. **Gifts for Good** and **Volindo**: desktop screens (1440 px at 1×).
 7. **Travelers**: `figma.com/design/qP9dBXhTGhRxRPinppFBlf`, for the app screens and to verify interactions.
 8. **BankShift** and **Second Servings**: resolution is fine; these are for verifying the prototype interactions only.
+
+---
+
+# Round 3: browser engines, adaptive quality, fallback (preview)
+
+| Area | Problem | Root cause | Correction | Verification | Remaining |
+|---|---|---|---|---|---|
+| **Firefox: homepage never started (also live)** | No 3D, no journey, no scripted interface in Firefox | The import map came after a module preload in the homepage's head; Firefox then refuses the map, so `three` never resolves and the homepage script fails | Import map moved before the preload | Firefox: world ready in about 1 s, journey runs, no errors | — |
+| Firefox "freeze" (15 s, then hangs) | Test runs stalled | **Test environment.** On macOS, Firefox stops producing frames while its window is covered. Playwright's Firefox window opened behind other windows, so its simulated input (which waits for a frame) hung. | None needed on the site | Graphics calls timed: no call over 150 ms, no long frames. Headless Firefox (cannot be covered): full journey, median 8.3 ms, p95 16.7 ms, no stall | Firefox in a real, visible window on your Mac is worth one manual look |
+| **Safari: `requestIdleCallback` missing** | Script error in WebKit | Safari does not implement `requestIdleCallback`, used by five scripts (including the 3D world) | A small fallback (to a timer) in every page | WebKit: no errors on the homepage or case studies | — |
+| Adaptive quality in Safari/Firefox | Resolution never adapted | It relied on a GPU timer only Chrome exposes | Without the timer, the smoothed frame interval decides: below about 38 fps the resolution steps down (to 55% at the lowest); with headroom it steps back up; a step up that does not hold is not retried | WebKit settled at 80–90% on its own. Chrome is unchanged: GPU path, quality 100%, median 8.3 ms, p95 9.2 ms | — |
+| Fallback when the 3D becomes unusable | Only a missing WebGL led to the plain page | — | GPU context lost and not restored within 2 s, or under ~15 fps for 8 s at the lowest quality → the plain page, remembered for the visit. A restored context reloads with the full 3D. | Context loss forced in Chrome: plain page at the same section (`#about`), navigation and content present, case studies open | — |
+| Interrupted page transitions | Console "Transition was skipped" | Chromium raises it for its own transition when a scripted navigation interrupts it | Our transition promises are observed on both sides | No visible effect | The console message itself can still appear after scripted navigation; harmless |
+
+## Not verified
+- **Real Safari** (macOS or iOS): only Playwright's WebKit was available. On macOS 14 that is a frozen, older build, so it approximates Safari rather than matching current releases.
+- **Physical phones and tablets** (iPhone, iPad, Android): emulation only.
+- **Microsoft Edge**: not tested. It uses the same engine as Chrome, so results are expected to match.
+- **Low-power hardware:** the adaptive path was exercised by WebKit's slower rendering, not on a genuinely weak machine.
+- **Headless runs** (Firefox, WebKit) show occasional single frames of 250–420 ms during flights. Headless rendering differs from a real window, so these are indicative only.

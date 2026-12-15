@@ -11,11 +11,11 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=306';
-import { music, mountMusic } from './music.js?v=306';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=306';
-import { createReach } from './reach.js?v=306';
-import { createDeepUI } from './deep-ui.js?v=306';
+import { sound } from './audio.js?v=309';
+import { music, mountMusic } from './music.js?v=309';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=309';
+import { createReach } from './reach.js?v=309';
+import { createDeepUI } from './deep-ui.js?v=309';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -53,14 +53,26 @@ links.forEach((a, i) => a.parentElement.style.setProperty('--i', i));
 /* ------------------------------------------------------------ the world */
 let world = null;
 const canvas = $('.l-canvas');
-const webgl = (() => { try { return !q.has('nogl') && !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+const plainOn = (() => { try { return sessionStorage.getItem('bti:nogl') === '1'; } catch { return false; } })();
+const webgl = (() => { try { return !q.has('nogl') && !plainOn && !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
+// when the 3D cannot carry on (the GPU drops it, or it stays far too slow), the visit continues on the plain page
+function goPlain(why) {
+  try { sessionStorage.setItem('bti:nogl', '1'); } catch { /* storage off: the query alone */ }
+  console.warn('[world] plain page:', why);
+  const u = new URL(location.href); u.searchParams.set('nogl', '1'); location.replace(u.href);
+}
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=306');
+    const { createWorld } = await import('../env/world.js?v=309');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
 if (!world) root.classList.add('l-nogl');
+else {
+  let lostT = 0;
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lostT = setTimeout(() => goPlain('context lost'), 2000); });
+  canvas.addEventListener('webglcontextrestored', () => { clearTimeout(lostT); location.reload(); });
+}
 const reach = world ? createReach({ world, sound, root, fine, reduced }) : null;
 const deepUI = world ? createDeepUI({ world, sound, fine, reduced }) : null;
 setTimeout(() => root.classList.add('l-ready'), 60);
@@ -395,10 +407,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=306'), import('./strata.js?v=306'),
+  import('./case-hero.js?v=309'), import('./strata.js?v=309'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=306' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=309' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -669,7 +681,7 @@ function setChapter(ch) {
   }
 }
 
-let lastT = 0, qT = 0, lastSeg = 'home';
+let lastT = 0, qT = 0, lastSeg = 'home', qMs = 0, qUp = -1e9, qCap = 1, qBad = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   for (const w of tweens) {
@@ -774,10 +786,21 @@ function loop(now) {
   sound.scene(clamp(st.k, 0, 1));
   // adaptive quality, from measured GPU time where the browser reports it
   qT += dt;
+  if (dt > 0 && dt < .25) qMs = qMs ? qMs * .94 + dt * 60 : dt * 1000;       // smoothed frame interval, hitches and background tabs left out
+  // still under ~15 fps at the lowest quality step for 8 s (not while loading): the plain page instead
+  if (qMs > 66 && world.quality <= .63 && performance.now() > 12000 && !document.hidden) { qBad += dt; if (qBad > 8) { qBad = -1e9; goPlain('too slow'); } }
+  else if (qBad > 0) qBad = Math.max(0, qBad - dt);
   if (qT > 2 && world.timing.gpu) {
     const g = world.timing.gpu, qv = world.quality;
     if (g > 15 && qv > .62) world.setQuality(Math.round((qv - .1) * 100) / 100);
     else if (g < 7 && qv < 1) world.setQuality(Math.min(1, Math.round((qv + .1) * 100) / 100));
+    qT = 0;
+  } else if (qT > 2 && qMs) {
+    // no GPU timer (Safari, Firefox): judge by the frame interval itself. Below ~38 fps the image steps down;
+    // with headroom it steps back up, and a step up that does not hold is not tried again
+    const qv = world.quality, now2 = performance.now();
+    if (qMs > 26 && qv > .55) { if (now2 - qUp < 6000) qCap = qv - .1; world.setQuality(Math.round((qv - .1) * 100) / 100); }
+    else if (qMs < 18 && qv < qCap - .005) { world.setQuality(Math.min(qCap, Math.round((qv + .1) * 100) / 100)); qUp = now2; }
     qT = 0;
   }
 }
@@ -794,7 +817,7 @@ function setMeet(on, pinned = meetPinned) {
 }
 // the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
 let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=306').then((m) => {
+const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=309').then((m) => {
   holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
   if (holo) root.classList.add('l-holo');
   return holo;

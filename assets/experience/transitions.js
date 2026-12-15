@@ -7,6 +7,8 @@
    ========================================================================== */
 (() => {
   if (!('onpagereveal' in window)) return;
+  // a cross-document transition that a new navigation interrupts is skipped; observe it on both sides so it is not an error
+  addEventListener('pageswap', (e) => { e.viewTransition?.ready.catch(() => {}); e.viewTransition?.finished.catch(() => {}); });
   const file = location.pathname.split('/').pop();
   const hero = () => document.querySelector('.hero .screen img, .hero img, main img');
   const title = () => document.querySelector('h1');
@@ -14,6 +16,7 @@
   const home = file === '' || file === 'index.html';
   addEventListener('pagereveal', (e) => {
     if (!e.viewTransition) return;
+    e.viewTransition.ready.catch(() => {}); e.viewTransition.updateCallbackDone?.catch(() => {});   // skipped when a navigation interrupts it: not an error
     if (home) {
       // Back on the home page: the card we left from receives the hero.
       let back = null;
