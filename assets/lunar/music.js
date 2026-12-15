@@ -1,7 +1,7 @@
 /* The original soundtrack. One player for the whole site, separate from the interface sounds (audio.js).
 
-   - Nothing is downloaded or played until the visitor allows sound: by turning the music on, or by turning the
-     site's sound on (unless they have turned the music off, which is never overridden).
+   - On by default: nothing is downloaded or played until the visitor's first click, tap or key (browsers allow no
+     sound before one); a visitor who turns the music off is never overridden.
    - The choice and the volume persist (localStorage 'bti:music', 'bti:music-vol'); the place in the track carries
      over between the homepage and the case studies (sessionStorage 'bti:music-pos').
    - Streamed from one AAC file; the loop is a 4 s crossfade between two players, all fades in Web Audio (the only
@@ -65,7 +65,11 @@ function loop() {
 // a remembered "on" resumes at the visitor's first gesture (browsers allow no sound before one)
 function arm() {
   if (armed) return; armed = true;
-  const go = () => { ['pointerdown', 'keydown', 'touchend'].forEach((e) => removeEventListener(e, go, true)); armed = false; if (store(KEY) === 'on') start(); };
+  const go = (e) => {
+    if (e?.target?.closest?.('.l-mu')) return;           // a press on the music control itself decides for itself
+    ['pointerdown', 'keydown', 'touchend'].forEach((n) => removeEventListener(n, go, true)); armed = false;
+    if (store(KEY) !== 'off') { store(KEY, 'on'); start(); }
+  };
   ['pointerdown', 'keydown', 'touchend'].forEach((e) => addEventListener(e, go, true));
 }
 function setVol(v) {
@@ -83,7 +87,8 @@ export const music = {
   consent() { if (store(KEY) !== 'off') { store(KEY, 'on'); start(); } },
   onChange(f) { listeners.add(f); f(playing); },
 };
-if (store(KEY) === 'on') arm();
+// on by default: the music begins with the visitor's first click, tap or key, unless they have turned it off
+if (store(KEY) !== 'off') arm();
 // read-only, for checking
 Object.defineProperty(window, '__music', { value: { get state() { return { playing, cur, xfading, gain: master?.gain.value ?? 0, ctx: ctx?.state, t: players.map((p) => +p.el.currentTime.toFixed(2)), paused: players.map((p) => p.el.paused), vol }; }, seek(x) { if (players[cur]) players[cur].el.currentTime = x; } } });
 
