@@ -3,15 +3,15 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=302';
-import { COMPOSITIONS } from './compositions.js?v=302';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=302';
-import { createField } from './field.js?v=302';
-import { createDust } from './dust.js?v=302';
-import { createPebbles } from './pebbles.js?v=302';
-import { createEarth } from './earth.js?v=302';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=302';
-import { createBloom } from './deep.js?v=302';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=306';
+import { COMPOSITIONS } from './compositions.js?v=306';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=306';
+import { createField } from './field.js?v=306';
+import { createDust } from './dust.js?v=306';
+import { createPebbles } from './pebbles.js?v=306';
+import { createEarth } from './earth.js?v=306';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=306';
+import { createBloom } from './deep.js?v=306';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -134,7 +134,7 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D tScene, tDepth;
 uniform mat4 uInvVP; uniform vec3 uCam, uSun, uPlanet, uFog;
-uniform float uPlanetSize, uTime, uExposure, uVeil, uGrain, uNear, uFar, uSat, uGround, uEarth, uCloudT;
+uniform float uPlanetSize, uTime, uExposure, uVeil, uGlare, uGrain, uNear, uFar, uSat, uGround, uEarth, uCloudT;
 uniform vec4 uHot;
 uniform sampler2D tDay, tNightCloud; uniform mat3 uEarthRot;
 uniform vec3 uDof;                     // focus distance (m), blur scale (px), amount 0..1
@@ -288,6 +288,7 @@ void main(){
   vec2 p = vUv - .5; p.x *= uRes.x / uRes.y;
   c *= 1. - .32 * smoothstep(.45, 1.15, length(p));
   c += (h21(gl_FragCoord.xy + vec2(floor(fract(uTime * .37) * 977.), floor(fract(uTime * .61) * 613.))) - .5) * uGrain;
+  c = mix(c, vec3(1., .975, .94), uGlare);                                           // the light between two places (nebula → station)
   c = mix(c, vec3(0.), uVeil);
   gl_FragColor = vec4(toSRGB(max(c, 0.)), 1.);
 }`;
@@ -510,7 +511,7 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'deep') {
-        const { createDeep } = await import('./deep.js?v=302');
+        const { createDeep } = await import('./deep.js?v=306');
         places.deep = await createDeep({ renderer, narrow, texDecoded, fetchBin });
         places.deep.S.sunAxis = sunDir.clone();
         // the glow pass is first needed mid-flight; its targets and shaders are made in a quiet moment beforehand
@@ -523,7 +524,7 @@ export async function createWorld(canvas, opts = {}) {
         return places.deep;
       }
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=302');
+        const { createAstronaut } = await import('./astronaut.js?v=306');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -534,7 +535,7 @@ export async function createWorld(canvas, opts = {}) {
         await warm(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=302');
+      const mod = await import('./station.js?v=306');
       // the metals are sampled inside a custom shader, out of reach of texturesOf: they are warmed here directly
       if (!places.metals) { places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex)); warmTextures(Object.values(places.metals).flatMap((m) => Object.values(m))); }
       if (name === 'station') {
@@ -746,7 +747,7 @@ export async function createWorld(canvas, opts = {}) {
   let deepPointer = null, bloom = null;
   function placeCamera(t) {
     const { seg, u } = locate(st.j);
-    view.phase = { id: seg.id, u }; view.warp = 0; view.heat = 1; view.flash = 1; view.warpSun = false; view.warpC ||= new THREE.Vector2(.5, .5); view.warpC.set(.5, .5);
+    view.phase = { id: seg.id, u }; view.warp = 0; view.heat = 1; view.flash = 1; view.glare = 0; view.warpSun = false; view.warpC ||= new THREE.Vector2(.5, .5); view.warpC.set(.5, .5);
     st.k = span(st.j, 'depart');
     view.fov = C.fov; view.near = .1; view.dof = 0; view.focus = 400;
     const k = st.k;
@@ -818,6 +819,7 @@ export async function createWorld(canvas, opts = {}) {
         A.pos.copy(curve(pts, eb)); A.tgt.copy(tB.tgt);
         view.fov = 40 + 6 * Math.pow(1 - b, 2); view.near = .05; view.dof = 0;
         view.flash = 1 + 5 * Math.pow(1 - b, 3); view.warp = .5 * Math.pow(1 - b, 2.4);
+        view.glare = .86 * Math.pow(1 - sstep(0, .55, b), 1.6);           // the station comes up out of the same light the nebula ended in
         break;
       }
       case 'lab': labPose(u, A); break;
@@ -896,7 +898,7 @@ export async function createWorld(canvas, opts = {}) {
     tScene: { value: null }, tDepth: { value: msaa.depthTexture }, uInvVP: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() },
     uSun: { value: sunDir }, uPlanet: { value: new THREE.Vector3(...C.planet.dir).normalize() }, uPlanetSize: { value: C.planet.size }, uFog: { value: FOG },
     uTime: { value: 0 }, uExposure: { value: C.exposure }, uNear: { value: camera.near }, uFar: { value: camera.far }, uDof: { value: new THREE.Vector3() },
-    uRes: { value: new THREE.Vector2() }, uVeil: { value: 0 }, uGrain: { value: .018 }, uSunUv: { value: new THREE.Vector2() }, uSunOn: { value: 0 }, uSat: { value: .42 }, uGround: { value: 1 }, tBloom: { value: null }, uBloom: { value: 0 }, uHeat: { value: new THREE.Vector4() }, uWarp: { value: new THREE.Vector4() },
+    uRes: { value: new THREE.Vector2() }, uVeil: { value: 0 }, uGlare: { value: 0 }, uGrain: { value: .018 }, uSunUv: { value: new THREE.Vector2() }, uSunOn: { value: 0 }, uSat: { value: .42 }, uGround: { value: 1 }, tBloom: { value: null }, uBloom: { value: 0 }, uHeat: { value: new THREE.Vector4() }, uWarp: { value: new THREE.Vector4() },
     uEarth: earth.uniforms.uEarth, uCloudT: earth.uniforms.uCloudT, tDay: earth.uniforms.tDay, tNightCloud: earth.uniforms.tNightCloud, uEarthRot: earth.uniforms.uEarthRot, uHot: earth.uniforms.uHot,
   };
   const compMat = new THREE.ShaderMaterial({ vertexShader: COMPOSITE_VS, fragmentShader: COMPOSITE_FS, uniforms: U, depthTest: false, depthWrite: false });
@@ -964,7 +966,7 @@ export async function createWorld(canvas, opts = {}) {
     if (hs) U.uHeat.value.set(hs.x, hs.y, hs.r, hs.k * (view.heat ?? 1)); else U.uHeat.value.w = 0;
     if (still) view.warp = 0;
     if (view.warp > 0) { if (view.warpSun) U.uWarp.value.set(U.uSunUv.value.x, U.uSunUv.value.y, view.warp, 0); else U.uWarp.value.set(view.warpC.x, view.warpC.y, view.warp, 0); } else U.uWarp.value.z = 0;
-    U.uExposure.value = view.exposure; U.uSat.value = view.sat; U.uGround.value = view.ground; U.uNear.value = camera.near; U.uFar.value = camera.far;
+    U.uExposure.value = view.exposure; U.uGlare.value = still ? 0 : view.glare || 0; U.uSat.value = view.sat; U.uGround.value = view.ground; U.uNear.value = camera.near; U.uFar.value = camera.far;
     renderer.setRenderTarget(null); renderer.render(compScene, ortho);
   }
 

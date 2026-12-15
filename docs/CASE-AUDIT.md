@@ -45,3 +45,36 @@ proposed, not built.
 ## Soundtrack
 - On by default: it starts at the visitor's first click, tap or key (browsers block sound before one).
 - A visitor who turns it off stays off. The site's interface sounds keep their own control.
+
+---
+
+# Round 2 — approved corrections (preview)
+
+| Area | Problem | Root cause | Correction | Verification | Remaining |
+|---|---|---|---|---|---|
+| Mediary content | Unverified figures shown as fact (80%, 35%, 98%, 500+, 30–50%, 2 h/day, 50 clinics, 100,000 encounters); emoji feature list | Older page content carried into the new layout | Removed every figure, the Impact and Innovation cards and the Key Features list; "Results & Impact" became "The live product" (screenshot + mediary.tech link). Kept Problem/Solution (without numbers), wireframes and Email Campaign Design (your own design work) | Page checked: none of the figures or emoji remain | Wireframes text says concepts were tested "with actual physicians"; please confirm or I'll soften it |
+| BankShift, Dek Noi, Dek Noi Rewards | Same four stages shown three times | A tabbed stepper duplicated the chapter sections | Stepper reduced to its "My contribution" intro; chapters and the animated walkthrough stay | Rendered; nav links still resolve | — |
+| Walkthrough (all 10) | No play/pause/replay/step controls | — | Previous, Play/Pause, Replay, Next, step counter, existing progress bar and "View full size" | Desktop + phone: next advances, pause freezes progress, counter follows | — |
+| Device selector | Desktop and mobile screens mixed in one tour | Scenes from every device played in one sequence | Selector built from the scenes' own devices: Gifts for Good and Mediary (Desktop/Mobile), Kitchen Tune-Up (Desktop/Tablet/Mobile — it has tablet designs). Single-device projects get none. Hotspots never jump to another device | Switching shows only that device's screens, count and chapters | — |
+| Walkthrough images | Wrong part of the design, washed out, or blank white (seen on Kitchen Tune-Up mobile) | The page-wide "hanging exhibition" scroll effect also targeted the walkthrough's image; its CSS transform replaced the walkthrough's own crop offset and faded it | Walkthrough, design lab and dialogs excluded from that effect | Image now sits exactly in its frame at full opacity (before/after: `walkthrough-image-*.png`) | — |
+| Channel → Lab | Bright nebula hard-cut to a black frame (and back when reversing) | Nebula side ends at ~8× exposure; the station side starts in near-black space, where its exposure boost has nothing to brighten | A shared additive glare: rises in the nebula's last stretch, peaks at the hand-over, clears as the station appears | Frame recording: largest frame-to-frame change 189 → 49; no flash flagged forward or reverse (before/after: `channel-lab-*.png`) | — |
+| Case study ↔ home | "AbortError: Transition was skipped" when going Back mid-transition | Unhandled promise from the page-transition API | Caught | No page errors in the run | — |
+| Soundtrack | — | — | — | Silent until the first click; then plays; position carried home 5 s → case 8 s → home 11 s; "off" respected on the next page | Real Safari/iOS untested |
+
+## Transition and rendering audit — method
+- The real rendered frames were recorded through the whole home journey: about 5,900 frames on desktop and 5,100 at phone size.
+- Passes covered: slow forward, fast reverse, rapid back-and-forth reversals, direct navigation, interrupting an active flight, and asteroid → case study → Back.
+- Frames were flagged for black or white flashes, single-frame pops and hard cuts.
+- After the fix, the only flags are in the deliberately fast reverse (600 px per 40 ms), where each frame legitimately moves a lot.
+- **Browser engines:** only Chromium is installed here. Firefox and WebKit (Safari's engine) were not tested, and neither were real phones or tablets.
+
+## Figma files needed (in priority order)
+Re-authorise the remote Figma connection (`/mcp`, plugin figma) and send me the file links, or open each file in the Figma desktop app one at a time. I will only read and export; I will not modify the files.
+1. **Dek Noi Dashboard**: all mobile screens (currently 585 px wide). Need a 2× or 3× export.
+2. **Dek Noi Rewards**: same.
+3. **Mediary**: desktop app screens, mobile screens, low-fidelity wireframes, email campaign designs and the website. The website image is 1043 px; the emails are 612 px.
+4. **Kitchen Tune-Up**: desktop, tablet and phone pages, which are 1440 / 768 / 430 px at 1×.
+5. **Captain**: the presentation board (1394 px).
+6. **Gifts for Good** and **Volindo**: desktop screens (1440 px at 1×).
+7. **Travelers**: `figma.com/design/qP9dBXhTGhRxRPinppFBlf`, for the app screens and to verify interactions.
+8. **BankShift** and **Second Servings**: resolution is fine; these are for verifying the prototype interactions only.

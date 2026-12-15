@@ -5,10 +5,10 @@
    cross-document view transitions, that composition and the project's name carry across from the homepage.
    Images then reveal through masks as they are reached, with a little depth between layers. No 3D here: the
    world is unloaded while reading and rebuilt, at the same asteroid, on the way back. */
-import { sound } from './audio.js?v=302';
-import { music, mountMusic } from './music.js?v=302';
+import { sound } from './audio.js?v=306';
+import { music, mountMusic } from './music.js?v=306';
 
-import { PROJECTS, ACC, topHTML, heroHTML } from './case-hero.js?v=302';
+import { PROJECTS, ACC, topHTML, heroHTML } from './case-hero.js?v=306';
 const root = document.documentElement;
 const slug = location.pathname.split('/').pop().replace('-case-study.html', '');
 const P = PROJECTS[slug];
@@ -30,7 +30,7 @@ if (P) {
   const cv = document.createElement('canvas');
   cv.className = 'lc-strata'; cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
-  import('./strata.js?v=302').then(({ createStrata, seedOf }) => {
+  import('./strata.js?v=306').then(({ createStrata, seedOf }) => {
     rock = createStrata(cv, { acc: ACC[slug] || '#d9b48a', seed: seedOf(slug) });
     if (!rock) { cv.remove(); return; }
     root.classList.add('lc-rock');
@@ -140,7 +140,7 @@ const io = 'IntersectionObserver' in window && !reduced
 const seen = new WeakSet();
 function hang() {
   const figs = $$('main figure, main .screen, main .walk-preview, main picture, main > section img, main .card img, main [class*="gallery"] img, main [class*="mock"] img, body > section img')
-    .filter((el) => !el.closest('.lc-arrive, .lc-next, .lc-top, .lc-mask') && !seen.has(el));
+    .filter((el) => !el.closest('.lc-arrive, .lc-next, .lc-top, .lc-mask, #product-show, #project-lab, dialog') && !seen.has(el));   // the walkthrough positions its own images
   const uniq = figs.filter((el) => !figs.some((o) => o !== el && o.contains(el)));
   uniq.forEach((el) => {
     seen.add(el);

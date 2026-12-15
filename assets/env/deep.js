@@ -148,10 +148,10 @@ void main(){
   S.key = key; S.fill = fill; S.skyU = skyU; S.starU = starU;
 
   const builders = {
-    sun: () => import('./deep-sun.js?v=302').then((m) => m.createSun(S)),
-    galaxy: () => import('./deep-galaxy.js?v=302').then((m) => m.createGalaxy(S)),
-    orbit: () => import('./deep-orbit.js?v=302').then((m) => m.createOrbit(S)),
-    nebula: () => import('./deep-nebula.js?v=302').then((m) => m.createNebula(S)),
+    sun: () => import('./deep-sun.js?v=306').then((m) => m.createSun(S)),
+    galaxy: () => import('./deep-galaxy.js?v=306').then((m) => m.createGalaxy(S)),
+    orbit: () => import('./deep-orbit.js?v=306').then((m) => m.createOrbit(S)),
+    nebula: () => import('./deep-nebula.js?v=306').then((m) => m.createNebula(S)),
   };
   /* a world is made ready before it is seen: shaders compiled in parallel, then its textures uploaded one per idle
      moment and its geometry drawn a few objects at a time into a 1×1 target, so the first frame it appears in costs no
@@ -360,6 +360,7 @@ void main(){
         view.exposure = A.view.exposure * (1 + 7 * Math.pow(a, 3));
         view.bloom = A.view.bloom * (1 + 3 * a);
         view.warp = .55 * Math.pow(a, 2.2);
+        view.glare = .86 * sstep(.45, 1, a) ** 2;      // into the light: it meets the station's side of the flight at the same white
         return 'nebula';
       }
       if (id === 'toTrusted') {                        // Earth → the Sun: out of its glare, the Sun grows to a horizon

@@ -21,7 +21,7 @@
       const shot = back && [...document.querySelectorAll(`a[href="${CSS.escape(back)}"] img`)].find((i) => i.checkVisibility?.() && i.getBoundingClientRect().width > 20);
       if (!shot) return;
       shot.style.viewTransitionName = 'xp-hero';
-      e.viewTransition.finished.finally(() => shot.style.removeProperty('view-transition-name'));
+      e.viewTransition.finished.finally(() => shot.style.removeProperty('view-transition-name')).catch(() => {});   // a skipped transition (Back mid-way) is not an error
       return;
     }
     let from = null;
@@ -33,7 +33,7 @@
     e.viewTransition.finished.finally(() => {
       img?.style.removeProperty('view-transition-name');
       h1?.style.removeProperty('view-transition-name');
-    });
+    }).catch(() => {});
   });
 
   if (home) return; // the home page sets its own names on click (motion.js)

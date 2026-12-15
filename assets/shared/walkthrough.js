@@ -1,5 +1,6 @@
 document.querySelectorAll('.walkthrough').forEach(root=>{
  const tabs=[...root.querySelectorAll('[role=tab]')];
+ if(!tabs.length)return;
  const panels=[...root.querySelectorAll('[role=tabpanel]')];
  const prev=root.querySelector('[data-walk-prev]');
  const next=root.querySelector('[data-walk-next]');
@@ -28,4 +29,4 @@ document.querySelectorAll('.walkthrough').forEach(root=>{
 });
 
 /* Load the common design workspace on portfolio case studies. */
-(()=>{if(document.querySelector("script[data-project-workspace]"))return;const s=document.createElement("script");s.src="assets/shared/project-workspace.js?v=4";s.dataset.projectWorkspace="true";document.head.append(s);})();
+(()=>{if(document.querySelector("script[data-project-workspace]"))return;const s=document.createElement("script");s.src="assets/shared/project-workspace.js?v=7";s.dataset.projectWorkspace="true";document.head.append(s);})();
