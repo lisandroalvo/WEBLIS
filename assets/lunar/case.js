@@ -5,9 +5,10 @@
    cross-document view transitions, that composition and the project's name carry across from the homepage.
    Images then reveal through masks as they are reached, with a little depth between layers. No 3D here: the
    world is unloaded while reading and rebuilt, at the same asteroid, on the way back. */
-import { sound } from './audio.js?v=297';
+import { sound } from './audio.js?v=301';
+import { music, mountMusic } from './music.js?v=301';
 
-import { PROJECTS, ACC, topHTML, heroHTML } from './case-hero.js?v=297';
+import { PROJECTS, ACC, topHTML, heroHTML } from './case-hero.js?v=301';
 const root = document.documentElement;
 const slug = location.pathname.split('/').pop().replace('-case-study.html', '');
 const P = PROJECTS[slug];
@@ -29,7 +30,7 @@ if (P) {
   const cv = document.createElement('canvas');
   cv.className = 'lc-strata'; cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
-  import('./strata.js?v=297').then(({ createStrata, seedOf }) => {
+  import('./strata.js?v=301').then(({ createStrata, seedOf }) => {
     rock = createStrata(cv, { acc: ACC[slug] || '#d9b48a', seed: seedOf(slug) });
     if (!rock) { cv.remove(); return; }
     root.classList.add('lc-rock');
@@ -60,6 +61,9 @@ $$('body > header').forEach((h) => h.classList.add('lc-old-header'));
 const sBtn = $('.lc-sound', top);
 sound.onChange((on) => { root.classList.toggle('lc-sound-on', on); sBtn.setAttribute('aria-pressed', on); sBtn.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); });
 sBtn.addEventListener('click', () => sound.toggle());
+// the soundtrack: its own control beside the sound button; allowing the site's sound brings the music in too
+mountMusic(sBtn, (n) => sound.play(n, { x: innerWidth * .9 }));
+sound.onChange((on) => { if (on) music.consent(); });
 sound.arm(); sound.wire(); sound.wireFocus();
 
 /* leaving: back to the exact asteroid. If the visitor came from the field, history keeps their place; otherwise
