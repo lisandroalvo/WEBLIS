@@ -140,3 +140,64 @@ Settled frames were captured at 30%, 55% and 80% of every transition forward, an
 ## Still needs a physical device
 - Audio start on **real iOS Safari and Android Chrome**. The gesture list (pointerup, click, touchend, keydown) follows their rules, but only emulated engines were used.
 - Moon rendering on mobile GPUs. The shader change compiles and renders in Chromium, Firefox and WebKit.
+
+# Round 5: About photograph and scene handovers (preview only)
+
+Checkpoint before this round: `checkpoint/pre-about-handover` (67cf8e8, the current production).
+
+## About: the Washington, DC photograph
+| Before | After |
+|---|---|
+| Hidden (offscreen, `aria-hidden`) until the pointer was over the astronaut or the astronaut was tapped; its position was computed every frame from the astronaut's screen box | Shown for the whole About chapter, with no interaction needed. It unveils on arrival (same clip and caption animation) and veils on leaving |
+| Placed beside the suit's computed silhouette | A fixed, responsive place in CSS:<br>• **Landscape:** between the words (which end near 43% of the width) and the suit (which starts near 55%), level with the helmet<br>• **Phones and upright tablets:** the top-right corner, beside the helmet |
+| Not shown without WebGL | Shown in the plain (no-WebGL) page, after the biography |
+| Upright tablets (e.g. 820×1180): the biography sat across the suit's chest | The words sit low, as on a phone, and the education line is dropped as on a phone; the biography itself is kept |
+
+Also removed, because they belonged only to the hover behaviour:
+- the invisible hit area over the suit;
+- the "Hover the astronaut" hint;
+- the reveal/conceal sounds.
+
+Overlap checked against the helmet and shoulders at 1920×1080, 1440×900, 1280×720, 1180×820, 820×1180, 390×844 and 360×640. There is no overlap with the words or the suit, apart from a few pixels of the helmet's edge on a 390 px phone.
+
+![About photograph before and after](about-photo-before-after.jpg)
+
+## Handovers between worlds
+Frames were captured at fixed points of each flight's eased progress: 8% and 3% before the switch, at it, and 3% and 8% after.
+
+**Defects found (all in production):**
+
+| Flight | What the frames showed |
+|---|---|
+| Earth → Sun (`toTrusted`, 42%) | A calm Sun glow beside Earth cut in one frame to a streaked Milky Way band: a different sky, exposure and speed |
+| Milky Way → Moon (`toEducation`, 50%) | The Moon popped in as a disc |
+| Moon → nebula (`toChannel`, 50%) | The nebula popped in as a **hard-edged rectangle**. Its picture fades out over only 8–12% at the edges, which is invisible at rest but a crisp frame from 18,000+ units away |
+| Sun → Milky Way, nebula → station | Smaller cuts: a glint and streaks appear; a warm white turns to a neutral white |
+
+**Loading dependence (also in production):**
+- `deep.js` aims the first half of each flight at the destination's frame only if that world is already built. If it isn't, the camera holds the outgoing world's last frame, then jumps when the world arrives.
+- `need()` never waited for deep-space worlds. A jump straight to Channel showed its screens over black for about 3.5 s, then the nebula popped in.
+- Forced test: the nebula's files were delayed 9 s and the visitor scrolled into the Moon → nebula flight. The camera sat on a black frame for about 7 s, then the nebula popped in.
+
+**Corrections:**
+1. **Dissolve at the switch** (`world.js`): within ±5% of each switch point, both worlds are rendered and finished on their own (exposure, glare, bloom, speed lines), then mixed by flight progress. Each side keeps to its own half of the flight. Progress drives the dissolve, not time, so stopping midway gives the same frame from either direction. It is off with reduced motion.
+2. **Nebula edges** (`deep-nebula.js`): seen from far off, the picture and the gas in front of it fade over a wider, ragged margin, so the nebula arrives as a cloud. At rest the margin is unchanged; the resting Channel view matches production pixel for pixel apart from its animation.
+3. **Loading independence** (`home.js`, `world.js`):
+   - A flight between worlds waits at its start, in either direction, until both worlds are built. The scroll is never held, and after 8 s the wait gives up (e.g. on a failed download).
+   - Jumps to a deep-space chapter keep the fade-to-dark up until that world is built.
+   - The flight is therefore the same however fast the visitor scrolls or however slow the connection.
+4. **Work → About arrival** (`world.js`): the flight arrived still turning at 11–15° per 1% of scroll, and the approach that follows turns at 0.1°, so the heading stopped dead. The turn and the travel now settle into the arrival: the peak is 8.8° and the arrival 0.9°.
+
+The turn rate on either side of every other segment boundary was measured: all are below 1.1° per 1% of scroll.
+
+![Handovers before and after](handovers-before-after.jpg)
+![Flight before its destination loads: before and after](flight-before-load-before-after.jpg)
+
+## Other transitions
+- **Covered:** Home → Work, Work → About, About → Earth and Lab → Contact, forward and back, desktop and phone, plus a reversal mid-flight and a fast fling. No black frames, overlapping scenes or popping were found.
+- **About → Earth:** at its midpoint it frames the relay dish against black while it turns from the astronaut to Earth. This is the designed path and is the same from either direction. Its turn rate (9.4° per 1%) is below that of the approved Home → Work flight.
+- **Firefox and WebKit** (headless) render the dissolve with no errors.
+
+## Not verified
+- **Real Safari, iOS and Android:** WebKit here is Playwright's build, and phones were emulated.
+- **Low-power GPUs:** inside the ±5% window the frame costs about twice as much. Adaptive quality covers this, but it hasn't been measured on weak hardware.

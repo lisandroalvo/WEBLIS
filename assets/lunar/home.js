@@ -11,11 +11,11 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=314';
-import { music, mountMusic } from './music.js?v=314';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=314';
-import { createReach } from './reach.js?v=314';
-import { createDeepUI } from './deep-ui.js?v=314';
+import { sound } from './audio.js?v=320';
+import { music, mountMusic } from './music.js?v=320';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=320';
+import { createReach } from './reach.js?v=320';
+import { createDeepUI } from './deep-ui.js?v=320';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,7 +64,7 @@ function goPlain(why) {
 }
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=314');
+    const { createWorld } = await import('../env/world.js?v=320');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -121,6 +121,7 @@ function need(j) {
   if (j > SEG.beyond.j0 + (SEG.beyond.j1 - SEG.beyond.j0) * .3) p.push(world.ensure('astro'));
   if (j > SEG.beyond.j0 + (SEG.beyond.j1 - SEG.beyond.j0) * .3) p.push(world.ensure('station'), world.ensure('relay'));
   if (j > SEG.about.j1) p.push(world.earth.load());
+  if (j > SEG.earth.j0) p.push(world.deepFor(j));
   return Promise.race([Promise.all(p).catch((e) => console.warn('[place]', e)), wait(9000)]);
 }
 function prefetch(j) {
@@ -241,11 +242,10 @@ if (world) {
       if (P.kind === 'globe' && P.moved > 3) { root.classList.add('l-dragging'); const dl = -dx * .16; world.earth.nudge(dl, dy * .1); globeV = globeV * .6 + (dl / dt) * .4; }
     }
     if (seg.id === 'lab' && !P.down) root.classList.toggle('l-over-pod', nearPod(e.clientX, e.clientY));
-    if (seg.id === 'about' && !P.down) astroHover(e.clientX, e.clientY);
     if (selecting || indexOpen) return;
     if (onPlain() && (!P.down || P.kind === 'sand')) onGround(e.clientX, e.clientY, P.down);
   }, { passive: true });
-  surface.addEventListener('pointerleave', () => { P.in = false; ground = null; root.classList.remove('l-over-astro'); if (!dcHold) setDc(false); });
+  surface.addEventListener('pointerleave', () => { P.in = false; ground = null;  });
   surface.addEventListener('pointerdown', (e) => {
     if (e.button) return;
     if (indexOpen) { setIndex(false); return; }
@@ -266,7 +266,6 @@ if (world) {
       sound.play('press', { x: e.clientX });
     } else if (seg.id === 'earth' && !e.target.closest('.l-pin')) { P.kind = 'globe'; globeV = 0; }
     else if (seg.id === 'contact') P.kind = 'tx';
-    else if (seg.id === 'about' && overAstro(e.clientX, e.clientY)) P.kind = 'astro';
     if (P.kind && P.kind !== 'tx' && !P.touch) surface.setPointerCapture(e.pointerId);
   });
   const up = (e) => {
@@ -280,14 +279,13 @@ if (world) {
     if (P.kind === 'unselect' && P.moved <= 8 && e.type === 'pointerup') unselect();
     if (P.kind === 'pod') { world.releasePod(); sound.play('release', { x: P.x }); }
     if (P.kind === 'tx' && P.moved <= 8 && e.type === 'pointerup') transmit(P.x);
-    if (P.kind === 'astro' && P.moved <= 8 && e.type === 'pointerup') astroTap();
     if (P.touch && P.kind !== 'body') P.in = false;
     P.kind = null; ground = null;
   };
   surface.addEventListener('pointerup', up); surface.addEventListener('pointercancel', up);
   addEventListener('keydown', (e) => {
     if (e.target.closest?.('input, textarea')) return;
-    if (e.key === 'Escape') { if (indexOpen) setIndex(false); else if (chosen >= 0) unselect(); else if (orgSel) chooseCity(null); else if (meet.open) setMeet(false); else if (dcOn) { dcHold = false; setDc(false); } else if (vizLock >= 0) { vizLock = vizHover = -1; vizApply(); } }
+    if (e.key === 'Escape') { if (indexOpen) setIndex(false); else if (chosen >= 0) unselect(); else if (orgSel) chooseCity(null); else if (meet.open) setMeet(false); else if (vizLock >= 0) { vizLock = vizHover = -1; vizApply(); } }
   });
 }
 
@@ -408,10 +406,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=314'), import('./strata.js?v=314'),
+  import('./case-hero.js?v=320'), import('./strata.js?v=320'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=314' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=320' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -682,6 +680,7 @@ function setChapter(ch) {
   }
 }
 
+const heldMs = {};
 let lastT = 0, qT = 0, lastSeg = 'home', qMs = 0, qUp = -1e9, qCap = 1, qBad = 0;
 function loop(now) {
   requestAnimationFrame(loop);
@@ -713,6 +712,11 @@ function loop(now) {
       // it settles all the way before it rests: over the longest flights even a millionth of the journey is a visible step
       if (Math.abs(x) < 1e-8 && Math.abs(jv) < 5e-8) { st.j = jt; jv = 0; }
     }
+    // a flight between worlds waits at its start (whichever way it is flown) until both worlds are built, so it is the
+    // same flight however fast the visitor goes or however slow the connection; the scroll itself is never held
+    // (a world that has not come after 8 s, e.g. a failed download, stops holding it: the flight then goes on as before)
+    const fs = locate(st.j).seg;
+    if (!world.flightReady(fs.id) && (heldMs[fs.id] = (heldMs[fs.id] || 0) + dt * 1000) < 8000) { st.j = jt >= st.j ? fs.j0 - 1e-6 : fs.j1 + 1e-6; jv = 0; }
   }
   st.j = clamp(st.j, 0, 1);
   seg = locate(st.j).seg;
@@ -818,7 +822,7 @@ function setMeet(on, pinned = meetPinned) {
 }
 // the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
 let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=314').then((m) => {
+const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=320').then((m) => {
   holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
   if (holo) root.classList.add('l-holo');
   return holo;
@@ -891,50 +895,10 @@ vizBtns.forEach((b, i) => {
 vizOff.dataset.soundClick = 'none';
 vizOff.addEventListener('click', (e) => { vizLock = -1; vizHover = -1; sound.play('toggle-off', { x: e.clientX || innerWidth * .3 }); vizApply(); vizBtns[0].focus({ preventScroll: true }); });
 
-/* Washington, DC: hidden until the visitor reaches for the astronaut; a click or tap keeps it */
-const aHit = $('.l-astro-hit'), dc = $('.l-dc');
-let dcOn = false, dcHold = false, aBox = null;
-function setDc(on) {
-  if (on === dcOn) return;
-  dcOn = on; root.classList.toggle('l-dc-on', on);
-  aHit.setAttribute('aria-expanded', String(on)); dc.setAttribute('aria-hidden', String(!on));
-  sound.play(on ? 'reveal' : 'conceal', { x: aBox ? aBox.x + aBox.w / 2 : innerWidth * .7 });
-}
-const overAstro = (x, y) => !!aBox && x > aBox.x && x < aBox.x + aBox.w && y > aBox.y && y < aBox.y + aBox.h;
-function astroHover(x, y) {
-  const over = seg.id === 'about' && overAstro(x, y);
-  root.classList.toggle('l-over-astro', over);
-  if (!dcHold) setDc(over);
-}
-function astroTap() { dcHold = !dcOn || !dcHold; setDc(dcHold); }
-aHit.addEventListener('click', () => { dcHold = !dcHold; setDc(dcHold); });
-aHit.addEventListener('focus', () => { if (aHit.matches(':focus-visible')) setDc(true); });
-aHit.addEventListener('blur', () => { if (!dcHold) setDc(false); });
+/* Washington, DC: part of the About chapter, shown for as long as the chapter is. Its place is set in CSS, between the
+   words and the suit, so it never waits on the astronaut or on a hover. Leaving About also clears the visor. */
 function placeAstro() {
-  const a = seg.id === 'about' && world?.astroScreen ? world.astroScreen() : null;
-  if (!a || a.behind) {
-    aBox = null; aHit.style.setProperty('--ax', '-999px');
-    if (seg.id !== 'about') { if (dcOn) { dcHold = false; setDc(false); } if (vizLock >= 0 || vizHover >= 0) { vizLock = vizHover = -1; vizApply(); } }
-    return;
-  }
-  // the suit's silhouette, roughly: from above the helmet to the waist, shoulder to shoulder
-  const s = a.s, x0 = Math.min(a.hx, a.cx) - .42 * s, x1 = Math.max(a.hx, a.cx) + .42 * s, y0 = a.hy - .26 * s, y1 = Math.min(innerHeight, a.cy + .45 * s);
-  aBox = { x: Math.max(0, x0), y: Math.max(0, y0), w: Math.min(innerWidth, x1) - Math.max(0, x0), h: y1 - Math.max(0, y0) };
-  aHit.style.setProperty('--ax', aBox.x.toFixed(1) + 'px'); aHit.style.setProperty('--ay', aBox.y.toFixed(1) + 'px');
-  aHit.style.setProperty('--aw', aBox.w.toFixed(1) + 'px'); aHit.style.setProperty('--ah', aBox.h.toFixed(1) + 'px');
-  // the photograph goes beside the suit, on whichever side has room, never over the words
-  const pad = Math.max(16, innerWidth * .03);
-  if (innerWidth < 720) {
-    const w = Math.min(150, innerWidth * .38);
-    dc.style.setProperty('--dw', w + 'px'); dc.style.setProperty('--dx', (innerWidth - pad - w).toFixed(1) + 'px'); dc.style.setProperty('--dy', '112px');
-    return;
-  }
-  const w = clamp(innerWidth * .14, 170, 250), hgt = w * 1013 / 760 + 26, gap = Math.max(28, s * .12);
-  const textR = ($('.l-p-about')?.getBoundingClientRect().right || 0) + 24;
-  let x = aBox.x + aBox.w + gap;
-  if (x + w > innerWidth - pad) x = Math.max(textR, aBox.x - gap - w);
-  const y = clamp(a.hy - .1 * s, 96, innerHeight - hgt - pad);
-  dc.style.setProperty('--dw', w.toFixed(1) + 'px'); dc.style.setProperty('--dx', x.toFixed(1) + 'px'); dc.style.setProperty('--dy', y.toFixed(1) + 'px');
+  if (seg.id !== 'about' && (vizLock >= 0 || vizHover >= 0)) { vizLock = vizHover = -1; vizApply(); }
 }
 
 /* ------------------------------------------------------------ start */

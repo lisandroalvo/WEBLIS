@@ -3,15 +3,15 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=314';
-import { COMPOSITIONS } from './compositions.js?v=314';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=314';
-import { createField } from './field.js?v=314';
-import { createDust } from './dust.js?v=314';
-import { createPebbles } from './pebbles.js?v=314';
-import { createEarth } from './earth.js?v=314';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=314';
-import { createBloom } from './deep.js?v=314';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=320';
+import { COMPOSITIONS } from './compositions.js?v=320';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=320';
+import { createField } from './field.js?v=320';
+import { createDust } from './dust.js?v=320';
+import { createPebbles } from './pebbles.js?v=320';
+import { createEarth } from './earth.js?v=320';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=320';
+import { createBloom } from './deep.js?v=320';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -294,6 +294,9 @@ void main(){
 }`;
 const BLEND_FS = `precision highp float; varying vec2 vUv; uniform sampler2D tPrev, tCur; uniform float uW;
 void main(){ vec4 c = texture2D(tCur, vUv); gl_FragColor = uW >= 1. ? c : mix(texture2D(tPrev, vUv), c, uW); }`;
+// the two sides of a handover between worlds, each finished (exposure, glare, speed), dissolved by the flight's progress
+const MIX_FS = `precision highp float; varying vec2 vUv; uniform sampler2D tA, tB; uniform float uW;
+void main(){ gl_FragColor = mix(texture2D(tA, vUv), texture2D(tB, vUv), uW); }`;
 
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 const smooth = (k) => k * k * k * (k * (k * 6 - 15) + 10);
@@ -511,7 +514,7 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'deep') {
-        const { createDeep } = await import('./deep.js?v=314');
+        const { createDeep } = await import('./deep.js?v=320');
         places.deep = await createDeep({ renderer, narrow, texDecoded, fetchBin });
         places.deep.S.sunAxis = sunDir.clone();
         // the glow pass is first needed mid-flight; its targets and shaders are made in a quiet moment beforehand
@@ -524,7 +527,7 @@ export async function createWorld(canvas, opts = {}) {
         return places.deep;
       }
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=314');
+        const { createAstronaut } = await import('./astronaut.js?v=320');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -535,7 +538,7 @@ export async function createWorld(canvas, opts = {}) {
         await warm(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=314');
+      const mod = await import('./station.js?v=320');
       // the metals are sampled inside a custom shader, out of reach of texturesOf: they are warmed here directly
       if (!places.metals) { places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex)); warmTextures(Object.values(places.metals).flatMap((m) => Object.values(m))); }
       if (name === 'station') {
@@ -743,6 +746,12 @@ export async function createWorld(canvas, opts = {}) {
   const tA = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() }, tB = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
   const DEEP = { trusted: 'sun', reviews: 'galaxy', education: 'orbit', channel: 'nebula' };
   const DEEP_FLIGHT = { toTrusted: ['earth', 'sun'], toReviews: ['sun', 'galaxy'], toEducation: ['galaxy', 'orbit'], toChannel: ['orbit', 'nebula'], toLab: ['nebula', 'lab'] };
+  /* where each flight changes worlds (eased progress), and the span either side over which the two are dissolved. Each side
+     keeps to its own half: the one leaving holds its last frame as the next arrives, and the reverse going back. The
+     dissolve follows the flight's progress, not time, so a visitor who stops in it sees the same frame either way. */
+  const HANDOVER = { toTrusted: .42, toReviews: .5, toEducation: .5, toChannel: .5, toLab: .45 }, HW = .05;
+  let eSide = 0, eH = .5;
+  const fe = (u) => { const e = flight(u); return eSide < 0 ? Math.min(e, eH - 1e-4) : eSide > 0 ? Math.max(e, eH + 1e-4) : e; };
   const deepCtx = () => { const Wc = innerWidth, Hc = innerHeight, a = Wc / Hc; return { W: Wc, H: Hc, fov: a < 1 ? 40 * (1 + .75 * (1 - a)) : 40, look2: st.look2, still }; };
   let deepPointer = null, bloom = null;
   function placeCamera(t) {
@@ -773,7 +782,9 @@ export async function createWorld(canvas, opts = {}) {
         const pts = [tA.pos, Fw(new THREE.Vector3(30, 18, 205)), Fw(new THREE.Vector3(-18, 2, -40)), Fw(new THREE.Vector3(12, -14, -330)), tB.pos];
         // leaving the field the camera turns to the planet, then finds the speck of the astronaut against it
         const tg = [tA.tgt, Fw(new THREE.Vector3(0, 0, -40)), A0.clone().lerp(F, .5).addScaledVector(planetW, 2600), A0.clone().addScaledVector(planetW, 900), tB.tgt];
-        A.pos.copy(pushOut(curve(pts, e))); A.tgt.copy(curve(tg, e));
+        // the turn and the travel settle as the flight arrives, so the heading does not stop dead where the approach takes over
+        const eT = e + (1 - (1 - e) * (1 - e) - e) * sstep(.4, 1, e);
+        A.pos.copy(pushOut(curve(pts, e + (eT - e) * .8))); A.tgt.copy(curve(tg, eT));
         view.fov = C.fov + 4 * Math.sin(Math.PI * e) ** 2;
         break;
       }
@@ -794,7 +805,7 @@ export async function createWorld(canvas, opts = {}) {
         // out of the planet's view and into the Sun's light: the head turns to the Sun and the glare takes the frame;
         // deep space takes the flight on from there (deep.js)
         earthPose(1, tA); const fov0 = view.fov;
-        const e = flight(u), a = Math.min(1, e / .42);
+        const e = fe(u), a = Math.min(1, e / .42);
         const d0 = tA.tgt.clone().sub(tA.pos).normalize(), d = d0.clone().lerp(sunDir, sstep(0, .85, a)).normalize();
         A.pos.copy(tA.pos).addScaledVector(d, 60 * Math.pow(a, 2.5)).addScaledVector(eUp, 2 * a);
         A.tgt.copy(A.pos).addScaledVector(d, 100);
@@ -803,16 +814,16 @@ export async function createWorld(canvas, opts = {}) {
         break;
       }
       case 'trusted': reachPose('trusted', u, A); break;
-      case 'toReviews': reachFlight('trusted', 'reviews', flight(u), A); break;
+      case 'toReviews': reachFlight('trusted', 'reviews', fe(u), A); break;
       case 'reviews': reachPose('reviews', u, A); break;
-      case 'toEducation': reachFlight('reviews', 'education', flight(u), A); break;
+      case 'toEducation': reachFlight('reviews', 'education', fe(u), A); break;
       case 'education': reachPose('education', u, A); break;
-      case 'toChannel': reachFlight('education', 'channel', flight(u), A); break;
+      case 'toChannel': reachFlight('education', 'channel', fe(u), A); break;
       case 'channel': reachPose('channel', u, A); break;
       case 'toLab': {
         // out of the nebula's light (deep.js) and home: the station comes up out of the glare and the camera settles by it
         labPose(0, tB);
-        const e = flight(u), b = Math.max(0, (e - .45) / .55), eb = 1 - Math.pow(1 - b, 2.2);
+        const e = fe(u), b = Math.max(0, (e - .45) / .55), eb = 1 - Math.pow(1 - b, 2.2);
         // in along the line the station is seen from at rest, from far out, settling at its place
         const back = tB.pos.clone().sub(tB.tgt).normalize(), side = new THREE.Vector3().crossVectors(back, up).normalize();
         const pts = [tB.pos.clone().addScaledVector(back, 900).addScaledVector(up, 160).addScaledVector(side, 120), tB.pos.clone().addScaledVector(back, 220).addScaledVector(up, 34).addScaledVector(side, 30), tB.pos.clone().addScaledVector(back, 50).addScaledVector(up, 6), tB.pos];
@@ -877,7 +888,7 @@ export async function createWorld(canvas, opts = {}) {
     const Dp = places.deep; view.flying = !!DEEP_FLIGHT[seg.id];
     if (Dp) {
       const w = DEEP[seg.id] || null;
-      if (DEEP_FLIGHT[seg.id]) { const fw = Dp.flight(seg.id, flight(u), deepCtx(), A, view); if (fw) view.deep = fw; }
+      if (DEEP_FLIGHT[seg.id]) { const fw = Dp.flight(seg.id, fe(u), deepCtx(), A, view); if (fw) view.deep = fw; }
       else if (w && Dp.ready(w)) { Dp.pose(w, u, deepCtx(), A, view); view.deep = w; }
     }
     if (camera.fov !== view.fov || camera.near !== view.near || camera.far !== view.far) { camera.fov = camera.aspect < 1 ? view.fov * (1 + .75 * (1 - camera.aspect)) : view.fov; camera.near = view.near; camera.far = view.far; camera.updateProjectionMatrix(); }
@@ -904,6 +915,16 @@ export async function createWorld(canvas, opts = {}) {
   const compMat = new THREE.ShaderMaterial({ vertexShader: COMPOSITE_VS, fragmentShader: COMPOSITE_FS, uniforms: U, depthTest: false, depthWrite: false });
   const blendScene = new THREE.Scene(), compScene = new THREE.Scene();
   blendScene.add(new THREE.Mesh(quad, blendMat)); compScene.add(new THREE.Mesh(quad, compMat));
+  const mixMat = new THREE.ShaderMaterial({ vertexShader: COMPOSITE_VS, fragmentShader: MIX_FS, uniforms: { tA: { value: null }, tB: { value: null }, uW: { value: 0 } }, depthTest: false, depthWrite: false });
+  const mixScene = new THREE.Scene(); mixScene.add(new THREE.Mesh(quad, mixMat));
+  let sides = null;                                            // made the first time a handover is drawn
+  function handover() {
+    if (!places.deep || still) return null;
+    const { seg, u } = locate(st.j), h = HANDOVER[seg.id];
+    if (h == null) return null;
+    const e = flight(u);
+    return Math.abs(e - h) < HW ? { h, w: sstep(h - HW, h + HW, e) } : null;
+  }
 
   let n = 0, cur = 0, live = true, dirty = true, shadowDirty = true;
   function resize() {
@@ -911,7 +932,7 @@ export async function createWorld(canvas, opts = {}) {
     const dpr = Math.min(devicePixelRatio || 1, narrow ? 2 : 1.5) * (opts.scale || 1) * quality;
     W = Math.max(2, Math.round(r.width * dpr)); H = Math.max(2, Math.round(r.height * dpr));
     renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-    msaa.setSize(W, H); acc.forEach((a) => a.setSize(W, H));
+    msaa.setSize(W, H); acc.forEach((a) => a.setSize(W, H)); sides?.forEach((a) => a.setSize(W, H));
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
     field.layout(W / H);
@@ -953,7 +974,7 @@ export async function createWorld(canvas, opts = {}) {
     if (view.deep && view.bloom > 0) { (bloom ||= createBloom(renderer)).render(acc[cur].texture, W, H, view.bloomT); U.tBloom.value = bloom.texture(); U.uBloom.value = view.bloom; }
     else U.uBloom.value = 0;
   }
-  function composite(t) {
+  function composite(t, target = null) {
     U.uTime.value = t;
     U.tScene.value = acc[cur].texture;
     U.uCam.value.copy(camera.position);
@@ -967,7 +988,7 @@ export async function createWorld(canvas, opts = {}) {
     if (still) view.warp = 0;
     if (view.warp > 0) { if (view.warpSun) U.uWarp.value.set(U.uSunUv.value.x, U.uSunUv.value.y, view.warp, 0); else U.uWarp.value.set(view.warpC.x, view.warpC.y, view.warp, 0); } else U.uWarp.value.z = 0;
     U.uExposure.value = view.exposure; U.uGlare.value = still ? 0 : view.glare || 0; U.uSat.value = view.sat; U.uGround.value = view.ground; U.uNear.value = camera.near; U.uFar.value = camera.far;
-    renderer.setRenderTarget(null); renderer.render(compScene, ortho);
+    renderer.setRenderTarget(target); renderer.render(compScene, ortho);
   }
 
   let last = 0;
@@ -1038,8 +1059,21 @@ export async function createWorld(canvas, opts = {}) {
     const animating = !still || sandMoved || dirty || st.k % 1 !== 0 || sAt !== 'plain';
     if (animating) live = true;
     const q = beginTimer();
-    if (dirty || live || n < ACCUM) { renderScene(t); dirty = false; }
-    composite(t);
+    const ho = handover();
+    if (ho) {
+      // both worlds, each finished on its own, dissolved into one frame
+      sides ||= [0, 1].map(() => new THREE.WebGLRenderTarget(W, H, { depthBuffer: false }));
+      live = true; n = 0; eH = ho.h;
+      eSide = -1; renderScene(t); composite(t, sides[0]);
+      eSide = 1; renderScene(t); composite(t, sides[1]);
+      eSide = 0;
+      mixMat.uniforms.tA.value = sides[0].texture; mixMat.uniforms.tB.value = sides[1].texture; mixMat.uniforms.uW.value = ho.w;
+      renderer.setRenderTarget(null); renderer.render(mixScene, ortho);
+      dirty = true;
+    } else {
+      if (dirty || live || n < ACCUM) { renderScene(t); dirty = false; }
+      composite(t);
+    }
     endTimer(q);
   }
 
@@ -1102,6 +1136,19 @@ export async function createWorld(canvas, opts = {}) {
     renderer, camera, scene, state: st, comp: C, uniforms: U, terrain: T, sand, pebbles, dust, field, timing,
     resize, frame, groundAt, bodiesAt, bodyScreen, torqueFor, rayAt, ensure, places,
     deepView: () => view.deep,
+    /** whether a flight's two worlds are both built: until they are, the journey waits at the flight's start, so a flight
+        always looks the same and never changes course when its destination arrives halfway */
+    flightReady(id) {
+      const ends = DEEP_FLIGHT[id]; if (!ends) return true;
+      return ends.every((w) => w === 'earth' || (w === 'lab' ? !!places.station : !!places.deep?.ready(w)));
+    },
+    /** resolves once what the journey shows at j in deep space is built (for a cut straight to a chapter) */
+    async deepFor(j) {
+      const { seg } = locate(j), ws = (DEEP[seg.id] ? [DEEP[seg.id]] : DEEP_FLIGHT[seg.id] || []).filter((w) => w !== 'earth' && w !== 'lab');
+      if (!ws.length) return;
+      const D = places.deep || await ensure('deep');
+      await Promise.all(ws.map((w) => D.ensure(w)));
+    },
     /** where the visitor is on the journey: the segment and how far through it */
     phase: () => view.phase,
     /** the colour a project's body opens with */

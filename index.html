@@ -17,7 +17,7 @@
 <script>/* arriving at a chapter other than the surface: don't paint the surface's poster first */try{var h=location.hash.slice(1);if(/^(work|about|earth|trusted|reviews|education|channel|lab|contact)$/.test(h)&&!/nogl/.test(location.search)&&!sessionStorage.getItem('bti:nogl'))document.documentElement.classList.add('l-deep-arrive')}catch(e){}</script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
 <link rel="modulepreload" href="assets/vendor/three/three.module.min.js">
-<link rel="stylesheet" href="assets/lunar/home.css?v=314">
+<link rel="stylesheet" href="assets/lunar/home.css?v=320">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 </head>
 <body>
@@ -117,11 +117,9 @@
       <div class="l-viz" role="group" aria-label="Show in the visor"><button class="l-tag" type="button" data-viz="0" aria-pressed="false">UX/UI &amp; design systems</button><button class="l-tag" type="button" data-viz="1" aria-pressed="false">Web &amp; SaaS products</button><button class="l-tag" type="button" data-viz="2" aria-pressed="false">AI experiences</button><button class="l-viz-off" type="button" hidden>Clear the visor</button></div><p class="l-viz-say" aria-live="polite"></p>
       <p class="l-meta">CalArts · UI/UX &amp; Web Design, 2021 · Don Norman / IDF, 2022 · CoderHouse, 2022 · DaVinci Institute · Graphic Design, 2018</p>
     </div>
-    <button class="l-astro-hit" type="button" aria-expanded="false" aria-controls="l-dc"><span class="l-vh">Photograph: Lisandro in Washington, DC</span></button>
-    <figure class="l-dc" id="l-dc" aria-hidden="true"><span class="l-dc-img"><img src="assets/lunar/photos/washington.webp" width="760" height="1013" loading="lazy" decoding="async" alt="Lisandro Alvo standing on the steps of the United States Supreme Court in Washington, DC"></span><figcaption>Washington, DC</figcaption></figure>
+    <figure class="l-dc" id="l-dc"><span class="l-dc-img"><img src="assets/lunar/photos/washington.webp" width="760" height="1013" decoding="async" alt="Lisandro Alvo standing on the steps of the United States Supreme Court in Washington, DC"></span><figcaption>Washington, DC</figcaption></figure>
     <ul class="l-hints" data-for="about" aria-hidden="true">
       <li><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 12h16M15 7l5 5-5 5" fill="none" stroke="currentColor"/></svg>Move to catch the light</li>
-      <li><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Hover the astronaut</li>
     </ul>
   </section>
   <div class="l-gap" data-seg="toEarth" aria-hidden="true"></div>
@@ -393,7 +391,7 @@
 
 <p class="l-status l-vh" aria-live="polite"></p>
 <noscript><style>.l-world,.l-gap,.l-hints,.l-cue,.l-rail,.l-skip,.l-label,.l-arrive{display:none!important}.l-panel,.l-index{opacity:1!important;visibility:visible!important;pointer-events:auto!important;position:relative!important;transform:none!important}</style></noscript>
-<script src="assets/company-locations.js?v=314"></script>
-<script type="module" src="assets/lunar/home.js?v=314"></script>
+<script src="assets/company-locations.js?v=320"></script>
+<script type="module" src="assets/lunar/home.js?v=320"></script>
 </body>
 </html>

@@ -3,8 +3,8 @@
 // layers of gas drifting in front at their own pace and its stars set out in the space between. In the foreground a
 // small observatory turns, and projects three screens: the three videos on the channel.
 import * as THREE from 'three';
-import { NOISE, galToWorld } from './deep.js?v=314';
-import { createObservatory } from './deep-observatory.js?v=314';
+import { NOISE, galToWorld } from './deep.js?v=320';
+import { createObservatory } from './deep-observatory.js?v=320';
 
 const DIR = new URL('./deep/', import.meta.url).href;
 export const N0 = new THREE.Vector3(-900000, 140000, 2600000);
@@ -13,9 +13,10 @@ const rnd = ((s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646)(915
 
 const REL_VS = `
 uniform sampler2D tDepth; uniform float uRelief; uniform vec3 uPtr; uniform float uT;
-varying vec2 vUv; varying float vD; varying vec3 vW;
+varying vec2 vUv; varying float vD; varying vec3 vW; varying float vFar;
 void main(){
   vUv = uv;
+  vFar = smoothstep(11000., 21000., length(cameraPosition - modelMatrix[3].xyz));   // 0 at rest, 1 from far off in a flight
   float d = texture2D(tDepth, uv).r;
   vD = d;
   vec3 p = position; p.z += (d - .35) * uRelief;
@@ -25,7 +26,7 @@ void main(){
 const REL_FS = `
 precision highp float;
 uniform sampler2D tNeb; uniform float uGain, uT; uniform vec3 uPtr; uniform vec2 uRes; uniform vec4 uSpill;
-varying vec2 vUv; varying float vD; varying vec3 vW;
+varying vec2 vUv; varying float vD; varying vec3 vW; varying float vFar;
 ${NOISE}
 void main(){
   vec2 uv = vUv;
@@ -40,14 +41,16 @@ void main(){
   // the screen in focus throws its light back onto the gas round it: cool, soft, wide
   vec2 ds = s - uSpill.xy; ds.x *= uRes.x / uRes.y;
   c += c * vec3(.5, .75, 1.3) * uSpill.z * 1.1 * exp(-dot(ds, ds) * 3.5) + vec3(.02, .035, .07) * uSpill.z * exp(-dot(ds, ds) * 9.);
-  // edges of the picture fade into the real sky
-  float e = smoothstep(0., .08, uv.x) * smoothstep(1., .92, uv.x) * smoothstep(0., .1, uv.y) * smoothstep(1., .9, uv.y);
+  // edges of the picture fade into the real sky; seen from far off in a flight, over a wider and ragged margin, so the
+  // picture reads as a cloud and not as a rectangle (at rest the margin is as it always was)
+  vec2 ew = vec2(.08, .1) + vec2(.24, .26) * vFar * (.55 + .9 * nz(uv * 2.1 + 3.7).a);
+  float e = smoothstep(0., ew.x, uv.x) * smoothstep(1., 1. - ew.x, uv.x) * smoothstep(0., ew.y, uv.y) * smoothstep(1., 1. - ew.y, uv.y);
   gl_FragColor = vec4(c * uGain * e, e);
 }`;
 const GAS_FS = `
 precision highp float;
 uniform sampler2D tNeb, tDepth; uniform float uGain, uT, uSeed, uLo, uHi; uniform vec3 uPtr; uniform vec2 uRes;
-varying vec2 vUv;
+varying vec2 vUv; varying float vFar;
 ${NOISE}
 void main(){
   vec2 uv = vUv;
@@ -59,7 +62,8 @@ void main(){
   float r2 = dot(dd, dd);
   sheet *= 1. - uPtr.z * .7 * exp(-r2 * 30.);           // the pointer clears a hole in the nearest gas
   sheet += uPtr.z * .25 * exp(-(sqrt(r2) - .18) * (sqrt(r2) - .18) * 400.) * n;
-  float e = smoothstep(0., .1, uv.x) * smoothstep(1., .9, uv.x) * smoothstep(0., .12, uv.y) * smoothstep(1., .88, uv.y);
+  vec2 ew = vec2(.1, .12) + vec2(.24, .26) * vFar * (.55 + .9 * n);
+  float e = smoothstep(0., ew.x, uv.x) * smoothstep(1., 1. - ew.x, uv.x) * smoothstep(0., ew.y, uv.y) * smoothstep(1., 1. - ew.y, uv.y);
   gl_FragColor = vec4(c * sheet * uGain * e, 1.);
 }`;
 const STAR_VS = `
@@ -139,9 +143,9 @@ export async function createNebula(S) {
   relief.position.copy(at(-600, 900, D)); relief.quaternion.copy(q); relief.frustumCulled = false; relief.renderOrder = 1; group.add(relief);
 
   /* gas in front: three sheets at their own depths, drifting and parting round the pointer */
-  const PLAIN_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.); }`;
+  const PLAIN_VS = `uniform float uD; varying vec2 vUv; varying float vFar; void main(){ vUv = uv; vFar = smoothstep(1.22, 2.3, length(cameraPosition - modelMatrix[3].xyz) / uD); gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.); }`;
   const sheets = [[6400, .55, .3, .7, .22], [4200, .4, .45, .85, .28], [2600, .28, .55, 1., .3]].map(([d, sc, lo, hi, g], i) => {
-    const U = { tNoise: { value: S.noise }, tNeb: { value: tNeb }, tDepth: { value: tDepth }, uGain: { value: g }, uT: { value: 0 }, uSeed: { value: i * 3.7 }, uLo: { value: lo }, uHi: { value: hi }, uPtr: { value: new THREE.Vector3() }, uRes: relU.uRes };
+    const U = { tNoise: { value: S.noise }, tNeb: { value: tNeb }, tDepth: { value: tDepth }, uGain: { value: g }, uT: { value: 0 }, uSeed: { value: i * 3.7 }, uD: { value: d }, uLo: { value: lo }, uHi: { value: hi }, uPtr: { value: new THREE.Vector3() }, uRes: relU.uRes };
     const m = new THREE.Mesh(new THREE.PlaneGeometry(RW * d / D * 1.05, RH * d / D * 1.05), new THREE.ShaderMaterial({ vertexShader: PLAIN_VS, fragmentShader: GAS_FS, uniforms: U, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
     m.position.copy(at(-600 * d / D, 900 * d / D, d)); m.quaternion.copy(q); m.frustumCulled = false; m.renderOrder = 2 + i; group.add(m);
     return U;
