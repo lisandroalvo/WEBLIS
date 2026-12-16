@@ -3,7 +3,7 @@
 // the Apennine mountains and Archimedes, one for each course, in the order they were taken. The sun stands seven
 // degrees above the horizon, so every crater rim and mountain throws a long shadow, raymarched over the real heights.
 import * as THREE from 'three';
-import { NOISE } from './deep.js?v=309';
+import { NOISE } from './deep.js?v=314';
 
 const DIR = new URL('./deep/', import.meta.url).href;
 export const MOON_R = 1737.4;
@@ -81,6 +81,14 @@ uniform float uAlt;
 ${NOISE}
 ${CRATERS}
 float H(vec2 t){ return texture2D(tH, t).r; }
+// the heights for the shadows, as a smooth cubic B-spline (four bilinear taps): a texel here is ~1.8 km, and with the
+// sun 7 degrees up the bilinear surface's facets cast straight-edged black shadows the size of a hill
+float Hs(vec2 t){
+  vec2 p = t * uTex - .5, i = floor(p), f = p - i, f2 = f * f, f3 = f2 * f;
+  vec2 w0 = (-f3 + 3. * f2 - 3. * f + 1.) / 6., w1 = (3. * f3 - 6. * f2 + 4.) / 6., w2 = (-3. * f3 + 3. * f2 + 3. * f + 1.) / 6., w3 = f3 / 6.;
+  vec2 g0 = w0 + w1, g1 = w2 + w3, c0 = (i - .5 + w1 / g0) / uTex, c1 = (i + 1.5 + w3 / g1) / uTex;
+  return g0.y * (g0.x * H(c0) + g1.x * H(vec2(c1.x, c0.y))) + g1.y * (g0.x * H(vec2(c0.x, c1.y)) + g1.x * H(c1));
+}
 void main(){
   float lat = mix(uBox.z, uBox.w, vT.y) * ${D2R}, lon = mix(uBox.x, uBox.y, vT.x) * ${D2R};
   vec3 up = vL, east = normalize(vec3(cos(lon), 0., -sin(lon))), north = cross(up, east);
@@ -111,13 +119,13 @@ void main(){
   float tanE = se / max(length(vec2(dot(sl, east), dot(sl, north))), 1e-3);
   float vis = 1.;
   float stepKm = .7;
-  float dist = 0.;
+  float dist = 0., hs = Hs(vT);
   for (int i = 0; i < 40; i++) {
     if (float(i) >= 18. + 22. * uQ) break;
     float s = stepKm * (1. + float(i) * .22); dist += s;
     vec2 tq = vT + normalize(sdir * vec2(kx, ky)) * dist * vec2(1. / (kx * uTex.x), 1. / (ky * uTex.y));
-    float rayH = h + dist * tanE - dist * dist / (2. * uR);
-    float d = rayH - H(tq);
+    float rayH = hs + dist * tanE - dist * dist / (2. * uR);
+    float d = rayH - (i < 10 ? Hs(tq) : H(tq));          // smooth where the facets would show; far off, one tap is enough
     vis = min(vis, clamp(d / (dist * .035) + .5, 0., 1.));
     if (vis <= 0.) break;
   }
@@ -164,9 +172,17 @@ const GLOBE_VS = `varying vec3 vL, vW; void main(){ vL = normalize(position); ve
 // the whole Moon: albedo and slopes from the same LRO data as the terrain (baked at the same relief), cast shadows over
 // the global heights, and the same craters below them, so from afar to close by it is one surface
 const GLOBE_FS = `
-precision highp float; varying vec3 vL, vW; uniform sampler2D tG, tGH; uniform vec3 uSunL; uniform vec4 uBox; uniform float uR, uQ, uGW;
+precision highp float; varying vec3 vL, vW; uniform sampler2D tG, tGH; uniform vec3 uSunL; uniform vec4 uBox; uniform float uR, uQ, uGW; uniform vec2 uGT;
 ${CRATERS}
 float HG(vec2 uv){ return mix(-25., 27., texture2D(tGH, uv).r); }
+// for the shadows, the same heights as a smooth cubic B-spline: they come in 8-bit steps of ~200 m, and under a sun
+// 7 degrees up each step's edge would throw a hard terrace of shadow
+float HGs(vec2 t){
+  vec2 p = t * uGT - .5, i = floor(p), f = p - i, f2 = f * f, f3 = f2 * f;
+  vec2 w0 = (-f3 + 3. * f2 - 3. * f + 1.) / 6., w1 = (3. * f3 - 6. * f2 + 4.) / 6., w2 = (-3. * f3 + 3. * f2 + 3. * f + 1.) / 6., w3 = f3 / 6.;
+  vec2 g0 = w0 + w1, g1 = w2 + w3, c0 = (i - .5 + w1 / g0) / uGT, c1 = (i + 1.5 + w3 / g1) / uGT;
+  return g0.y * (g0.x * HG(c0) + g1.x * HG(vec2(c1.x, c0.y))) + g1.y * (g0.x * HG(vec2(c0.x, c1.y)) + g1.x * HG(c1));
+}
 void main(){
   vec3 d = normalize(vL);
   float lat = asin(d.y), lon = atan(d.x, d.z);
@@ -185,11 +201,11 @@ void main(){
   float vis = 1.;
   if (se > -.05 && se < .6) {
     vec2 sd = normalize(vec2(dot(sl, east), dot(sl, north))), tanE = vec2(se / max(sh, 1e-3));
-    float h0 = HG(uv), dist = 0., cl = max(cos(lat), .05);
+    float h0 = HGs(uv), dist = 0., cl = max(cos(lat), .05);
     for (int i = 0; i < 22; i++) {
       dist += 1.6 * (1. + float(i) * .3);
       vec2 tq = uv + vec2(sd.x / (6.2831853 * uR * cl), sd.y / (3.1415927 * uR)) * dist;
-      float dd = h0 + dist * tanE.x - dist * dist / (2. * uR) - HG(tq);
+      float dd = h0 + dist * tanE.x - dist * dist / (2. * uR) - HGs(tq);
       vis = min(vis, clamp(dd / (dist * .035) + .5, 0., 1.));
     }
   }
@@ -231,7 +247,7 @@ export async function createOrbit(S) {
   const terU = { tNoise: { value: S.noise }, tH: { value: tH }, tAlb: { value: tAlb }, uBox: { value: new THREE.Vector4(LON0, LON1, LAT0, LAT1) }, uTex: { value: new THREE.Vector2(TW, TH) }, uR: { value: R }, uT: { value: 0 }, uQ: { value: S.narrow ? 0 : 1 }, uSunL: { value: sunL }, uMarks: { value: marks }, uDet: { value: 1 }, uOn: { value: [0, 0, 0, 0] }, uCur: { value: new THREE.Vector4() }, uAlt: { value: 50 }, uE0: { value: new THREE.Vector3() }, uN0: { value: new THREE.Vector3() }, uC0: { value: new THREE.Vector3() } };
   const terrain = new THREE.Mesh(tg, new THREE.ShaderMaterial({ vertexShader: TER_VS, fragmentShader: TER_FS, uniforms: terU, extensions: { derivatives: true } }));
   terrain.frustumCulled = false; group.add(terrain);
-  const globeU = { tG: { value: tGA }, tGH: { value: tGH }, uSunL: { value: sunL }, uBox: terU.uBox, uR: { value: R }, uQ: terU.uQ, uE0: terU.uE0, uN0: terU.uN0, uC0: terU.uC0 };
+  const globeU = { tG: { value: tGA }, tGH: { value: tGH }, uSunL: { value: sunL }, uBox: terU.uBox, uR: { value: R }, uQ: terU.uQ, uE0: terU.uE0, uN0: terU.uN0, uC0: terU.uC0, uGT: { value: new THREE.Vector2(tGH.image?.width || 2048, tGH.image?.height || 1024) } };
   const globe = new THREE.Mesh(new THREE.SphereGeometry(R - 2, 256, 128), new THREE.ShaderMaterial({ vertexShader: GLOBE_VS, fragmentShader: GLOBE_FS, uniforms: globeU, extensions: { derivatives: true } }));
   // the sharper map follows once the region is up: the descent starts with the 2k, the 4k takes over when it arrives
   // its upload is a heavy moment, so it waits until no flight is under way (or the Moon is out of sight) and is idle

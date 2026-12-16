@@ -1,7 +1,8 @@
 /* The original soundtrack. One player for the whole site, separate from the interface sounds (audio.js).
 
-   - On by default: nothing is downloaded or played until the visitor's first click, tap or key (browsers allow no
-     sound before one); a visitor who turns the music off is never overridden.
+   - On by default. Where the browser already allows sound it starts at once; otherwise at the visitor's first click,
+     tap or key anywhere (until then it is waiting, not off, and nothing is downloaded). A visitor who turns the
+     music off is never overridden.
    - The choice and the volume persist (localStorage 'bti:music', 'bti:music-vol'); the place in the track carries
      over between the homepage and the case studies (sessionStorage 'bti:music-pos').
    - Streamed from one AAC file; the loop is a 4 s crossfade between two players, all fades in Web Audio (the only
@@ -35,7 +36,9 @@ async function start() {
   if (playing || !build()) return;
   playing = true; emit();
   try {
-    if (ctx.state !== 'running') await ctx.resume();
+    // a resume the browser does not allow yet can stay pending: give it a moment, then wait for a gesture instead
+    if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 400))]);
+    if (ctx.state !== 'running') throw new Error('not allowed yet');
     const P = players[cur], t = ctx.currentTime;
     if (P.el.paused) {
       if (!P.el.currentTime) { const r = resumeAt(); if (r) { if (P.el.readyState >= 1) P.el.currentTime = r; else P.el.addEventListener('loadedmetadata', () => { P.el.currentTime = r; }, { once: true }); } }
@@ -62,33 +65,42 @@ function loop() {
   B.el.play().catch(() => {});
   setTimeout(() => { A.el.pause(); A.el.currentTime = 0; cur = 1 - cur; xfading = false; }, XF * 1000 + 200);
 }
-// a remembered "on" resumes at the visitor's first gesture (browsers allow no sound before one)
+// waiting for permission: the first valid gesture anywhere starts it (touchend for iOS; scrolling never counts)
+const GESTURES = ['pointerdown', 'pointerup', 'click', 'keydown', 'touchend'];
 function arm() {
-  if (armed) return; armed = true;
+  if (armed) return; armed = true; emit();
   const go = (e) => {
     if (e?.target?.closest?.('.l-mu')) return;           // a press on the music control itself decides for itself
-    ['pointerdown', 'keydown', 'touchend'].forEach((n) => removeEventListener(n, go, true)); armed = false;
-    if (store(KEY) !== 'off') { store(KEY, 'on'); start(); }
+    if (store(KEY) === 'off') { disarm(); return; }
+    if (!playing) start().then(() => { if (playing) disarm(); });
   };
-  ['pointerdown', 'keydown', 'touchend'].forEach((e) => addEventListener(e, go, true));
+  const disarm = () => { GESTURES.forEach((n) => removeEventListener(n, go, true)); armed = false; emit(); };
+  GESTURES.forEach((n) => addEventListener(n, go, true));
 }
 function setVol(v) {
   vol = Math.min(1, Math.max(0, v)); store(VOL, String(vol));
   if (ctx && playing) { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(level(), t, .08); }
 }
-function emit() { listeners.forEach((f) => f(playing)); }
+const wanted = () => store(KEY) !== 'off';
+function emit() { const w = !playing && wanted(); listeners.forEach((f) => f(playing, w)); }
 
 export const music = {
   get on() { return playing; },
   /** the visitor turns the music on or off; remembered */
-  set(on) { store(KEY, on ? 'on' : 'off'); on ? start() : stop(); },
+  set(on) { store(KEY, on ? 'on' : 'off'); if (on) start(); else { stop(); emit(); } },
+  /** playing → off; off → on; waiting for permission → start now (the press is the gesture) */
   toggle() { this.set(!playing); },
+  get waiting() { return !playing && wanted(); },
   /** the site's sound was allowed: the music comes with it, unless the visitor has turned the music off */
   consent() { if (store(KEY) !== 'off') { store(KEY, 'on'); start(); } },
-  onChange(f) { listeners.add(f); f(playing); },
+  onChange(f) { listeners.add(f); f(playing, !playing && wanted()); },
 };
 // on by default: the music begins with the visitor's first click, tap or key, unless they have turned it off
-if (store(KEY) !== 'off') arm();
+if (wanted()) {
+  // already allowed (a returning visitor's browser, or one that permits sound): begin; otherwise wait for a gesture
+  const allowed = navigator.getAutoplayPolicy?.('mediaelement') === 'allowed' || navigator.userActivation?.hasBeenActive;
+  if (allowed || (build() && ctx.state === 'running')) start(); else arm();   // start() falls back to waiting if the element is still refused
+}
 // read-only, for checking
 Object.defineProperty(window, '__music', { value: { get state() { return { playing, cur, xfading, gain: master?.gain.value ?? 0, ctx: ctx?.state, t: players.map((p) => +p.el.currentTime.toFixed(2)), paused: players.map((p) => p.el.paused), vol }; }, seek(x) { if (players[cur]) players[cur].el.currentTime = x; } } });
 
@@ -103,7 +115,7 @@ const CSS = `
 .l-mu.is-on .l-mu-eq i{animation:l-mu-b 1.1s ease-in-out infinite alternate}
 .l-mu.is-on .l-mu-eq i:nth-child(2){animation-duration:.8s;animation-delay:-.3s}.l-mu.is-on .l-mu-eq i:nth-child(3){animation-duration:1.4s;animation-delay:-.7s}.l-mu.is-on .l-mu-eq i:nth-child(4){animation-duration:.95s;animation-delay:-.2s}
 @keyframes l-mu-b{0%{transform:scaleY(.25)}100%{transform:scaleY(1)}}
-.l-mu:not(.is-on) .l-mu-eq::after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:1px;background:currentColor;transform:rotate(-38deg);opacity:.9}
+.l-mu:not(.is-on):not(.is-wait) .l-mu-eq::after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:1px;background:currentColor;transform:rotate(-38deg);opacity:.9}
 .l-mu-t{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase}
 .l-mu-more{width:16px;justify-content:center;font-size:12px;line-height:1}
 .l-mu-pop{position:absolute;right:-6px;top:calc(100% + 12px);z-index:60;width:248px;padding:16px 18px 14px;background:rgba(8,8,10,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(235,230,222,.12);color:#ece6dd;text-align:left;opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .35s,transform .35s,visibility 0s linear .35s}
@@ -137,10 +149,10 @@ export function mountMusic(before, play = () => {}) {
   before.before(w);
   const btn = w.querySelector('.l-mu-btn'), more = w.querySelector('.l-mu-more'), range = w.querySelector('input'), t = w.querySelector('.l-mu-t');
   range.value = Math.round(vol * 100);
-  music.onChange((on) => {
-    w.classList.toggle('is-on', on); btn.setAttribute('aria-pressed', String(on));
-    btn.setAttribute('aria-label', on ? 'Music on: original soundtrack by Lisandro Alvo' : 'Music off');
-    t.textContent = on ? 'Music' : 'Music off';
+  music.onChange((on, waiting) => {
+    w.classList.toggle('is-on', on); w.classList.toggle('is-wait', !!waiting); btn.setAttribute('aria-pressed', String(on || !!waiting));
+    btn.setAttribute('aria-label', on ? 'Music on: original soundtrack by Lisandro Alvo' : waiting ? 'Music on: starts with your first click, tap or key' : 'Music off');
+    t.textContent = on || waiting ? 'Music' : 'Music off';
   });
   btn.addEventListener('click', () => { const on = !music.on; play(on ? 'toggle-on' : 'toggle-off'); music.set(on); });
   const pop = w.querySelector('.l-mu-pop');

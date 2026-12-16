@@ -11,11 +11,11 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=309';
-import { music, mountMusic } from './music.js?v=309';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=309';
-import { createReach } from './reach.js?v=309';
-import { createDeepUI } from './deep-ui.js?v=309';
+import { sound } from './audio.js?v=314';
+import { music, mountMusic } from './music.js?v=314';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=314';
+import { createReach } from './reach.js?v=314';
+import { createDeepUI } from './deep-ui.js?v=314';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -31,7 +31,8 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 /* ------------------------------------------------------------ sound */
 const sBtn = $('.l-sound');
-sound.onChange((on) => { root.classList.toggle('l-sound-on', on); sBtn.setAttribute('aria-pressed', on); sBtn.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); });
+// the preference (on/off) and the state (playing, or waiting for the browser's first-gesture permission) are separate
+sound.onChange((on) => { root.classList.toggle('l-sound-on', on); root.classList.toggle('l-sound-wait', sound.waiting); sBtn.setAttribute('aria-pressed', on); sBtn.setAttribute('aria-label', !on ? 'Sound off' : sound.waiting ? 'Sound on: starts with your first click, tap or key' : 'Sound on'); });
 sBtn.addEventListener('click', () => sound.toggle());
 // the soundtrack: its own control beside the sound button; allowing the site's sound brings the music in too
 mountMusic(sBtn, (n) => sound.play(n, { x: innerWidth * .9 }));
@@ -63,7 +64,7 @@ function goPlain(why) {
 }
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=309');
+    const { createWorld } = await import('../env/world.js?v=314');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -407,10 +408,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=309'), import('./strata.js?v=309'),
+  import('./case-hero.js?v=314'), import('./strata.js?v=314'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=309' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=314' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -817,7 +818,7 @@ function setMeet(on, pinned = meetPinned) {
 }
 // the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
 let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=309').then((m) => {
+const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=314').then((m) => {
   holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
   if (holo) root.classList.add('l-holo');
   return holo;

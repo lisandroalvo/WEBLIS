@@ -1,5 +1,6 @@
 /* Sound for the lunar homepage. Synthesised live with Web Audio: no files.
-   Off until the visitor turns it on; the choice persists (localStorage 'bti:sound').
+   On by default; a visitor who turns it off stays off (localStorage 'bti:sound'). Browsers allow no sound before
+   a gesture, so until then the preference is on and the sound is waiting, not off.
 
    Vocabulary, kept deliberately small and quiet:
    - tap:     hover. A tiny glassy tick: a high sine that drops a few cents as it dies, ~25 ms, barely there
@@ -24,7 +25,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 
 class Sound {
   constructor() {
-    this.on = localStorage.getItem(KEY) === 'on';
+    this.on = (() => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } })();
     this.ctx = null; this.last = new Map(); this.voices = 0; this.fns = new Set(); this.mix = readMix(); this.cur = 1;
     addEventListener('storage', (e) => { if (e.key === MIX) this.setMix(readMix(), false); });
   }
@@ -34,7 +35,9 @@ class Sound {
     this.mix = { ...m }; if (save) localStorage.setItem(MIX, JSON.stringify(this.mix));
     if (this.amb) this.amb.trim.gain.setTargetAtTime(this.level('ambient'), this.ctx.currentTime, .2);
   }
-  get live() { return this.on && this.ctx && this.ctx.state === 'running'; }
+  get live() { return !!(this.on && this.ctx && this.ctx.state === 'running'); }
+  /** on, but the browser has not allowed sound yet (no gesture so far) */
+  get waiting() { return this.on && !this.live; }
   onChange(fn) { this.fns.add(fn); fn(this.on); return () => this.fns.delete(fn); }
   #emit() { this.fns.forEach((f) => f(this.on)); }
 
@@ -42,6 +45,7 @@ class Sound {
     if (this.ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     const c = this.ctx = new AC({ latencyHint: 'interactive' });
+    c.addEventListener('statechange', () => { if (c.state === 'running' && this.on) this.#start(); this.#emit(); });
     this.master = c.createGain(); this.master.gain.value = 0;
     const lim = c.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 4; lim.attack.value = .003; lim.release.value = .25;
     this.master.connect(lim).connect(c.destination);
@@ -64,35 +68,47 @@ class Sound {
     return b;
   }
 
-  async enable() {
+  enable() {
     this.#build(); if (!this.ctx) return;
-    this.on = true; localStorage.setItem(KEY, 'on');
-    if (this.ctx.state !== 'running') await this.ctx.resume();
+    this.on = true; try { localStorage.setItem(KEY, 'on'); } catch { /* private mode */ }
+    this.#emit();
+    if (this.ctx.state === 'running') this.#start(); else this.ctx.resume().catch(() => {});   // starts on 'statechange'
+  }
+  #start() {
+    if (this.started) return; this.started = true;
     const t = this.ctx.currentTime, g = this.master.gain;
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(1, t + .9);
     this.#ambient(); this.#emit();
     const p = this.placeName; this.placeName = undefined; if (p) this.place(p);
   }
   disable() {
-    this.on = false; localStorage.setItem(KEY, 'off'); this.#emit();
+    this.on = false; this.started = false; try { localStorage.setItem(KEY, 'off'); } catch { /* private mode */ } this.#emit();
     if (!this.ctx) return;
     const t = this.ctx.currentTime, g = this.master.gain;
     g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + .3);
     setTimeout(() => { if (!this.on && this.ctx) this.ctx.suspend(); }, 400);
   }
-  toggle() { return this.on ? this.disable() : this.enable(); }
+  toggle() { return this.on && this.live ? this.disable() : this.enable(); }   // a waiting sound is started, not turned off
   /* for the audition page: a running context without changing the visitor's preference */
   async audition() {
     this.#build(); if (this.ctx.state !== 'running') await this.ctx.resume();
     const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t); this.master.gain.setValueAtTime(1, t);
   }
   ambient(on) { if (on) { this.#ambient(); } else if (this.amb) { const t = this.ctx.currentTime; this.amb.out.gain.cancelScheduledValues(t); this.amb.out.gain.setTargetAtTime(0, t, .4); const a = this.amb; this.amb = null; setTimeout(() => a.out.disconnect(), 2500); } }
-  /* the stored preference needs one gesture before a browser lets audio start */
+  /* the preference is on but browsers allow no sound before a gesture: start where already allowed, otherwise at the
+     first valid one anywhere (click, tap, key; touchend for iOS, which does not count touchstart). Scrolling never counts. */
   arm() {
     if (!this.on) return;
-    const evs = ['pointerdown', 'keydown', 'touchstart'];
-    const go = () => { evs.forEach((e) => removeEventListener(e, go, true)); this.enable(); };
-    evs.forEach((e) => addEventListener(e, go, { capture: true, once: true }));
+    this.#build(); if (!this.ctx) return;
+    if (this.ctx.state === 'running') { this.#start(); return; }
+    if (this.armed) return; this.armed = true;
+    const evs = ['pointerdown', 'pointerup', 'click', 'keydown', 'touchend'];
+    const go = (e) => {
+      if (e.target?.closest?.('.l-sound, .lc-sound')) return;            // the sound button decides for itself
+      if (!this.on) return;
+      this.ctx.resume().then(() => { if (this.ctx.state === 'running') { evs.forEach((n) => removeEventListener(n, go, true)); this.armed = false; } }).catch(() => {});
+    };
+    evs.forEach((n) => addEventListener(n, go, true));
   }
 
   #ambient() {

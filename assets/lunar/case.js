@@ -5,10 +5,10 @@
    cross-document view transitions, that composition and the project's name carry across from the homepage.
    Images then reveal through masks as they are reached, with a little depth between layers. No 3D here: the
    world is unloaded while reading and rebuilt, at the same asteroid, on the way back. */
-import { sound } from './audio.js?v=309';
-import { music, mountMusic } from './music.js?v=309';
+import { sound } from './audio.js?v=314';
+import { music, mountMusic } from './music.js?v=314';
 
-import { PROJECTS, ACC, topHTML, heroHTML } from './case-hero.js?v=309';
+import { PROJECTS, ACC, topHTML, heroHTML } from './case-hero.js?v=314';
 const root = document.documentElement;
 const slug = location.pathname.split('/').pop().replace('-case-study.html', '');
 const P = PROJECTS[slug];
@@ -30,7 +30,7 @@ if (P) {
   const cv = document.createElement('canvas');
   cv.className = 'lc-strata'; cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
-  import('./strata.js?v=309').then(({ createStrata, seedOf }) => {
+  import('./strata.js?v=314').then(({ createStrata, seedOf }) => {
     rock = createStrata(cv, { acc: ACC[slug] || '#d9b48a', seed: seedOf(slug) });
     if (!rock) { cv.remove(); return; }
     root.classList.add('lc-rock');
@@ -59,7 +59,8 @@ top.innerHTML = topHTML();
 document.body.prepend(top);
 $$('body > header').forEach((h) => h.classList.add('lc-old-header'));
 const sBtn = $('.lc-sound', top);
-sound.onChange((on) => { root.classList.toggle('lc-sound-on', on); sBtn.setAttribute('aria-pressed', on); sBtn.setAttribute('aria-label', on ? 'Sound on' : 'Sound off'); });
+// the preference (on/off) and the state (playing, or waiting for the browser's first-gesture permission) are separate
+sound.onChange((on) => { root.classList.toggle('lc-sound-on', on); root.classList.toggle('lc-sound-wait', sound.waiting); sBtn.setAttribute('aria-pressed', on); sBtn.setAttribute('aria-label', !on ? 'Sound off' : sound.waiting ? 'Sound on: starts with your first click, tap or key' : 'Sound on'); });
 sBtn.addEventListener('click', () => sound.toggle());
 // the soundtrack: its own control beside the sound button; allowing the site's sound brings the music in too
 mountMusic(sBtn, (n) => sound.play(n, { x: innerWidth * .9 }));

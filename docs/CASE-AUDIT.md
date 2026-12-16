@@ -98,3 +98,45 @@ Re-authorise the remote Figma connection (`/mcp`, plugin figma) and send me the 
 - **Microsoft Edge**: not tested. It uses the same engine as Chrome, so results are expected to match.
 - **Low-power hardware:** the adaptive path was exercised by WebKit's slower rendering, not on a genuinely weak machine.
 - **Headless runs** (Firefox, WebKit) show occasional single frames of 250–420 ms during flights. Headless rendering differs from a real window, so these are indicative only.
+
+# Round 4: audio defaults and visual continuity (preview only)
+
+Checkpoint before this round: `checkpoint/pre-audio-continuity` (194188d).
+
+## Audio
+| Area | Before | After | Verified |
+|---|---|---|---|
+| Defaults | Interface sounds were off until a visitor turned them on; the soundtrack waited for the music button | Both are **on by default**. Where the browser already allows audio they start immediately; otherwise they start on the visitor's first click, tap or key anywhere on the site (scrolling alone cannot unlock audio in any browser) | Chromium, Firefox, WebKit: silent before any gesture, both playing after the first click (home) or key (case study) |
+| Waiting state | Audio blocked by the browser looked "off" | The preference and the playback state are separate. While waiting, the buttons read "Music" / sound on, and their accessible labels say "starts with your first click, tap or key". Only an explicit mute shows "off" | Labels checked in all three engines |
+| Mute | — | An explicit mute is stored and respected on every page and visit; clicks no longer start anything | Muted on a case study, home stayed silent after clicks |
+| Continuity | — | Soundtrack position carries across chapters and case studies (unchanged); volume control and credits unchanged | Position resumed after page changes |
+
+## Moon (Education): black polygon patches
+**Root cause.** The terrain shadows are raymarched toward a sun only 7° above the horizon. The march read the elevation texture (one texel ≈ 1.8 km) with plain bilinear filtering, which turns the ground into flat triangular facets. At that sun angle every facet edge throws a straight-edged black shadow the size of a hill, the angular black shapes seen on the slopes. The distant globe had the same fault worse: its heights are 8-bit (about 200 m steps), so each step cast a hard terrace of shadow.
+
+**Ruled out (checked, not the cause):**
+- Depth precision and near/far. Near 0.05 km, far 6000 km gives about 12 m depth resolution at 100 km, against a 2 km gap between the globe and the terrain.
+- Globe/terrain overlap. The globe is discarded inside the terrain's area, except for a thin 0.05° seam where the terrain is flattened to zero.
+- Half-float height precision (1–8 m).
+- Missing faces and camera penetration. None seen in any frame.
+
+**Correction.**
+- The shadow march now samples a smooth cubic B-spline of the same heights (four filtered taps), on the terrain and on the globe.
+- No fog, blur, darkening or loss of detail. The relief, sun angle and shadow length are unchanged; only the false facet edges are gone.
+
+![Moon shadows before and after](moon-shadows-before-after.jpg)
+![Hill shadows before and after](moon-hills-before-after.jpg)
+
+## Chapter transitions
+Settled frames were captured at 30%, 55% and 80% of every transition forward, and at 50% backward, on desktop (1440×900) and phone (390×844). Also captured: a Home→Lab nav jump, a fast fling back up stopped part way, and a cold load straight into a chapter.
+
+| Finding | Correction |
+|---|---|
+| **Cold link to a chapter** (e.g. `/#education`) showed the Home surface for several seconds, then cut to the chapter | The Home poster is not painted when the address names another chapter; the page goes from dark straight to the chapter |
+| Nav jump across several chapters passes through a dark frame for about 0.7 s | **No change:** this is the existing designed dissolve for long jumps (neighbouring chapters fly instead) |
+| Channel → Lab: stopping exactly halfway shows the nebula's white light filling the screen | **No change:** this is the existing passage of light between the two places (smoothed in round 3) |
+| All other transitions, both directions, desktop and phone | No black frames, overlapping scenes, popping or sudden rotations seen |
+
+## Still needs a physical device
+- Audio start on **real iOS Safari and Android Chrome**. The gesture list (pointerup, click, touchend, keydown) follows their rules, but only emulated engines were used.
+- Moon rendering on mobile GPUs. The shader change compiles and renders in Chromium, Firefox and WebKit.
