@@ -11,11 +11,11 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=320';
-import { music, mountMusic } from './music.js?v=320';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=320';
-import { createReach } from './reach.js?v=320';
-import { createDeepUI } from './deep-ui.js?v=320';
+import { sound } from './audio.js?v=321';
+import { music, mountMusic } from './music.js?v=321';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=321';
+import { createReach } from './reach.js?v=321';
+import { createDeepUI } from './deep-ui.js?v=321';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,7 +64,7 @@ function goPlain(why) {
 }
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=320');
+    const { createWorld } = await import('../env/world.js?v=321');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -406,10 +406,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=320'), import('./strata.js?v=320'),
+  import('./case-hero.js?v=321'), import('./strata.js?v=321'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=320' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=321' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -680,7 +680,7 @@ function setChapter(ch) {
   }
 }
 
-const heldMs = {};
+let held = null;                                  // the flight being held for its worlds, and for how long (ms)
 let lastT = 0, qT = 0, lastSeg = 'home', qMs = 0, qUp = -1e9, qCap = 1, qBad = 0;
 function loop(now) {
   requestAnimationFrame(loop);
@@ -714,9 +714,15 @@ function loop(now) {
     }
     // a flight between worlds waits at its start (whichever way it is flown) until both worlds are built, so it is the
     // same flight however fast the visitor goes or however slow the connection; the scroll itself is never held
-    // (a world that has not come after 8 s, e.g. a failed download, stops holding it: the flight then goes on as before)
+    // (a world that has not come after 8 s, e.g. a failed download, stops holding it: the flight then goes on as before).
+    // The count is per attempt: it starts again whenever the visitor leaves the flight, and clears once it is ready.
     const fs = locate(st.j).seg;
-    if (!world.flightReady(fs.id) && (heldMs[fs.id] = (heldMs[fs.id] || 0) + dt * 1000) < 8000) { st.j = jt >= st.j ? fs.j0 - 1e-6 : fs.j1 + 1e-6; jv = 0; }
+    if (world.flightReady(fs.id)) held = null;
+    else {
+      if (held?.id !== fs.id) held = { id: fs.id, ms: 0 };
+      held.ms += dt * 1000;
+      if (held.ms < 8000) { st.j = jt >= st.j ? fs.j0 - 1e-6 : fs.j1 + 1e-6; jv = 0; }
+    }
   }
   st.j = clamp(st.j, 0, 1);
   seg = locate(st.j).seg;
@@ -822,7 +828,7 @@ function setMeet(on, pinned = meetPinned) {
 }
 // the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
 let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=320').then((m) => {
+const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=321').then((m) => {
   holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
   if (holo) root.classList.add('l-holo');
   return holo;
