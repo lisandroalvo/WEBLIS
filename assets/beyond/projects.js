@@ -1,6 +1,14 @@
 /* Project list for pages outside the home index (generated from index.html). */
 export const PROJECTS = [
  {
+  "href": "riddara-case-study.html",
+  "img": "assets/recovered/riddara-green.webp",
+  "kind": "wide",
+  "acc": "#8fb573",
+  "name": "Riddara",
+  "field": "Electric vehicles"
+ },
+ {
   "href": "dek-noi-case-study.html",
   "img": "assets/dek-noi/overview-cover-small.webp",
   "kind": "phone",

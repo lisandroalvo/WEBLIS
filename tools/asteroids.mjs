@@ -1,4 +1,4 @@
-// Bake the ten project asteroids: one radius per icosphere vertex (level 6) plus baked cavity occlusion.
+// Bake the eleven project asteroids: one radius per icosphere vertex (level 6) plus baked cavity occlusion.
 // Each body has its own geology: faceted shards, a contact binary, a spinning top, a rubble pile...
 // Usage: node tools/asteroids.mjs  ->  assets/env/asteroids.bin
 import { writeFileSync } from 'node:fs';
@@ -47,7 +47,7 @@ function radial(sdf, dx, dy, dz, R = 2.2) {
   return t;
 }
 
-/* ---- the ten bodies ---- */
+/* ---- the eleven bodies ---- */
 const randDir = () => { const z = rnd() * 2 - 1, a = rnd() * 6.2832, s = Math.sqrt(1 - z * z); return [s * Math.cos(a), z, s * Math.sin(a)]; };
 const planes = (n, lo, hi, bias = [1, 1, 1]) => Array.from({ length: n }, () => { const d = randDir(); return [d[0] * bias[0], d[1] * bias[1], d[2] * bias[2], lo + rnd() * (hi - lo)]; }).map(([x, y, z, o]) => { const l = len(x, y, z); return [x / l, y / l, z / l, o]; });
 
@@ -62,6 +62,8 @@ const BODIES = [
   { name: 'cigar', seed: 83, sdf: (x, y, z) => ellipsoid([0, 0, 0], [1, .34, .38])(x, y - .16 * (x * x - .4), z), cuts: planes(4, .3, .36, [.3, 1, 1]), craters: [40, .03, .14, .2], bumps: 6, fbm: .02, fq: 2.6, ridge: .03 },
   { name: 'block', seed: 97, facets: 4, sdf: ellipsoid([0, 0, 0], [1, .8, .86]), cuts: [[1, 0, 0, .68], [-1, 0, 0, .66], [0, 1, 0, .54], [0, -1, 0, .56], [0, 0, 1, .6], [0, 0, -1, .58], ...planes(6, .74, .82)], craters: [30, .04, .18, .18], bumps: 16, fbm: .045, fq: 2.2, ridge: .045 },
   { name: 'binary', seed: 101, sdf: union([ellipsoid([-.48, 0, 0], [.6, .3, .5]), ellipsoid([.55, .02, .04], [.46, .27, .4])], .16), craters: [36, .03, .16, .18], bumps: 12, fbm: .02, fq: 2.6, ridge: .015 },
+  // Riddara: a slab split along clean planes, low and long. Last in the file, so the ten before it never change
+  { name: 'slab', seed: 113, facets: 5, sdf: ellipsoid([0, 0, 0], [1, .62, .72]), cuts: [[0, 1, 0, .42], [0, -1, 0, .46], [.5, .8, .2, .5], ...planes(5, .56, .74, [1, .7, 1])], craters: [38, .04, .2, .18], bumps: 8, fbm: .022, fq: 2.4, ridge: .03 },
 ];
 
 function bake(B) {

@@ -39,7 +39,7 @@ export function createDeepUI({ world, sound, fine, reduced }) {
   const T = (() => {
     const panel = $('.l-p-trusted'); if (!panel) return null;
     const lead = $('.l-tr-lead', panel);
-    const sectors = $$('.l-sector', panel).map((li, i) => ({ i, li, name: $('.l-sector-n', li).textContent, orgs: $$('[data-logo]', li).map((o) => ({ name: o.dataset.name, logo: o.dataset.logo, field: $('.l-tr-f', o).textContent, sector: i, src: o })) }));
+    const sectors = $$('.l-sector', panel).map((li, i) => ({ i, li, name: $('.l-sector-n', li).textContent, orgs: $$('[data-logo]', li).map((o) => ({ name: o.dataset.name, logo: o.dataset.logo, field: $('.l-tr-f', o).textContent, url: $('a.l-tr-n', o)?.href || '', sector: i, src: o })) }));
     const win = { name: 'Winmill', logo: lead.dataset.logo, field: $('.l-tr-f', lead).textContent, sector: -1, lead: true, src: lead };
     const S = (i) => sectors[i]?.orgs || [];
     // three orbits: Winmill and the other technology work nearest the Sun; then two fields to an orbit
@@ -152,7 +152,7 @@ export function createDeepUI({ world, sound, fine, reduced }) {
       if (cardFor !== it) {
         cardFor = it;
         const sec = it.o.sector >= 0 ? sectors[it.o.sector].name : 'Technology services';
-        card.innerHTML = `<b>${it.o.name}</b><span>${it.o.field}</span><i>${sec}</i>`;
+        card.innerHTML = `<b>${it.o.name}</b><span>${it.o.field}</span><i>${sec}</i>${it.o.url ? `<em>${new URL(it.o.url).host.replace('www.', '')} ↗</em>` : ''}`;
       }
       play('marker', it.p.x || W * .6, Math.max(0, it.o.sector));
     }
@@ -161,8 +161,10 @@ export function createDeepUI({ world, sound, fine, reduced }) {
       it.el.addEventListener('pointerleave', () => { if (hover === it) hover = null; });
       // each company named in the panel can be reached on its own: by keyboard, by touch, or by pointing at the name,
       // it lights its mark in the Sun's light and opens the same card as pointing at the mark does
-      const src = it.o.src; if (!src) continue;
-      src.tabIndex = 0;
+      // an organization with a site of its own opens it, from its mark or from its name
+      if (it.o.url) { it.el.classList.add('is-link'); it.el.addEventListener('click', () => window.open(it.o.url, '_blank', 'noopener')); }
+      const src = it.o.url ? $('a.l-tr-n', it.o.src) : it.o.src; if (!src) continue;
+      if (!it.o.url) src.tabIndex = 0;
       src.addEventListener('focus', () => { show(it); it.el.classList.add('is-kb'); });
       src.addEventListener('blur', () => { it.el.classList.remove('is-kb'); if (hover === it) hover = null; });
       src.addEventListener('pointerenter', () => show(it));

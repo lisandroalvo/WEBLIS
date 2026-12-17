@@ -29,4 +29,4 @@ document.querySelectorAll('.walkthrough').forEach(root=>{
 });
 
 /* Load the common design workspace on portfolio case studies. */
-(()=>{if(document.querySelector("script[data-project-workspace]"))return;const s=document.createElement("script");s.src="assets/shared/project-workspace.js?v=7";s.dataset.projectWorkspace="true";document.head.append(s);})();
+(()=>{if(document.querySelector("script[data-project-workspace]"))return;const s=document.createElement("script");s.src="assets/shared/project-workspace.js?v=8";s.dataset.projectWorkspace="true";document.head.append(s);})();

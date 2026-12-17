@@ -2,7 +2,7 @@
 // front of it a volume of stars, glowing gas and dark dust that the camera drifts through, so the galaxy has depth.
 // Seven stars stand nearer than the rest: the seven people who wrote a recommendation, the oldest the farthest.
 import * as THREE from 'three';
-import { NOISE, galToWorld } from './deep.js?v=321';
+import { NOISE, galToWorld } from './deep.js?v=322';
 
 export const G0 = new THREE.Vector3(0, 0, 900000);          // where this place is, well away from the Sun
 

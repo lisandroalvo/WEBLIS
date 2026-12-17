@@ -4,18 +4,18 @@
    camera follows it on a spring, and the world (journey.js, world.js) turns j into a shot.
    Each chapter has its own touch:
      Surface  the regolith answers the cursor (furrow, berms, pebbles, dust); dragging the sky turns the view
-     Work     the ten bodies are the work: hover names one, choose it and the camera comes close
+     Work     the eleven bodies are the work: hover names one, choose it and the camera comes close
      About    the pointer moves the light across the visor
      Reach    Trusted by, Reviews, Education and the Channel hang in open sky round the installation (reach.js)
      Lab      a sample pod hangs on a real spring; drag it, release it, tune it, copy it as CSS
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=321';
-import { music, mountMusic } from './music.js?v=321';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=321';
-import { createReach } from './reach.js?v=321';
-import { createDeepUI } from './deep-ui.js?v=321';
+import { sound } from './audio.js?v=322';
+import { music, mountMusic } from './music.js?v=322';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=322';
+import { createReach } from './reach.js?v=322';
+import { createDeepUI } from './deep-ui.js?v=322';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,7 +64,7 @@ function goPlain(why) {
 }
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=321');
+    const { createWorld } = await import('../env/world.js?v=322');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -406,10 +406,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=321'), import('./strata.js?v=321'),
+  import('./case-hero.js?v=322'), import('./strata.js?v=322'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=321' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=322' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -614,6 +614,7 @@ function showCity(g, lead) {
         <p class="l-org-field">${esc(o.industry)}</p>
         <p class="l-org-basis">${esc(o.basis)} · approximate ${esc(where)} location${o.source ? ` · <a href="${esc(o.source)}" target="_blank" rel="noopener">source</a>` : ''}</p>
         ${o.work ? `<a class="l-org-work" href="${esc(o.work.href)}">Case study · ${esc(o.work.name)} <span aria-hidden="true">→</span></a>` : ''}
+        ${o.url ? `<a class="l-org-work" href="${esc(o.url)}" target="_blank" rel="noopener">Visit website <span aria-hidden="true">↗</span></a>` : ''}
       </div>`).join('');
   }
   orgCard.hidden = false; void orgCard.offsetWidth; orgCard.classList.add('is-on');
@@ -828,7 +829,7 @@ function setMeet(on, pinned = meetPinned) {
 }
 // the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
 let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=321').then((m) => {
+const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=322').then((m) => {
   holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
   if (holo) root.classList.add('l-holo');
   return holo;

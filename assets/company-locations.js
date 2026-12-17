@@ -176,6 +176,7 @@ window.portfolioLocations = {
       "logo": "Trust by/Frame 8948592.svg",
       "industry": "Environmental services",
       "city": "wood",
+      "url": "https://www.wasteconnections.com/",
       "source": "https://www.wasteconnections.com/terms-of-use",
       "basis": "Corporate office"
     },

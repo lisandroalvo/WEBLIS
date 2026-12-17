@@ -1,10 +1,11 @@
-// The field: ten bodies, one per project, hanging in the sky above the plain, with streams of debris.
+// The field: eleven bodies, one per project, hanging in the sky above the plain, with streams of debris.
 // Each body has its own geology (baked by tools/asteroids.mjs), spin axis, period and drift. They have
 // inertia: a passing cursor can turn them, and they ease back to their own rotation afterwards.
 import * as THREE from 'three';
-import { icosphere, vertsAt } from './icosphere.js?v=321';
+import { icosphere, vertsAt } from './icosphere.js?v=322';
 
-/* screen-composed layout for a 16:10 frame: [nx, ny, depth z (toward the viewer), diameter m] */
+/* the bodies in the order they are baked; the last is then moved to the front, where Riddara is listed.
+   screen-composed layout for a 16:10 frame: [nx, ny, depth z (toward the viewer), diameter m] */
 const LAYOUT = [
   [-.47, .14, 60, 62],      // 01 Dek Noi Dashboard: a faceted shard
   null,                     // 02 Dek Noi Rewards: its moonlet, in orbit around it
@@ -16,8 +17,9 @@ const LAYOUT = [
   [.6, .4, 140, 44],        // 08 Captain: a long, bent cigar
   [.42, -.66, -260, 46],    // 09 Kitchen Tune-Up: an eroded block
   [-.28, .62, -320, 54],    // 10 Travelers: two flattened lobes touching
+  [.02, .56, 20, 44],       // Riddara: a slab split along clean planes
 ];
-const PORTRAIT = [[-.3, .3, 40], null, [.42, .72, -150], [.36, -.1, 40], [-.12, .02, -60], [.2, -.48, 170], [-.5, -.7, -180], [.5, .42, 140], [.46, -.82, -260], [-.42, .66, -320]];
+const PORTRAIT = [[-.3, .3, 40], null, [.42, .72, -150], [.36, -.1, 40], [-.12, .02, -60], [.2, -.48, 170], [-.5, -.7, -180], [.5, .42, 140], [.46, -.82, -260], [-.42, .66, -320], [-.77, .53, 20]];
 const CAM_D = 430, TAN = Math.tan(20 * Math.PI / 180);
 
 const LIGHT = { uSunW: { value: null }, uPlanetW: { value: null } };
@@ -115,7 +117,7 @@ function bodyMaterial(rock, dust, uniforms) {
 
 export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, planet }) {
   LIGHT.uSunW.value = sun; LIGHT.uPlanetW.value = planet;
-  const b = await fetchBin(`${DIR}asteroids.bin`), head = new Float32Array(b, 0, 2);
+  const b = await fetchBin(`${DIR}asteroids.bin?v=2`), head = new Float32Array(b, 0, 2);
   const count = head[0], NV = head[1], ranges = new Float32Array(b, 8, count * 2);
   const LEVEL = narrow ? 5 : 6;
   const { P, faces } = icosphere(LEVEL);
@@ -130,6 +132,7 @@ export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, plan
   const bodies = [];
   let o = 8 + count * 8;
   for (let i = 0; i < count; i++) {
+    const keep = seed; if (i === 10) seed = 4211;                 // the eleventh draws its own numbers: the rest of the field stays as it was
     const Q = new Uint16Array(b, o, NV); o += NV * 2;
     const A = new Uint8Array(b, o, NV); o += NV;
     const lo = ranges[i * 2], hi = ranges[i * 2 + 1];
@@ -150,7 +153,7 @@ export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, plan
     const axis = randUnit(); axis.y += .6 * Math.sign(axis.y || 1); axis.normalize();
     const period = 90 + rnd() * 300;
     const body = {
-      i, mesh, fine: g, coarse: gc, U, size: lay[3], radius: lay[3] / 2 * hi,
+      i, lay: i, mesh, fine: g, coarse: gc, U, size: lay[3], radius: lay[3] / 2 * hi,
       base: new THREE.Vector3(), home: new THREE.Vector3(), pos: new THREE.Vector3(), off: new THREE.Vector3(), offV: new THREE.Vector3(),
       w0: axis.clone().multiplyScalar(6.2832 / period * (rnd() < .5 ? -1 : 1)), w: new THREE.Vector3(),
       drift: { r: 3 + rnd() * 9, p: 160 + rnd() * 260, ph: rnd() * 6.28, bob: 1.5 + rnd() * 4, bp: 50 + rnd() * 90 },
@@ -159,6 +162,7 @@ export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, plan
     body.w.copy(body.w0);
     mesh.quaternion.setFromEuler(new THREE.Euler(rnd() * 6.28, rnd() * 6.28, rnd() * 6.28));
     group.add(mesh); bodies.push(body);
+    if (i === 10) seed = keep;
   }
   // the moonlet: Dek Noi Rewards circles Dek Noi Dashboard
   const moon = bodies[1], parent = bodies[0];
@@ -188,14 +192,17 @@ export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, plan
     im.frustumCulled = false; group.add(im); debris.push({ im, list });
   });
 
+  // the work list's order: Riddara first, then the others as before
+  bodies.unshift(bodies.pop()); bodies.forEach((B, i) => { B.i = i; });
+
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   let portrait = false;
 
   function layout(aspect) {
     portrait = aspect < .9;
-    bodies.forEach((B, i) => {
-      if (!LAYOUT[i]) return;
-      const [nx, ny, z] = portrait ? PORTRAIT[i] : LAYOUT[i];
+    bodies.forEach((B) => {
+      if (!LAYOUT[B.lay]) return;
+      const [nx, ny, z] = portrait ? PORTRAIT[B.lay] : LAYOUT[B.lay];
       const ax = portrait ? Math.max(aspect, .5) : 1.6;
       B.home.set(nx * (CAM_D - z) * TAN * ax, ny * (CAM_D - z) * TAN * (portrait ? 1.25 : 1), z);
       if (!B.placed) { B.base.copy(B.home); B.placed = true; }
