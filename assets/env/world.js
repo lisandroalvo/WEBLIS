@@ -3,15 +3,15 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=322';
-import { COMPOSITIONS } from './compositions.js?v=322';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=322';
-import { createField } from './field.js?v=322';
-import { createDust } from './dust.js?v=322';
-import { createPebbles } from './pebbles.js?v=322';
-import { createEarth } from './earth.js?v=322';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=322';
-import { createBloom } from './deep.js?v=322';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=323';
+import { COMPOSITIONS } from './compositions.js?v=323';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=323';
+import { createField } from './field.js?v=323';
+import { createDust } from './dust.js?v=323';
+import { createPebbles } from './pebbles.js?v=323';
+import { createEarth } from './earth.js?v=323';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=323';
+import { createBloom } from './deep.js?v=323';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -514,7 +514,7 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'deep') {
-        const { createDeep } = await import('./deep.js?v=322');
+        const { createDeep } = await import('./deep.js?v=323');
         places.deep = await createDeep({ renderer, narrow, texDecoded, fetchBin });
         places.deep.S.sunAxis = sunDir.clone();
         // the glow pass is first needed mid-flight; its targets and shaders are made in a quiet moment beforehand
@@ -527,7 +527,7 @@ export async function createWorld(canvas, opts = {}) {
         return places.deep;
       }
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=322');
+        const { createAstronaut } = await import('./astronaut.js?v=323');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -538,7 +538,7 @@ export async function createWorld(canvas, opts = {}) {
         await warm(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=322');
+      const mod = await import('./station.js?v=323');
       // the metals are sampled inside a custom shader, out of reach of texturesOf: they are warmed here directly
       if (!places.metals) { places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex)); warmTextures(Object.values(places.metals).flatMap((m) => Object.values(m))); }
       if (name === 'station') {

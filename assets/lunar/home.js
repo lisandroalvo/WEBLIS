@@ -11,11 +11,11 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=322';
-import { music, mountMusic } from './music.js?v=322';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=322';
-import { createReach } from './reach.js?v=322';
-import { createDeepUI } from './deep-ui.js?v=322';
+import { sound } from './audio.js?v=323';
+import { music, mountMusic } from './music.js?v=323';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=323';
+import { createReach } from './reach.js?v=323';
+import { createDeepUI } from './deep-ui.js?v=323';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,7 +64,7 @@ function goPlain(why) {
 }
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=322');
+    const { createWorld } = await import('../env/world.js?v=323');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -406,10 +406,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=322'), import('./strata.js?v=322'),
+  import('./case-hero.js?v=323'), import('./strata.js?v=323'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=322' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=323' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -829,7 +829,7 @@ function setMeet(on, pinned = meetPinned) {
 }
 // the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
 let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=322').then((m) => {
+const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=323').then((m) => {
   holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
   if (holo) root.classList.add('l-holo');
   return holo;

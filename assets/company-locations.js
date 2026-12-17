@@ -96,6 +96,7 @@ window.portfolioLocations = {
       "logo": "Trust by/gifts-for-good-white.svg",
       "industry": "Certified B Corporation",
       "city": "la",
+      "url": "https://www.giftsforgood.com/",
       "source": "https://www.giftsforgood.com/pages/faqs",
       "basis": "Headquarters"
     },

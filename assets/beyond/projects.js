@@ -1,12 +1,12 @@
 /* Project list for pages outside the home index (generated from index.html). */
 export const PROJECTS = [
  {
-  "href": "riddara-case-study.html",
-  "img": "assets/recovered/riddara-green.webp",
+  "href": "gifts-for-good-case-study.html",
+  "img": "assets/gifts-for-good/dashboard-hd-preview.webp",
   "kind": "wide",
-  "acc": "#8fb573",
-  "name": "Riddara",
-  "field": "Electric vehicles"
+  "acc": "#c9a46a",
+  "name": "Gifts for Good",
+  "field": "Gifting platform"
  },
  {
   "href": "dek-noi-case-study.html",
@@ -17,28 +17,12 @@ export const PROJECTS = [
   "field": "Retail operations"
  },
  {
-  "href": "dek-noi-rewards-case-study.html",
-  "img": "assets/dek-noi-rewards/dashboard-cover-small.webp",
-  "kind": "phone",
-  "acc": "#f2b632",
-  "name": "Dek Noi Rewards",
-  "field": "Loyalty programme"
- },
- {
-  "href": "gifts-for-good-case-study.html",
-  "img": "assets/gifts-for-good/dashboard-hd-preview.webp",
+  "href": "riddara-case-study.html",
+  "img": "assets/recovered/riddara-green.webp",
   "kind": "wide",
-  "acc": "#c9a46a",
-  "name": "Gifts for Good",
-  "field": "Gifting platform"
- },
- {
-  "href": "volindo-case-study.html",
-  "img": "assets/volindo/search-hd-preview.webp",
-  "kind": "wide",
-  "acc": "#d4b25a",
-  "name": "Volindo",
-  "field": "Travel platform"
+  "acc": "#8fb573",
+  "name": "Riddara",
+  "field": "Electric vehicles"
  },
  {
   "href": "mediary-case-study.html",
@@ -47,6 +31,22 @@ export const PROJECTS = [
   "acc": "#3fbfa4",
   "name": "Mediary",
   "field": "Healthcare AI"
+ },
+ {
+  "href": "dek-noi-rewards-case-study.html",
+  "img": "assets/dek-noi-rewards/dashboard-cover-small.webp",
+  "kind": "phone",
+  "acc": "#f2b632",
+  "name": "Dek Noi Rewards",
+  "field": "Loyalty programme"
+ },
+ {
+  "href": "volindo-case-study.html",
+  "img": "assets/volindo/search-hd-preview.webp",
+  "kind": "wide",
+  "acc": "#d4b25a",
+  "name": "Volindo",
+  "field": "Travel platform"
  },
  {
   "href": "bankshift-case-study.html",

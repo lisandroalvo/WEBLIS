@@ -2,9 +2,9 @@
 // Each body has its own geology (baked by tools/asteroids.mjs), spin axis, period and drift. They have
 // inertia: a passing cursor can turn them, and they ease back to their own rotation afterwards.
 import * as THREE from 'three';
-import { icosphere, vertsAt } from './icosphere.js?v=322';
+import { icosphere, vertsAt } from './icosphere.js?v=323';
 
-/* the bodies in the order they are baked; the last is then moved to the front, where Riddara is listed.
+/* the bodies in the order they are baked; ORDER then puts them in the order the work list shows them.
    screen-composed layout for a 16:10 frame: [nx, ny, depth z (toward the viewer), diameter m] */
 const LAYOUT = [
   [-.47, .14, 60, 62],      // 01 Dek Noi Dashboard: a faceted shard
@@ -19,6 +19,8 @@ const LAYOUT = [
   [-.28, .62, -320, 54],    // 10 Travelers: two flattened lobes touching
   [.02, .56, 20, 44],       // Riddara: a slab split along clean planes
 ];
+// Gifts for Good, Dek Noi, Riddara, Mediary, Dek Noi Rewards, Volindo, Bankshift, Second Servings, Captain, Kitchen Tune-Up, Travelers
+const ORDER = [2, 0, 10, 4, 1, 3, 5, 6, 7, 8, 9];
 const PORTRAIT = [[-.3, .3, 40], null, [.42, .72, -150], [.36, -.1, 40], [-.12, .02, -60], [.2, -.48, 170], [-.5, -.7, -180], [.5, .42, 140], [.46, -.82, -260], [-.42, .66, -320], [-.77, .53, 20]];
 const CAM_D = 430, TAN = Math.tan(20 * Math.PI / 180);
 
@@ -192,8 +194,8 @@ export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, plan
     im.frustumCulled = false; group.add(im); debris.push({ im, list });
   });
 
-  // the work list's order: Riddara first, then the others as before
-  bodies.unshift(bodies.pop()); bodies.forEach((B, i) => { B.i = i; });
+  // each project keeps its own asteroid and place; only the index follows the work list
+  const baked = bodies.slice(); ORDER.forEach((n, i) => { bodies[i] = baked[n]; bodies[i].i = i; });
 
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
   let portrait = false;
