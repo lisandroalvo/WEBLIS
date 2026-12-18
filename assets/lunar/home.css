@@ -122,7 +122,6 @@ html.l-stalled .l-cue { opacity: 1; transform: none; pointer-events: auto; trans
 .l-cue-k { font-size: 15px; font-weight: 300; letter-spacing: .02em; line-height: 1.2; }
 .l-cue-s { font-size: 11.5px; color: var(--mute); letter-spacing: .02em; line-height: 1.3; }
 .l-cue-more, .l-cue-touch { display: none; }
-.l-cue-start > span { display: inline; }
 html.l-stalled:not(.l-at-start) .l-cue-start { display: none; }
 html.l-stalled:not(.l-at-start) .l-cue-more { display: inline; }
 @media (hover: none), (pointer: coarse) {
