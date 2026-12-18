@@ -740,3 +740,9 @@ html.l-over-reach .l-surface { cursor: pointer; }
 .l-rv-stage .l-msg footer { grid-template-columns: 72px 1fr; }
 .l-rv-stage .l-msg footer img { width: 72px; height: 72px; }
 html.l-nogl .l-rv-stage { position: static; translate: none; opacity: 1; visibility: visible; padding: 0; background: none; }
+
+/* the music control in the dive matches the case study's own, to the pixel */
+.l-dive .lc-top .l-mu { font-size: 16px; }
+.l-dive .lc-arrive.is-still, .l-dive .lc-arrive.is-still * { transition: none !important; }
+.l-dive > * { transition: opacity .45s linear; }
+.l-dive.is-dim > * { opacity: 0; transition: none; }

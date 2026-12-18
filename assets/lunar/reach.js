@@ -6,7 +6,7 @@
      Education   one path outward in time; scrolling carries a probe along it
      Channel     a transmitter and three broadcasts; each screen opens the video on YouTube
    Everything here is drawn from the panels' own markup, so the content has one source. */
-import { SEGMENTS, SEG } from '../env/journey.js?v=323';
+import { SEGMENTS, SEG } from '../env/journey.js?v=326';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

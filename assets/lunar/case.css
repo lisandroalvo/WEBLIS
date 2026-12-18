@@ -181,3 +181,5 @@ html.lc-rock .lc-arrive::before { background: radial-gradient(50% 50% at 70% 50%
 .lc-rise { filter: blur(6px); transition: opacity 1s var(--ease), transform 1.2s var(--ease), filter 1.1s var(--ease); }
 .lc-rise.lc-in { filter: none; }
 @media (prefers-reduced-motion: reduce) { .lc-hung { animation: none; } .lc-thread { transform: none; transition: none; } .lc-rise { filter: none; } .lc-mask.lc-near { rotate: none; } }
+/* the way back keeps the homepage's round ring (the older case styles square every corner) */
+html.cw .lc-exit-ring { border-radius: 50% !important; }

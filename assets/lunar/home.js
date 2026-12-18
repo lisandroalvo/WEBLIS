@@ -11,11 +11,11 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=323';
-import { music, mountMusic } from './music.js?v=323';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=323';
-import { createReach } from './reach.js?v=323';
-import { createDeepUI } from './deep-ui.js?v=323';
+import { sound } from './audio.js?v=326';
+import { music, mountMusic } from './music.js?v=326';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=326';
+import { createReach } from './reach.js?v=326';
+import { createDeepUI } from './deep-ui.js?v=326';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,7 +64,7 @@ function goPlain(why) {
 }
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=323');
+    const { createWorld } = await import('../env/world.js?v=326');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -406,10 +406,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=323'), import('./strata.js?v=323'),
+  import('./case-hero.js?v=326'), import('./strata.js?v=326'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=323' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=326' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -420,6 +420,9 @@ async function prepareDive(i) {
   if (diveEl.dataset.slug !== slug) {
     diveEl.dataset.slug = slug;
     diveEl.innerHTML = `<canvas class="l-dive-rock"></canvas><div class="l-dive-in"><div class="lc-top">${M.topHTML()}</div><section class="lc-arrive" data-kind="${P.kind}">${M.heroHTML(P)}</section></div>`;
+    // the case study's top bar carries the music control too; without it the bar would shift on arrival
+    const mu = $('.l-top .l-mu') || $('.l-mu');
+    if (mu) diveEl.querySelector('.lc-top .lc-sound')?.before(mu.cloneNode(true));
     diveEl.querySelectorAll('a, button').forEach((el) => { el.tabIndex = -1; });
     diveRock = M.S.createStrata(diveEl.querySelector('.l-dive-rock'), { acc: M.ACC[slug] || '#d9b48a', seed: M.S.seedOf(slug) });
     diveRock?.set({ z: 0, now: true, light: 0 });
@@ -458,18 +461,24 @@ async function surface(i) {
   // back the way the visitor came: the space inside dims to dark, and from the dark the view withdraws through
   // the rock and out of its surface to where it was
   st.sel = i; st.approach = 1; st.dive = 1;
-  diveEl.querySelector('.lc-arrive').classList.add('is-ready');
-  diveRock?.set({ light: 1 }); diveRock?.start();
-  diveEl.classList.add('is-cut'); root.classList.add('l-diving', 'l-dive-open');
-  requestAnimationFrame(() => requestAnimationFrame(async () => {
-    diveEl.classList.remove('is-cut');
-    diveEl.querySelector('.lc-arrive').classList.remove('is-ready');
-    await rockLight(0, .7);
+  let deep = false;
+  try { deep = sessionStorage.getItem('lunar:from') === 'deep'; sessionStorage.removeItem('lunar:from'); } catch { /* storage unavailable */ }
+  // the case study faded to dark as it left, so the way out begins there: from the opening, the opening comes up
+  // out of the dark and then closes into the rock; from further down, it stays dark and the view withdraws
+  const arrive = diveEl.querySelector('.lc-arrive');
+  arrive.classList.add('is-still'); arrive.classList.toggle('is-ready', !deep); void arrive.offsetWidth; arrive.classList.remove('is-still');
+  diveRock?.set({ light: deep ? 0 : 1 }); diveRock?.start();
+  // the dark is there at once (the case study left in it); what is inside comes up out of it
+  diveEl.classList.add('is-cut', 'is-dim'); root.classList.add('l-diving', 'l-dive-open');
+  requestAnimationFrame(() => requestAnimationFrame(() => diveEl.classList.remove('is-cut', 'is-dim')));
+  setTimeout(async () => {
+    arrive.classList.remove('is-ready');
+    await rockLight(0, deep ? .01 : .7);
     root.classList.remove('l-dive-open');
     setTimeout(() => diveRock?.stop(), 400);
     setTimeout(() => root.classList.remove('l-diving'), 1200);
     tween(st, 'dive', 0, 2, inOut);
-  }));
+  }, deep ? 0 : 520);
   return true;
 }
 addEventListener('pageshow', (e) => {
@@ -829,7 +838,7 @@ function setMeet(on, pinned = meetPinned) {
 }
 // the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
 let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=323').then((m) => {
+const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=326').then((m) => {
   holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
   if (holo) root.classList.add('l-holo');
   return holo;

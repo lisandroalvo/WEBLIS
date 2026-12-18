@@ -6,7 +6,7 @@
 // is drawn as emission shaped by warped noise rather than as geometry. The visitor's hand draws the plasma toward it.
 // Surface activity follows the Solar System Scope map (CC BY 4.0, from NASA imagery); everything else is computed.
 import * as THREE from 'three';
-import { NOISE } from './deep.js?v=323';
+import { NOISE } from './deep.js?v=326';
 
 export const SUN_R = 7000;
 const DIR = new URL('./deep/', import.meta.url).href;

@@ -41,4 +41,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 /* Guided animated screen tours, shared by every case study. */
-(()=>{if(document.querySelector("script[data-product-show]"))return;const s=document.createElement("script");s.src="assets/shared/product-show.js?v=9";s.dataset.productShow="true";document.head.append(s);})();
+(()=>{if(document.querySelector("script[data-product-show]"))return;const s=document.createElement("script");s.src="assets/shared/product-show.js?v=10";s.dataset.productShow="true";document.head.append(s);})();

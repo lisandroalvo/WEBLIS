@@ -5,10 +5,10 @@
    cross-document view transitions, that composition and the project's name carry across from the homepage.
    Images then reveal through masks as they are reached, with a little depth between layers. No 3D here: the
    world is unloaded while reading and rebuilt, at the same asteroid, on the way back. */
-import { sound } from './audio.js?v=323';
-import { music, mountMusic } from './music.js?v=323';
+import { sound } from './audio.js?v=326';
+import { music, mountMusic } from './music.js?v=326';
 
-import { PROJECTS, ACC, topHTML, heroHTML } from './case-hero.js?v=323';
+import { PROJECTS, ACC, topHTML, heroHTML } from './case-hero.js?v=326';
 const root = document.documentElement;
 const slug = location.pathname.split('/').pop().replace('-case-study.html', '');
 const P = PROJECTS[slug];
@@ -30,7 +30,7 @@ if (P) {
   const cv = document.createElement('canvas');
   cv.className = 'lc-strata'; cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
-  import('./strata.js?v=323').then(({ createStrata, seedOf }) => {
+  import('./strata.js?v=326').then(({ createStrata, seedOf }) => {
     rock = createStrata(cv, { acc: ACC[slug] || '#d9b48a', seed: seedOf(slug) });
     if (!rock) { cv.remove(); return; }
     root.classList.add('lc-rock');
@@ -76,6 +76,9 @@ function exit(e) {
   sound.play('breath-out');
   let fromHome = false;
   try { const r = new URL(document.referrer); fromHome = r.origin === location.origin && /(^\/$|index\.html$)/.test(r.pathname); } catch { /* none */ }
+  // the page fades to dark; the homepage is told whether the visitor left from the opening (which it then brings
+  // up out of the dark and closes into the rock) or from further down (where it begins in the dark)
+  try { sessionStorage.setItem('lunar:from', scrollY < innerHeight * .4 ? 'opening' : 'deep'); } catch { /* storage unavailable */ }
   root.classList.add('lc-leaving');
   setTimeout(() => { if (fromHome && history.length > 1) history.back(); else location.href = 'index.html#work'; }, reduced ? 0 : 380);
 }
