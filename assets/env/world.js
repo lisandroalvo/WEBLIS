@@ -3,15 +3,15 @@
 // ten baked asteroids. Live frames render at full resolution with 4x MSAA; when nothing moves, jittered
 // frames accumulate into a supersampled still. Sky, sun, depth of field and grade are composited last.
 import * as THREE from 'three';
-import { makeTerrain, GRID, gridPoint } from './terrain.js?v=326';
-import { COMPOSITIONS } from './compositions.js?v=326';
-import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=326';
-import { createField } from './field.js?v=326';
-import { createDust } from './dust.js?v=326';
-import { createPebbles } from './pebbles.js?v=326';
-import { createEarth } from './earth.js?v=326';
-import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=326';
-import { createBloom } from './deep.js?v=326';
+import { makeTerrain, GRID, gridPoint } from './terrain.js?v=332';
+import { COMPOSITIONS } from './compositions.js?v=332';
+import { createSand, SAND_VERTEX_HEAD, SAND_VERTEX, SAND_FRAGMENT_HEAD, SAND_FRAGMENT } from './sand.js?v=332';
+import { createField } from './field.js?v=332';
+import { createDust } from './dust.js?v=332';
+import { createPebbles } from './pebbles.js?v=332';
+import { createEarth } from './earth.js?v=332';
+import { SEG, locate, flight, smoothstep as sstep, span } from './journey.js?v=332';
+import { createBloom } from './deep.js?v=332';
 
 const DIR = new URL('./', import.meta.url).href;
 const ACCUM = 24;
@@ -385,6 +385,21 @@ export async function createWorld(canvas, opts = {}) {
   plain.push(...hero);
   const pebbles = createPebbles({ rocks, heightAt: T.h, region: sand, sand, count: narrow ? 80 : 150 });
   pebbles.objects.forEach((o) => { scene.add(o); plain.push(o); });
+  // the ground's light, which the flight up to the field takes down to nothing before the ground stops being drawn
+  const plainFade = { value: 1 };
+  let dustLit = 1, dustCol = null;
+  new Set(plain.flatMap((o) => [o.material].flat()).filter(Boolean)).forEach((m) => {
+    const prev = m.onBeforeCompile, key = (prev && prev !== THREE.Material.prototype.onBeforeCompile ? prev.toString() : '') + '|plainFade';
+    m.onBeforeCompile = (sh, r) => {
+      prev?.call(m, sh, r);
+      sh.uniforms.uPlainFade = plainFade;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uPlainFade;')
+        .replace('#include <opaque_fragment>', 'outgoingLight *= uPlainFade;\n#include <opaque_fragment>')
+        .replace('#include <fog_fragment>', '#include <fog_fragment>\ngl_FragColor.rgb *= uPlainFade;');
+    };
+    m.customProgramCacheKey = () => key;
+    m.needsUpdate = true;
+  });
 
   /* light: one low sun, earthshine and regolith bounce as fill */
   const sun = new THREE.DirectionalLight(0xffdcb4, C.sunI);
@@ -514,7 +529,7 @@ export async function createWorld(canvas, opts = {}) {
     if (loading[name]) return loading[name];
     loading[name] = (async () => {
       if (name === 'deep') {
-        const { createDeep } = await import('./deep.js?v=326');
+        const { createDeep } = await import('./deep.js?v=332');
         places.deep = await createDeep({ renderer, narrow, texDecoded, fetchBin });
         places.deep.S.sunAxis = sunDir.clone();
         // the glow pass is first needed mid-flight; its targets and shaders are made in a quiet moment beforehand
@@ -527,7 +542,7 @@ export async function createWorld(canvas, opts = {}) {
         return places.deep;
       }
       if (name === 'astro') {
-        const { createAstronaut } = await import('./astronaut.js?v=326');
+        const { createAstronaut } = await import('./astronaut.js?v=332');
         const a = await createAstronaut({ DIR, fetchBin, tex, narrow, sunDir, planetDir: planetW });
         a.group.position.copy(A0);
         // it faces back toward the field, turned a little so the sun rakes across the helmet
@@ -538,7 +553,7 @@ export async function createWorld(canvas, opts = {}) {
         await warm(a.group);
         return (places.astro = a);
       }
-      const mod = await import('./station.js?v=326');
+      const mod = await import('./station.js?v=332');
       // the metals are sampled inside a custom shader, out of reach of texturesOf: they are warmed here directly
       if (!places.metals) { places.metals = await (loading.metals ||= mod.loadMetals(DIR, tex)); warmTextures(Object.values(places.metals).flatMap((m) => Object.values(m))); }
       if (name === 'station') {
@@ -954,8 +969,13 @@ export async function createWorld(canvas, opts = {}) {
     }
   }
 
+  // a place in deep space whose world is not ready yet: hold the last frame rather than draw the Moon in its stead
+  let hold = false;
+  const wantsDeep = () => { const id = locate(st.j).seg.id, f = DEEP_FLIGHT[id]; return !!DEEP[id] || (!!f && !f.some((w) => w === 'earth' || w === 'lab')); };
   function renderScene(t) {
     placeCamera(t);
+    hold = !view.deep && wantsDeep();
+    if (hold) return;
     if (!live && n < ACCUM) {
       const jx = halton(n + 1, 2) - .5, jy = halton(n + 1, 3) - .5;
       camera.setViewOffset(W, H, jx, jy, W, H);
@@ -994,7 +1014,10 @@ export async function createWorld(canvas, opts = {}) {
   let last = 0;
   /** t: seconds */
   let lastSeg = '', shadowTick = 0;
+  // resizing the canvas wipes it: a resize asked for between frames waits for the next one, which draws straight after it
+  let resizeDue = false;
   function frame(t, input = {}) {
+    if (resizeDue) { resizeDue = false; resize(); }
     const dt = Math.min(.05, Math.max(0, t - (last || t))); last = t;
     pollTimers();
     const j = st.j, { seg } = locate(j);
@@ -1002,6 +1025,10 @@ export async function createWorld(canvas, opts = {}) {
     const onPlain = j < SEG.work.j0 + .004;
     const inField = j < SEG.approach.j0 + (SEG.approach.j1 - SEG.approach.j0) * .3;
     for (const o of plain) o.visible = onPlain;
+    // the ground darkens away over the end of the flight up, so it is gone before it stops being drawn
+    plainFade.value = 1 - sstep(.72, 1, span(j, 'depart'));
+    dustCol ||= dust.objects.map((o) => o.material?.uniforms?.uColor).filter(Boolean).map((u) => [u, u.value.clone()]);
+    if (plainFade.value !== dustLit) { dustLit = plainFade.value; dustCol.forEach(([u, c]) => u.value.copy(c).multiplyScalar(dustLit)); }
     dust.objects.forEach((o) => { o.visible = onPlain; });
     field.group.visible = inField;
     if (places.astro) places.astro.group.visible = j > SEG.beyond.j0 + (SEG.beyond.j1 - SEG.beyond.j0) * .4 && j < SEG.lab.j0;
@@ -1064,15 +1091,15 @@ export async function createWorld(canvas, opts = {}) {
       // both worlds, each finished on its own, dissolved into one frame
       sides ||= [0, 1].map(() => new THREE.WebGLRenderTarget(W, H, { depthBuffer: false }));
       live = true; n = 0; eH = ho.h;
-      eSide = -1; renderScene(t); composite(t, sides[0]);
-      eSide = 1; renderScene(t); composite(t, sides[1]);
+      eSide = -1; renderScene(t); const h0 = hold; if (!h0) composite(t, sides[0]);
+      eSide = 1; renderScene(t); const h1 = hold; if (!h1) composite(t, sides[1]);
       eSide = 0;
       mixMat.uniforms.tA.value = sides[0].texture; mixMat.uniforms.tB.value = sides[1].texture; mixMat.uniforms.uW.value = ho.w;
-      renderer.setRenderTarget(null); renderer.render(mixScene, ortho);
+      if (!h0 && !h1) { renderer.setRenderTarget(null); renderer.render(mixScene, ortho); }
       dirty = true;
     } else {
-      if (dirty || live || n < ACCUM) { renderScene(t); dirty = false; }
-      composite(t);
+      if (dirty || live || n < ACCUM) { renderScene(t); dirty = hold; }
+      if (!hold) composite(t);
     }
     endTimer(q);
   }
@@ -1186,7 +1213,7 @@ export async function createWorld(canvas, opts = {}) {
     },
     releasePod() { const S = places.station; if (S) S.spring.held = false; },
     get quality() { return quality; },
-    setQuality(q) { if (Math.abs(q - quality) < .01) return; quality = q; resize(); },
+    setQuality(q) { if (Math.abs(q - quality) < .01) return; quality = q; resizeDue = true; },
     set(p) { Object.assign(st, p); dirty = true; },
     moving(on) { live = on; if (!on) { n = 0; dirty = true; } },
     settled: () => !live && n >= ACCUM,

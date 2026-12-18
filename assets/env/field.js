@@ -2,7 +2,7 @@
 // Each body has its own geology (baked by tools/asteroids.mjs), spin axis, period and drift. They have
 // inertia: a passing cursor can turn them, and they ease back to their own rotation afterwards.
 import * as THREE from 'three';
-import { icosphere, vertsAt } from './icosphere.js?v=326';
+import { icosphere, vertsAt } from './icosphere.js?v=332';
 
 /* the bodies in the order they are baked; ORDER then puts them in the order the work list shows them.
    screen-composed layout for a 16:10 frame: [nx, ny, depth z (toward the viewer), diameter m] */

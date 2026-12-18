@@ -746,3 +746,4 @@ html.l-nogl .l-rv-stage { position: static; translate: none; opacity: 1; visibil
 .l-dive .lc-arrive.is-still, .l-dive .lc-arrive.is-still * { transition: none !important; }
 .l-dive > * { transition: opacity .45s linear; }
 .l-dive.is-dim > * { opacity: 0; transition: none; }
+html.l-poster-off .l-world { background-image: none; }
