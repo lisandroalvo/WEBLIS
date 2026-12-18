@@ -11,11 +11,11 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=332';
-import { music, mountMusic } from './music.js?v=332';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=332';
-import { createReach } from './reach.js?v=332';
-import { createDeepUI } from './deep-ui.js?v=332';
+import { sound } from './audio.js?v=333';
+import { music, mountMusic } from './music.js?v=333';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=333';
+import { createReach } from './reach.js?v=333';
+import { createDeepUI } from './deep-ui.js?v=333';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,7 +64,7 @@ function goPlain(why) {
 }
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=332');
+    const { createWorld } = await import('../env/world.js?v=333');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -156,6 +156,13 @@ addEventListener('touchstart', stopAuto, { passive: true });
 addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) stopAuto(); });
 
 let current = 'home';
+/* the cue: scrolling is the way in; selecting it flies on to the next chapter */
+let cueY = 0, cueT = 0;
+$('.l-cue')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  const next = ORDER.find((ch) => yFor(ch) > scrollY + 4);
+  if (next) goTo(next);
+});
 function goTo(ch, { push = true, cut = false } = {}) {
   if (!world) { document.getElementById(ch)?.scrollIntoView(); return Promise.resolve(); }
   if (push) history.pushState({ ch }, '', ch === 'home' ? location.pathname + location.search : `#${ch}`);
@@ -406,10 +413,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=332'), import('./strata.js?v=332'),
+  import('./case-hero.js?v=333'), import('./strata.js?v=333'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=332' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=333' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -739,6 +746,9 @@ function loop(now) {
   prefetch(st.j);
   setChapter(seg.dwell ? seg.chapter : null);
   root.classList.toggle('l-at-start', scrollY < 30);
+  // part way through a flight and the scrolling has stopped: say to keep going
+  if (scrollY !== cueY) { cueY = scrollY; cueT = now; }
+  root.classList.toggle('l-stalled', !seg.dwell && !cutting && !scrollAnim && now - cueT > 1400);
   railBar.style.setProperty('--p', st.j.toFixed(4));
   // the sound of moving between places
   if (seg.id !== lastSeg) {
@@ -838,13 +848,13 @@ function setMeet(on, pinned = meetPinned) {
 }
 // the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
 let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl ? import('./holo.js?v=332').then((m) => {
+const holoGet = () => holoP || (holoP = (webgl && $('.l-meet-photo') ? import('./holo.js?v=333').then((m) => {
   holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
   if (holo) root.classList.add('l-holo');
   return holo;
 }).catch(() => null) : Promise.resolve(null)));
 if (fine) addEventListener('pointermove', (e) => {
-  if (!meet.open) return;
+  if (!meet.open || !$('.l-meet-photo')) return;
   const f = $('.l-meet-photo').getBoundingClientRect();
   const x = Math.max(-1, Math.min(1, (e.clientX - f.left - f.width / 2) / 500)), y = Math.max(-1, Math.min(1, (e.clientY - f.top - f.height / 2) / 400));
   meet.style.setProperty('--hx', `${(x * 9).toFixed(2)}deg`); meet.style.setProperty('--hy', `${(-y * 6).toFixed(2)}deg`);

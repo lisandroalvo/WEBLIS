@@ -148,10 +148,10 @@ void main(){
   S.key = key; S.fill = fill; S.skyU = skyU; S.starU = starU;
 
   const builders = {
-    sun: () => import('./deep-sun.js?v=332').then((m) => m.createSun(S)),
-    galaxy: () => import('./deep-galaxy.js?v=332').then((m) => m.createGalaxy(S)),
-    orbit: () => import('./deep-orbit.js?v=332').then((m) => m.createOrbit(S)),
-    nebula: () => import('./deep-nebula.js?v=332').then((m) => m.createNebula(S)),
+    sun: () => import('./deep-sun.js?v=333').then((m) => m.createSun(S)),
+    galaxy: () => import('./deep-galaxy.js?v=333').then((m) => m.createGalaxy(S)),
+    orbit: () => import('./deep-orbit.js?v=333').then((m) => m.createOrbit(S)),
+    nebula: () => import('./deep-nebula.js?v=333').then((m) => m.createNebula(S)),
   };
   /* a world is made ready before it is seen: shaders compiled in parallel, then its textures uploaded one per idle
      moment and its geometry drawn a few objects at a time into a 1×1 target, so the first frame it appears in costs no
