@@ -769,3 +769,14 @@ html.l-poster-off .l-world { background-image: none; }
 .l-meet[open] .l-meet-face svg { transform: rotate(45deg); }
 .l-meet-body, html.l-holo .l-meet-body { grid-template-columns: minmax(0, 26em); }
 @media (max-width: 760px) { .l-hints[data-for="home"] { bottom: calc(max(var(--pad), env(safe-area-inset-bottom)) + 112px); } .l-cue { padding: 11px 20px 10px; gap: 7px; } .l-cue-k { font-size: 14px; } }
+/* the résumé, under Explore work: the same ring, then the two formats as small chips */
+.l-cv { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 20px; margin-top: 16px; }
+.l-cv-main { display: inline-flex; align-items: center; gap: 22px; color: var(--stone); text-decoration: none; text-transform: uppercase; letter-spacing: .3em; font-size: 11.5px; }
+.l-cv-main .l-ring { border-color: rgba(235, 230, 222, .32); }
+.l-cv-main:hover .l-ring, .l-cv-main:focus-visible .l-ring { border-color: var(--warm); background: rgba(217, 180, 138, .08); transform: scale(1.06); }
+.l-cv-main svg { transition: transform .5s var(--ease); }
+.l-cv-main:hover svg { transform: translateY(2px); }
+.l-cv-f { display: inline-flex; gap: 8px; }
+.l-cv-f a { padding: 6px 12px; border: 1px solid rgba(235, 230, 222, .24); border-radius: 999px; background: rgba(8, 9, 11, .42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: rgba(235, 230, 222, .78); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; text-decoration: none; transition: color .3s, border-color .3s, background .3s; }
+.l-cv-f a:hover, .l-cv-f a:focus-visible { color: var(--stone); border-color: var(--warm); background: rgba(217, 180, 138, .08); outline: none; }
+@media (max-width: 760px) { .l-cv { margin-top: 12px; gap: 10px 16px; } .l-cv-main { gap: 16px; } .l-cv-f { margin-left: 56px; } }

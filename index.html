@@ -17,7 +17,7 @@
 <script>/* arriving at a chapter other than the surface: don't paint the surface's poster first */try{var h=location.hash.slice(1);if(/^(work|about|earth|trusted|reviews|education|channel|lab|contact)$/.test(h)&&!/nogl/.test(location.search)&&!sessionStorage.getItem('bti:nogl'))document.documentElement.classList.add('l-deep-arrive')}catch(e){}</script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
 <link rel="modulepreload" href="assets/vendor/three/three.module.min.js">
-<link rel="stylesheet" href="assets/lunar/home.css?v=335">
+<link rel="stylesheet" href="assets/lunar/home.css?v=337">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 </head>
 <body>
@@ -39,7 +39,6 @@
     <a href="#lab" data-go="lab">Lab</a>
     <a href="#contact" data-go="contact">Contact</a>
     <span class="l-rule" aria-hidden="true"></span>
-    <button class="l-skip" type="button" aria-pressed="false" title="Jump between chapters without the flights">Skip flights</button>
     <button class="l-sound" type="button" aria-pressed="false" aria-label="Sound off" data-sound-click="none"><span class="l-sound-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
   </nav>
 </header>
@@ -69,16 +68,10 @@
       <h1 id="l-title" class="l-title"><span class="l-vh">Lisandro Alvo. </span><span class="l-line">Ideas in.</span> <span class="l-line">Working products out.</span></h1>
       <p class="l-lede">A space to design, build and explore digital products with intent, craft and curiosity.</p>
       <a class="l-explore" href="#work" data-go="work"><span class="l-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12h13M13 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span>Explore work</span></a>
-      <details class="l-meet">
-        <summary><span class="l-meet-face" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span><span class="l-meet-say">Meet Lisandro</span><span class="l-meet-x" aria-hidden="true">Close</span></summary>
-        <div class="l-meet-body">
-          <div class="l-meet-rec">
-            <p class="l-meet-tag" aria-hidden="true"><span>Personal record</span><i></i></p>
-            <p class="l-meet-k"><span class="l-mr"><span>Human centered.</span></span> <span class="l-mr"><span>AI enabled.</span></span> <span class="l-mr"><span>Built end to end.</span></span></p>
-            <p class="l-meet-p">I’m Lisandro. I help companies turn complex challenges into useful software, SaaS platforms, and custom AI agents. From strategy and UX to development and launch.</p>
-          </div>
-        </div>
-      </details>
+      <div class="l-cv">
+        <a class="l-cv-main" href="assets/resume/Lisandro-Alvo-Resume.pdf" download="Lisandro-Alvo-Resume.pdf"><span class="l-ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 5v12M7 12l5 5 5-5M6 20h12" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span><span>Download résumé</span></a>
+        <span class="l-cv-f"><a href="assets/resume/Lisandro-Alvo-Resume.pdf" download="Lisandro-Alvo-Resume.pdf" aria-label="Download résumé as PDF">PDF</a><a href="assets/resume/Lisandro-Alvo-Resume.docx" download="Lisandro-Alvo-Resume.docx" aria-label="Download résumé as Word document">Word</a></span>
+      </div>
     </div>
     <ul class="l-hints" data-for="home" aria-hidden="true">
       <li><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="currentColor"/></svg>Touch the ground</li>
@@ -403,7 +396,7 @@
 
 <p class="l-status l-vh" aria-live="polite"></p>
 <noscript><style>.l-world,.l-gap,.l-hints,.l-cue,.l-rail,.l-skip,.l-label,.l-arrive{display:none!important}.l-panel,.l-index{opacity:1!important;visibility:visible!important;pointer-events:auto!important;position:relative!important;transform:none!important}</style></noscript>
-<script src="assets/company-locations.js?v=333"></script>
-<script type="module" src="assets/lunar/home.js?v=333"></script>
+<script src="assets/company-locations.js?v=336"></script>
+<script type="module" src="assets/lunar/home.js?v=336"></script>
 </body>
 </html>

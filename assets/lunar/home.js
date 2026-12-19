@@ -11,11 +11,11 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=333';
-import { music, mountMusic } from './music.js?v=333';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=333';
-import { createReach } from './reach.js?v=333';
-import { createDeepUI } from './deep-ui.js?v=333';
+import { sound } from './audio.js?v=336';
+import { music, mountMusic } from './music.js?v=336';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=336';
+import { createReach } from './reach.js?v=336';
+import { createDeepUI } from './deep-ui.js?v=336';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,7 +64,7 @@ function goPlain(why) {
 }
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=333');
+    const { createWorld } = await import('../env/world.js?v=336');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -91,7 +91,7 @@ function tween(obj, key, to, dur, ease = (t) => t) {
 const ORDER = CHAPTERS.map((c) => c.chapter);                       // home, work, about, lab, contact
 const ANCHOR = { home: 0, work: .3, about: .3, earth: .3, trusted: .3, reviews: .25, education: .12, channel: .3, lab: .3, contact: .25 };   // where in its stretch each chapter is "arrived"
 const els = $$('.l-track [data-seg]');
-let skip = reduced || localStorage.getItem('lunar:skip') === '1';
+let skip = reduced;                    // flights are always flown, unless the visitor's system asks for reduced motion
 let tops = [], maxY = 0;
 function layout() {
   if (!world) return;
@@ -180,17 +180,6 @@ $$('[data-go]').forEach((a) => a.addEventListener('click', (e) => {
 addEventListener('popstate', () => {
   const ch = location.hash.slice(1);
   goTo(ORDER.includes(ch) ? ch : 'home', { push: false, cut: true });
-});
-
-/* skip flights */
-const skipBtn = $('.l-skip');
-skipBtn.setAttribute('aria-pressed', skip);
-skipBtn.addEventListener('click', () => {
-  if (reduced) return;
-  const ch = current;
-  skip = !skip; skipBtn.setAttribute('aria-pressed', skip);
-  try { localStorage.setItem('lunar:skip', skip ? '1' : '0'); } catch { /* private mode */ }
-  layout(); scrollTo(0, yFor(ch)); st.j = jAt(scrollY); jv = 0;
 });
 
 /* ------------------------------------------------------------ pointer */
@@ -413,10 +402,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=333'), import('./strata.js?v=333'),
+  import('./case-hero.js?v=336'), import('./strata.js?v=336'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=333' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=336' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
@@ -837,44 +826,8 @@ function loop(now) {
 }
 
 
-/* ------------------------------------------------------------ Meet Lisandro: a personal record in the headline's place */
-const meet = $('.l-meet'), meetSum = $('.l-meet summary');
-let meetPinned = false, meetT = 0;
-meetSum.dataset.soundClick = 'none';
-function setMeet(on, pinned = meetPinned) {
-  meetPinned = on && pinned;
-  if (on === meet.open && on === root.classList.contains('l-meeting')) return;
-  meet.open = on;
-}
-// the portrait arrives as a projection where the browser can draw one; otherwise the photograph opens as before
-let holo = null, holoP = null;
-const holoGet = () => holoP || (holoP = (webgl && $('.l-meet-photo') ? import('./holo.js?v=333').then((m) => {
-  holo = m.createHolo($('.l-meet-photo'), $('.l-meet-photo img'));
-  if (holo) root.classList.add('l-holo');
-  return holo;
-}).catch(() => null) : Promise.resolve(null)));
-if (fine) addEventListener('pointermove', (e) => {
-  if (!meet.open || !$('.l-meet-photo')) return;
-  const f = $('.l-meet-photo').getBoundingClientRect();
-  const x = Math.max(-1, Math.min(1, (e.clientX - f.left - f.width / 2) / 500)), y = Math.max(-1, Math.min(1, (e.clientY - f.top - f.height / 2) / 400));
-  meet.style.setProperty('--hx', `${(x * 9).toFixed(2)}deg`); meet.style.setProperty('--hy', `${(-y * 6).toFixed(2)}deg`);
-  holo?.tilt(x, -y);
-}, { passive: true });
-meet.addEventListener('toggle', () => {
-  const on = meet.open;
-  holoGet().then((h) => { if (h) (meet.open ? h.show() : h.hide()); });
-  root.classList.toggle('l-meeting', on);
-  if (on) requestAnimationFrame(() => requestAnimationFrame(() => meet.classList.add('is-in')));
-  else { meet.classList.remove('is-in'); meetPinned = false; }
-  sound.play(on ? 'reveal' : 'conceal', { x: innerWidth * .2 });
-  if (st) tween(st, 'meet', on ? 1 : 0, on ? 1.8 : 1.2, inOut);
-});
-// a click keeps it open; a hover with intent previews it, and leaving lets it go
-meetSum.addEventListener('click', (e) => { e.preventDefault(); if (meet.open && !meetPinned) { meetPinned = true; return; } setMeet(!meet.open, true); });
-if (fine) {
-  meet.addEventListener('pointerenter', () => { clearTimeout(meetT); if (!meet.open) meetT = setTimeout(() => setMeet(true, false), 260); });
-  meet.addEventListener('pointerleave', () => { clearTimeout(meetT); if (meet.open && !meetPinned) meetT = setTimeout(() => setMeet(false), 420); });
-}
+/* the surface no longer opens a personal record; the names stay so the rest of the page needs no other change */
+const meet = { open: false }; const setMeet = () => {};
 
 /* ------------------------------------------------------------ About: the visor and the photograph */
 /* the three skills show themselves in the visor: hovering or focusing previews one, pressing keeps it */
@@ -969,4 +922,4 @@ if (world) {
 } else requestAnimationFrame(loop);
 addEventListener('pageshow', (e) => { if (e.persisted) root.classList.remove('l-veil-on', 'l-leaving'); });
 
-window.__home = { get holo() { return holo; }, world, st, P, go, cities, chooseCity, unselect, goTo, setIndex, showLabel, projects, jAt, yFor, get seg() { return seg; } };
+window.__home = { world, st, P, go, cities, chooseCity, unselect, goTo, setIndex, showLabel, projects, jAt, yFor, get seg() { return seg; } };
