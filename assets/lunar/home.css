@@ -769,7 +769,7 @@ html.l-poster-off .l-world { background-image: none; }
 .l-meet[open] .l-meet-face svg { transform: rotate(45deg); }
 .l-meet-body, html.l-holo .l-meet-body { grid-template-columns: minmax(0, 26em); }
 @media (max-width: 760px) { .l-hints[data-for="home"] { bottom: calc(max(var(--pad), env(safe-area-inset-bottom)) + 112px); } .l-cue { padding: 11px 20px 10px; gap: 7px; } .l-cue-k { font-size: 14px; } }
-/* the résumé, under Explore work: the same ring, then the two formats as small chips */
+/* the resume, under Explore work: the same ring, then the two formats as small chips */
 .l-cv { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 20px; margin-top: 16px; }
 .l-cv-main { display: inline-flex; align-items: center; gap: 22px; color: var(--stone); text-decoration: none; text-transform: uppercase; letter-spacing: .3em; font-size: 11.5px; }
 .l-cv-main .l-ring { border-color: rgba(235, 230, 222, .32); }
