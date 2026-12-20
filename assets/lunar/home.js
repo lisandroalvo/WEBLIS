@@ -11,11 +11,11 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=336';
-import { music, mountMusic } from './music.js?v=336';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=336';
-import { createReach } from './reach.js?v=336';
-import { createDeepUI } from './deep-ui.js?v=336';
+import { sound } from './audio.js?v=337';
+import { music, mountMusic } from './music.js?v=337';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=337';
+import { createReach } from './reach.js?v=337';
+import { createDeepUI } from './deep-ui.js?v=337';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,7 +64,7 @@ function goPlain(why) {
 }
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=336');
+    const { createWorld } = await import('../env/world.js?v=337');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -196,7 +196,6 @@ function stroke(a, b, v, pressed, x) {
   world.pebbles.sweep([a.x, a.z], [b.x, b.z], r * 1.4, v);
   const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
   if (v > 1 || (pressed && v > .4)) world.dust.kick(b.x, b.z, dx / l, dz / l, Math.min(1.3, .25 + v / 6), Math.round(Math.min(20, 1 + v * (pressed ? 2.2 : 1.5))));
-  sound.sand(Math.min(1, v / 6) * (pressed ? 1.3 : 1), x, l);
   if (!root.classList.contains('l-touched')) root.classList.add('l-touched');
 }
 function onGround(x, y, pressed) {
@@ -256,7 +255,7 @@ if (world) {
       ground = null; holdT = 0;
       const g = onGround(e.clientX, e.clientY, true);
       P.kind = g ? 'sand' : 'look';
-      if (g) sound.play('crunch', { x: e.clientX });
+
     } else if (seg.id === 'lab' && nearPod(e.clientX, e.clientY)) {
       P.kind = 'pod'; world.dragPod(e.clientX, e.clientY); root.classList.add('l-dragging');
       sound.play('press', { x: e.clientX });
@@ -402,10 +401,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=336'), import('./strata.js?v=336'),
+  import('./case-hero.js?v=337'), import('./strata.js?v=337'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=336' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=337' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
