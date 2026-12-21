@@ -3,20 +3,23 @@
 Living document for the Travelers cinematic case study. Read this first in any new session.
 Earlier audit and v1 storyboard: [travelers.md](travelers.md).
 
-## Status (2026-12-21)
+## Status (2026-12-21, Milestone 1 revision)
 
 | Item | State |
 |---|---|
-| Version A: live Three.js hero (`travelers-showcase.html`) | Done, kept for comparison (commit 45bd7b8) |
-| Deliverable A: 16 s product film | Done, waiting for approval |
-| Deliverable B: hero graphic, Blender Cycles | Done, waiting for approval |
-| Deliverable C: gallery preview (`travelers-preview.html`) | Done, waiting for approval |
-| Slides 03–14 | Not started (approval boundary) |
+| Version A: live Three.js hero (`travelers-showcase.html`) | Kept for comparison (commit 45bd7b8) |
+| Version B: milestone 1 film, still and gallery (`travelers-preview.html`) | **Not approved** by the owner (logo soft, phone artificial, brown background, yellow pins, repeated stories row, Mixkit licence). Kept for comparison |
+| Version C: revised milestone (`travelers-c.html`) | Done, waiting for visual approval |
+| Version C Slide 02: interactive product discovery | Done: Discover, Stories, Places, Map with the real screens |
+| Version C film (20 s) | See "Film, Version C" |
+| Logo | **Proposal only**: traced vector from the largest raster. Needs the owner's approval or the original vector |
+| Slides 03 onwards | Not started (approval boundary) |
 | Branch | `feature/travelers-showcase`, local only. Not pushed, merged or deployed |
 
 ## Approval boundaries
 
-- Stop after milestone 1 until the owner approves the look. Do not produce all 14 slides before that.
+- Stop after the revised milestone (Version C) until the owner approves the look. Do not produce the remaining slides before that.
+- Preserve Versions A, B and C side by side for comparison.
 - Do not push, merge, deploy or touch `release/immersive-portfolio`, `main` or `backup/original-portfolio`.
 - Do not work on other portfolio projects.
 - Do not redraw, invent or alter any app screen, logo or text. Only the owner's own screens are used.
@@ -31,36 +34,60 @@ Earlier audit and v1 storyboard: [travelers.md](travelers.md).
 
 ## Source material
 
-- Figma: `qP9dBXhTGhRxRPinppFBlf` node 6:258 (the Travelers file). The Figma desktop app answers for whichever file is the active tab, and every attempt returned a different file, so **no screen in this milestone came from Figma directly**.
-- Fallback actually used: the owner's own exported screens already in the portfolio, `assets/recovered/App 1, 4, 14, 15, 22, 33.png` (780×1688, each with its own status bar and notch). These are the source for every UI pixel in the film and the still.
-- To swap in higher-resolution screens: open the Travelers file as the active Figma tab, export the frames at 3x, and re-run `ui_anim.py`, `film_scene.py` and `graphic_b.py`.
+- **Travelers.zip** in `~/Downloads` (46.9 MB, 98 files): the owner's export of the Travelers Figma file. Every Version C screen and cut-out comes from it. Contact sheet with every file grouped and tagged: review package item 10.
+  - App 1–36 (780×1688): the Travelers social app: feed, stories (2–6), world map and search for "Miami" (7–12), Miami map (13), map with places (14), place page (15), upload and post with a location (16–31), loading (32), feed with the new post (33–35).
+  - HOME 1–9: splash screens. HOME 10–40: **Travelers Agents**, a hotel booking tool for agents (search, dates, guests, results, chat with clients, payment link, voucher). Not used anywhere yet.
+  - Intro 1–4: iOS notification and App Clip. Components 1–75: icons, pins, progress, checkbox.
+  - Frame 3 (244×100): the wordmark, the largest logo file. Frame / Frame-1: the globe mark.
+- **Not found anywhere** (export, repository and its history, `~/Documents/Codex/…/repository`, Spotlight): wireframes, research, personas, user flows, information architecture, usability notes, and the five SVGs the old HTML referenced (`traveliso.svg`, `travelersbaner.svg`, `travelersimg1.svg`, `traveler2.svg`, `travel-suduy.svg`). The `Frame 8948606.svg` in the old repository is a vector, but it is a blue personal mark, not Travelers.
+- **Figma access** (checked 2026-12-21):
+  - Requested: file `qP9dBXhTGhRxRPinppFBlf` ("Travelers"), node `6:258`.
+  - The Figma desktop MCP only reads the document that is the active tab in the Figma app. `get_metadata` for `6:258` returned "No node could be found for the provided nodeId: 6:258 … the document containing the node is the active tab". With no node it returned the current selection, which belongs to an unrelated payroll file (not inspected further).
+  - Missing: the remote Figma MCP server (`plugin:figma:figma`), which can read a file by its key, needs to be authorised with `/mcp`. Until then, the export zip is the source.
+- Version A/B used `assets/recovered/App 1, 4, 14, 15, 22, 33.png`; these are identical exports of the same frames.
 
-## Asset inventory
+## Asset inventory (Version C, `assets/showcase/travelers/c/`, made by `tools/showcase/travelers/prep_c.py`)
+
+| Asset | From the export | Size | Used in |
+|---|---|---|---|
+| app-1 feed | App 1 | 780×1688 | Slide 02 Discover, Stories; film 3–7.7 s, 12–12.7 s |
+| app-2…6 stories | App 2–6 | 780×1688 | Slide 02 Stories (cycle and tap); film uses 4 and 5 |
+| app-7 world map, app-8/10/12 search typing "Miami" | App 7, 8, 10, 12 | 780×1688 | Slide 02 Map; film 12.7–15.7 s |
+| app-13 Miami map, app-14 map with places | App 13, 14 | 780×1688 | Slide 02 Map; film 15.7–17 s |
+| app-15 place page | App 15 | 780×1688 | Slide 02 Places; film 17–20 s |
+| pin-0…7 | lifted from App 14 with a colour mask (only pixels that differ from App 13) | 86×114 each | Pins that drop onto App 13 and end pixel-identical to App 14 |
+| cut-post, cut-stories, cut-place, cut-placepost | crops of App 1 and App 15 | see cuts.json | Lifted components in Slide 02 |
+| body.webp, refl.webp, pose.json | Blender (`slide_render.py`), phone v2 | 2000×2400 | Slide 02 phone body, glass reflections, display pose |
+| logo-proposal.svg | traced from Frame 3 (`trace_logo.py`) | vector | Page header, film title and end card. **Proposal** |
+
+Tap rings are drawn on top; they are not part of the app. No app pixel is redrawn or generated.
+
+### Version A/B assets (kept)
 
 | Asset | Source | Size | Used in |
 |---|---|---|---|
-| Feed (App 1) | assets/recovered/App 1.png | 780×1688 | Film 3–7.7 s and 11–11.5 s, still screen |
-| Story (App 4) | assets/recovered/App 4.png | 780×1688 | Film 7.7–11 s |
-| Map, Miami (App 14) | assets/recovered/App 14.png | 780×1688 | Film 11.5–14 s |
-| Place page (App 15) | assets/recovered/App 15.png | 780×1688 | Film 13.3–16 s |
-| Stories row | cut from App 1 | 796×310 | Still, floating card |
-| Place card | cut from App 15 | 784×144 | Still, floating card |
-| Traveller post | cut from App 15 | 564×1030 | Still, floating card |
-| Logo | assets/showcase/travelers/logo.webp | 228×78 | Film title and end card (shown at 2x, slightly soft) |
+| Feed, story, map, place page | assets/recovered/App 1, 4, 14, 15 | 780×1688 | Version B film and still |
+| Logo | assets/showcase/travelers/logo.webp | 228×78 | Version B (soft at title size) |
 
-Tap rings in the film are drawn on top; they are not part of the app.
+## Logo
+
+- The largest logo source is the raster `Frame 3.png` (244×100, about 228×78 of artwork). No vector exists in any reachable source (see Source material).
+- Version C uses a **reconstruction proposal**: `trace_logo.py` traces the raster's alpha at 10× with potrace (`potracer`), one path in the logo's own orange `#FFA800`, and resvg renders it at whatever size it is shown. It is sharp at 4K width (review item 1). Corners are slightly rounder than the original.
+- It is not generated by AI and not an upscale. It still needs the owner's approval, or the original vector from the owner, before any public use.
 
 ## Footage and licences
 
-| Asset | Source | Licence | Status |
-|---|---|---|---|
-| "Sunset over the coast of Florida" (24550), 720p | mixkit.co | Mixkit Restricted License | **Confirm before publishing.** Page says free for commercial and non-commercial projects; the full terms could not be opened from here |
-| "Clouds over a beach in Miami" (24555), 720p | mixkit.co | Mixkit Restricted License | Same as above |
-| Earth day, night and cloud textures | Solar System Scope (already in `assets/env/earth`) | CC BY 4.0 | Credit required; shown under the film in the preview |
-| Outfit font (film titles) | Google Fonts | SIL OFL | OK |
+| Asset | Source | Creator | Licence | Download | Status |
+|---|---|---|---|---|---|
+| "Aerial sunset view of Miami Beach skyline", Pexels 34587813, https://www.pexels.com/video/aerial-sunset-view-of-miami-beach-skyline-34587813/ | `https://videos.pexels.com/video-files/34587813/14656890_2560_1440_30fps.mp4` | Gene Telepov | Pexels License (free to use and modify, attribution not required; no selling unaltered copies) | 2560×1440, 29.97 fps, 14.1 s (native 3840×2160) | **Used** in the Version C film, downscaled to 1920×1080 and cropped to 1600×1080 |
+| "Breathtaking aerial view of Miami Beach skyline", Pexels 38025867, https://www.pexels.com/video/breathtaking-aerial-view-of-miami-beach-skyline-38025867/ | `https://videos.pexels.com/video-files/38025867/16140025_2560_1440_30fps.mp4` | Adolax X (@adolaxfly) | Pexels License | 2560×1440, 29.97 fps, 16.3 s (native 3840×2160) | Downloaded, kept for later slides (daytime) |
+| Mixkit 24550 and 24555 (720p) | mixkit.co | | Mixkit **Restricted** License: personal, non-commercial only | 1280×720 | **Removed from Version C.** Still inside Version B's film; Version B must not be published |
+| Earth day, night and cloud textures | Solar System Scope (`assets/env/earth`) | | CC BY 4.0 | | Credit shown under the film |
+| Studio HDRI (`studio.exr`, bundled with Blender) | Poly Haven, Greg Zaal | | CC0 | | Reflections on the phone |
+| Outfit font | Google Fonts | | SIL OFL | | OK |
 
-Mixkit only allowed 720p downloads (1080p and 4K returned 403). Pexels and Pixabay refused automated downloads. The footage is blurred slightly and graded so the upscale doesn't show.
-No reference footage or artwork from tarasmd.com is used in any output; it was downloaded only for analysis to the session scratchpad.
+Pexels licence checked on pexels.com/license on 2026-12-21. Footage is not upscaled: 2560×1440 is downscaled to the film's 1600×1080 frame.
+No reference footage or artwork from tarasmd.com is used in any output.
 
 ## Installed software (Mac: M2 Pro, 19-core GPU, 16 GB, macOS 14.5)
 
@@ -68,7 +95,8 @@ No reference footage or artwork from tarasmd.com is used in any output; it was d
 |---|---|---|
 | Blender 5.3.0 | `brew install --cask blender` | Background rendering and Python API tested. Cycles on Metal GPU works |
 | FFmpeg 7.1 (static) | `imageio-ffmpeg` in `~/Projects/.weblis-prod/venv`, linked at `~/Projects/.weblis-prod/bin/ffmpeg` | libx264, VideoToolbox H.264/HEVC/ProRes, VP9, AV1, WebP. No ffprobe (use `ffmpeg -i`) |
-| Pillow | same venv | Replaces ImageMagick for compositing and contact sheets |
+| Pillow, numpy, scipy | same venv | Replace ImageMagick for compositing, cut-outs and contact sheets |
+| potracer, resvg-py | same venv (pip) | Logo tracing and vector rendering |
 | ImageMagick | not installed | Homebrew 7 treats macOS 14 as Tier 3 with no bottles; it would compile 21 formulae from source. Pillow covers the need |
 | Homebrew FFmpeg | not installed | Same reason |
 
@@ -76,78 +104,109 @@ Environment tests run: Blender Python, 3D scene with lights and materials, anima
 
 ## Pipeline (all scripts in `tools/showcase/`)
 
-1. `travelers/ui_anim.py`: builds the animated phone screen (390 PNG frames) from the original screens: feed, story opening from its thumbnail, map, place page push.
-2. `travelers/film_scene.py`: Blender (Eevee), two passes: `phone` (titanium phone with the UI sequence on its display, transparent) and `earth`. About 0.6 s per 1600×1080 frame on the M2 Pro (146 frames in 88 s).
-3. `travelers/compose.py`: layers background, Earth, footage, phone, shadow, titles and vignette, and pipes to FFmpeg. 480 frames in 49 s.
-4. `travelers/graphic_b.py`: Version B still, Cycles on Metal, 3640×2048 at 160 samples in 68 s.
-5. `blender/phone.py`: shared phone model (rounded titanium body, glass, display, side buttons), cards, pins and light helpers.
+Version C:
+1. `travelers/prep_c.py <zip_src> assets/showcase/travelers/c`: web screens, cut-outs and pins from the export (`cuts.json` records every crop box).
+2. `blender/phone2.py`: phone v2: flat titanium band with micro bevels (Bevel + WeightedNormal), separate front glass with coat, display, antenna lines, rounded buttons. `studio()` is a product-photography rig: a large soft key and fill that light but do not reflect, soft-gradient strip and sweep cards that only reflect, a faint warm rim. `studio_hdri()` puts the CC0 studio HDRI in glossy rays only, so the background stays the page's own.
+3. `travelers/phone_test.py`: v1 vs v2 close-up test renders (review item 2).
+4. `travelers/slide_render.py`: Slide 02 passes, Cycles on Metal: `body.png` (display as a holdout: a transparent hole with exact anti-aliased corners), `full.png` (black display: the glass reflections) and `pose.json` (the display's pose for the same camera). 2000×2400 at 128 samples.
+5. `travelers/ui_anim_c.py`: the film's animated screen (510 frames) from the export, including the real "Miami" search and the pins dropping onto App 13.
+6. `travelers/film_scene_c.py`: film passes. `phone` in Cycles with phone v2 (40 samples, denoised, about 7.7 s a frame at 1600×1080); `earth` in Eevee. Florida's spot on the globe is read from the sphere's own UVs and turned to face the camera before the dive.
+7. `travelers/compose_c.py`: composite and encode; the logo SVG is rasterised at the exact size shown each frame.
+8. `travelers/trace_logo.py`, `travelers/contact_sheet.py`.
 
-Masters (not in the repo): `~/Projects/.weblis-prod/masters/travelers/` (film master H.264 CRF 12, 20 MB; still PNG 8 MB; .blend).
-Web delivery (in the repo): `assets/showcase/travelers/media/`
+Version B scripts (`ui_anim.py`, `film_scene.py`, `compose.py`, `graphic_b.py`, `blender/phone.py`) are unchanged.
 
-| File | Size |
+Masters (not in the repo): `~/Projects/.weblis-prod/masters/travelers/`. Web delivery: `assets/showcase/travelers/media/` and `assets/showcase/travelers/c/`.
+
+## Slide 02, Version C: interactive product discovery
+
+Page: `travelers-c.html` (`#discovery` opens it directly). Code: `assets/showcase/c/slide02.js` and `slide02.css`.
+
+- Left: "02 / Discovery", headline, short paragraph, four feature tabs (Discover, Stories, Places, Map) with an active line and dot, a description for the selected feature and a progress bar.
+- Right: the Blender-rendered phone. The real screens sit behind its see-through display, mapped onto the display's four corners as the render's camera sees them: an exact plane-to-plane projective transform computed in JS from `pose.json` (no CSS `perspective`, so every engine draws the same thing). Glass reflections are a separate transparent layer on top.
+- Lifted components are the same pixels as the screen below, raised along the screen's real normal and re-projected every frame, with a shadow on the glass and an empty slot where they came from.
+
+| Feature | What happens (all real screens) |
 |---|---|
-| travelers-film.webm (VP9) | 2.1 MB |
-| travelers-film.mp4 (H.264, faststart) | 4.1 MB |
-| travelers-film-poster.jpg | 127 KB |
-| travelers-b-1820.webp | 99 KB |
-| travelers-b-3640.webp | 194 KB |
+| Discover | Feed (App 1); the first post lifts off the screen |
+| Stories | The stories row lifts, Kitty El.'s thumbnail is tapped and her story expands from it; stories advance every 2.8 s or on a click/tap on the phone |
+| Places | The place page (App 15) pushes in; its header and first post lift |
+| Map | World map → search field and keyboard → "Miami" typed → suggestions → Miami map; the eight places drop in as pins; one pin pulses and opens the place page. The other pins have no screens, so they are not clickable |
 
-## Film (Deliverable A), 16 s, 1600×1080, 30 fps, silent
+- Each feature also moves the light behind the phone and the framing slightly.
+- Keyboard: Tab to the tabs, arrow keys / Home / End to switch; the selected tab is the only tab stop; the pin and the story area are focusable buttons when active. Touch works on every control.
+- The wheel and trackpad still move the gallery over this slide; nothing is trapped. The feature sequence pauses when the slide is off screen and restarts when it returns.
+- Reduced motion: no transitions or auto-advance; every control still works.
+- Phones (under 900 px): text and pill tabs above the phone, normal vertical scroll.
+
+## Film, Version C: 20 s, 1600×1080, 30 fps, silent
 
 | Time | Shot |
 |---|---|
-| 0–3 s | Travelers logo wipes in on a warm dark studio |
-| 3–7 s | Earth from orbit (North America in view), the phone rises with the feed. "Discover the world / through the people who explore it." |
-| 6.5–7 s | Camera dives through the atmosphere into Florida coast footage at dusk |
-| 7–11 s | A story opens from its thumbnail. "Stories / Follow their stories" |
-| 11–14 s | Map of Miami, a pin is tapped. "Explore the map / Find places" |
-| 13–16 s | Place page slides in; logo end card |
+| 0–3 s | Traced vector logo wipes in on a near-black studio |
+| 3–6.5 s | The portfolio Earth turns Florida towards the camera; the phone rises with the feed. "Discover the world / through the people who explore it." |
+| 6.1–7 s | The camera dives towards South Florida into Miami Beach at dusk (one continuous Pexels clip from here to the end) |
+| 7.4–12.3 s | Kitty El.'s story opens from its thumbnail, advances to the next moment, closes back into the feed. "Stories / Follow their stories" |
+| 12.7–17 s | Map tab → world map → search "Miami" → suggestion → Miami map → the places drop in as pins. "Map / Search a city" |
+| 17–20 s | A pin opens the place page. "Places / Open a place"; logo end card |
 
-## Gallery (Deliverable C)
+The Earth shot shows Florida turning to face the camera (checked on the rendered frame: the dive starts over South Florida and the Bahamas). It does not show a continuous zoom from orbit to Miami Beach: the dive cuts to aerial footage of Miami Beach, which matches the "Miami" search on the phone.
 
-- `travelers-preview.html` + `assets/showcase/gallery.js` + `gallery.css` (on top of Version A's `showcase.css`).
-- Desktop: horizontal track; wheel, trackpad, arrow keys, Page Up/Down, Home/End, touch drag. Eased, no inertia past the stop point.
-- Phones (under 900 px): normal vertical scroll.
-- Video: sources load only when near; plays muted and inline while at least half is on screen; pauses otherwise; Play/Pause button; poster.
-- Reduced motion: no autoplay and no entrance motion; the Play button still works.
+| File | Size |
+|---|---|
+| Master, H.264 CRF 12 (`~/Projects/.weblis-prod/masters/travelers/travelers-film-c-master.mp4`, not in the repo) | 27.8 MB |
+| `assets/showcase/travelers/media/travelers-film-c.webm` (VP9) | 3.0 MB |
+| `assets/showcase/travelers/media/travelers-film-c.mp4` (H.264, faststart) | 5.6 MB |
+| `assets/showcase/travelers/media/travelers-film-c-poster.jpg` | 141 KB |
+
+Render: phone pass 510 frames in Cycles (Metal), about 55 minutes; Earth pass 125 frames in Eevee; composite and encode 53 s.
+Checked: one frame per second over the whole film, the end card, and the logo at title size. Plays in Chrome and WebKit on the page with no console errors.
+
+## Version B (kept for comparison)
+
+- 16 s film (`travelers-film.*`), Blender Eevee phone v1, Mixkit 720p footage (non-commercial licence), raster logo.
+- Still graphic `travelers-b-*.webp`, gallery `travelers-preview.html`.
 
 ## Measurements (all real, local server, 2026-12-21)
 
-- Chrome 1440×900, scrolling the whole gallery forwards and back with the film playing: 1,443 frames, median 8.3 ms, p95 9.2 ms, 0 frames over 33 ms, JS heap about 1 MB.
-- First load downloads about 2.3 MB in total (page 18 KB, poster 127 KB, still 99 KB, film WebM 2.1 MB).
-- Nine viewports (2560×1440 to 375×812) in Chrome and in WebKit (Playwright's Safari engine): film plays, still loads, no sideways overflow, no console errors. On desktop the film pauses once scrolled away.
+- Version B gallery, Chrome 1440×900: 1,443 frames, median 8.3 ms, p95 9.2 ms, 0 over 33 ms.
+- Version C Slide 02, Chrome 1440×900, while recording video and stepping through every feature and the pin (about 30 s): 3,556 frames, median 8.3 ms, p95 9.3 ms, 11 frames over 33 ms and 2 over 50 ms (all during screen changes while recording), JS heap 2.9 MB.
+- Slide 02 assets: screens 13 × about 60–200 KB (WebP), body 77 KB, reflections 16 KB, cut-outs and pins about 300 KB; the whole `c/` folder is 2.2 MB.
+- Slide 02 controls tested in Chrome at 1920×1080, 1440×900, 1024×768, 768×1024 (touch) and 390×844 (touch, mobile); WebKit (Playwright) at 1440×900 and 390×844; Chrome with reduced motion. Every tab, the story tap, the map pin and the arrow keys work; no sideways overflow; no console errors.
+- Headless WebKit (Playwright) paints the projected screen offset from where it reports it, even though the element's geometry matches Chrome exactly. **Real Safari** on this Mac (narrow window, Map selected) draws the screen exactly on the display; checked by screenshot.
 
-## Proposed 14-slide storyboard (after approval)
+## UX-focused storyboard (proposal, adapted to the material that exists)
 
-| # | Type | Slide | Source |
-|---|---|---|---|
-| 01 | Video | Product film | Done |
-| 02 | Graphic | Hero: feed with floating stories, place card, post | Done |
-| 03 | Video | Discover places: footage behind the phone, place page scroll | App 15, 22 |
-| 04 | Full-height graphic | Three phones: feed, map, place page | App 1, 14, 15 |
-| 05 | Video | Map: pins drop, place card opens | App 14, 15 |
-| 06 | Graphic | Design system: colours, type, components | Needs Figma access |
-| 07 | Video | Community feed scroll and stories | App 1, 4, 33 |
-| 08 | Graphic | Destination detail with matching location light | App 15 |
-| 09 | Video | Interaction detail: create a post | App 22, 33 (to verify) |
-| 10 | Full-height graphic | Exploded place page | App 15 |
-| 11 | Video | 3D pins, globe, camera icons loop | New 3D objects |
-| 12 | Graphic | User journey: map to place to post | App 14, 15, 22 |
-| 13 | Graphic | UI close-up | Needs 3x Figma exports |
-| 14 | Graphic | Closing product shot and return to the field | Existing screens |
+| # | Section | Type | Source | State |
+|---|---|---|---|---|
+| 01 | Cinematic introduction | Film | App 1, 4, 5, 7–15, Pexels, Earth | Version C film |
+| 02 | Interactive product discovery | Interactive | App 1–15 | Version C Slide 02 |
+| 03 | The problem and design challenge | Short text + one image | **Needs the owner's words**: no brief or problem statement exists in the material | Missing |
+| 04 | Research and user insights | Text + images | **Missing**: no research, interviews or personas exist | Missing, leave out unless provided |
+| 05 | Information architecture and user flows | Diagram | Can be drawn from the real flows in the export (feed → stories, map → search → place, upload → post with location), labelled as a reconstruction from the final screens; **original IA/flows missing** | Possible, needs the owner's OK |
+| 06 | Original wireframes | Gallery | **Missing**: none found | Leave out unless provided |
+| 07 | Wireframe vs final design (drag divider) | Interactive | Needs matching wireframe/final pairs; would not be generated from the final UI | Blocked on 06 |
+| 08 | Interactive design system | Interactive | Components 1–75, colours and type from the screens, wordmark | Possible (vector logo pending) |
+| 09 | Posting a moment | Film | App 16–31: pick a video, select the location on the map (Patagonia), confirm, loading, the new post in the feed (33–35) | Possible, not yet in the portfolio |
+| 10 | Stories experience | Interactive or film | App 2–6, 36 | Partly in Slide 02 |
+| 11 | Map exploration | Film | App 7–15 | Partly in film and Slide 02 |
+| 12 | Travelers Agents: booking for agents | Film + graphic | HOME 10–40: hotel search, dates, guests, results, client chat, payment link, voucher | Possible, unused so far |
+| 13 | Onboarding and App Clip | Graphic | Intro 1–4, HOME 1–9 | Possible |
+| 14 | Interface craftsmanship | Close-up graphic | Screens at 780 px; sharper close-ups need 3x exports | Possible at current size |
+| 15 | Closing product film | Film | Existing screens | Possible |
+| 16 | Learnings and verified outcomes | Text | **Needs the owner's words**; no outcomes or metrics exist | Missing |
 
-Estimate for slides 03–14: about 3 rendering sessions of the size of this milestone. Render time itself is small (minutes per slide); most of the time is art direction and review.
+Missing material to request: wireframes, research or test notes, the project brief, the original logo vector, and Figma access (remote MCP authorisation or 3x exports).
 
 ## Known limitations
 
-- No direct Figma export (see Source material). Screens are 780 px wide; fine at gallery size, but they limit extreme close-ups.
-- Footage is 720p, upscaled to 1600 px with a slight blur.
-- The logo is only 228×78; it is a little soft at the film's title size.
-- Earth: the dive is toward North America, not pinned exactly to Florida.
-- Safari was tested with Playwright's WebKit engine only, not Safari on a real Mac or iPhone.
-- Compared with the volapp reference, Version B leaves more empty space and uses a smaller phone in frame; slide 04 should try a tighter, larger crop.
+- Logo is a traced proposal, not the original vector.
+- Screens are 780 px wide (2x of 390 pt). Sharp in Slide 02 and the film; extreme close-ups need 3x exports.
+- Only one dusk Miami Beach clip is used in the film; it is a single location, so the film does not claim other destinations.
+- The phone body in Slide 02 is a still render: the phone itself does not rotate; the interface, lifted parts, light and framing move.
+- Real Safari was checked once in a narrow window only (read-only screenshot); full Safari interaction testing used Playwright's WebKit.
 
 ## Review package
 
-`~/Desktop/Travelers showcase review/Milestone 1/`: film (web and master), Version B PNG, A vs B, reference comparisons, desktop and phone screenshots.
+- Version B: `~/Desktop/Travelers showcase review/Milestone 1/`.
+- Version C: `~/Desktop/Travelers showcase review/Milestone 1 revision (Version C)/`.

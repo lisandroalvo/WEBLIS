@@ -1,0 +1,94 @@
+/* Slide 02, Version C: interactive product discovery.
+   Stage = 1000 x 1200 px coordinate space of the Blender render, scaled to fit with --s. */
+.pd{--gx:72%;--gy:58%;--ga:.34;--gc:248,168,0;--cool:.10;
+  display:grid;grid-template-columns:minmax(340px,440px) auto;align-items:center;gap:clamp(40px,5vw,96px);
+  height:100vh;padding:0 clamp(24px,3vw,56px);position:relative;isolation:isolate}
+.pd::before{content:"";position:absolute;inset:-10vh -6vw;z-index:-1;pointer-events:none;
+  background:radial-gradient(38% 46% at var(--gx) var(--gy),rgba(var(--gc),var(--ga)) 0%,rgba(var(--gc),0) 70%),
+             radial-gradient(30% 40% at 18% 30%,rgba(120,170,255,var(--cool)) 0%,rgba(120,170,255,0) 70%);
+  transition:--gx 1.4s,--gy 1.4s,background 1.4s;filter:blur(2px)}
+@property --gx{syntax:'<percentage>';inherits:true;initial-value:72%}
+@property --gy{syntax:'<percentage>';inherits:true;initial-value:58%}
+@property --ga{syntax:'<number>';inherits:true;initial-value:.34}
+@property --cool{syntax:'<number>';inherits:true;initial-value:.1}
+.pd{transition:--gx 1.4s var(--ease),--gy 1.4s var(--ease),--ga 1.4s var(--ease),--cool 1.4s var(--ease)}
+
+/* copy column */
+.pd-copy{max-width:440px}
+.pd-eyebrow{margin:0 0 22px;font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:var(--mute)}
+.pd-eyebrow span{color:#ffb21e}
+.pd h2{margin:0 0 22px;font-weight:300;font-size:clamp(40px,3.6vw,60px);line-height:1.02;letter-spacing:-.03em}
+.pd-lede{margin:0 0 40px;font-weight:300;font-size:17px;line-height:1.6;color:#ddd1c1}
+.pd-tabs{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.pd-tab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto;align-items:center;
+  padding:16px 4px;border-bottom:1px solid var(--line);font-size:19px;font-weight:300;color:#bfb2a1;position:relative;
+  transition:color .3s var(--ease),padding .4s var(--ease)}
+.pd-tab b{font-weight:400;font-size:12px;letter-spacing:.14em;color:#8d8070;transition:color .3s}
+.pd-tab::after{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:0;background:#ffb21e;transition:width .9s var(--ease)}
+.pd-tab i{width:8px;height:8px;border-radius:50%;background:#ffb21e;opacity:0;transform:scale(.4);transition:opacity .3s,transform .4s var(--ease)}
+.pd-tab:hover{color:var(--ink)}
+.pd-tab[aria-selected="true"]{color:var(--ink);padding-left:12px}
+.pd-tab[aria-selected="true"] b{color:#ffb21e}
+.pd-tab[aria-selected="true"]::after{width:100%}
+.pd-tab[aria-selected="true"] i{opacity:1;transform:none}
+.pd-tab:focus-visible{outline:2px solid #ffb21e;outline-offset:2px;border-radius:4px}
+.pd-panel{min-height:92px;margin-top:24px}
+.pd-desc{margin:0;font-size:16px;font-weight:300;line-height:1.6;color:#e7dccd;max-width:400px}
+.pd-desc.swap{animation:pd-in .6s var(--ease)}
+@keyframes pd-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pd-progress{display:flex;align-items:center;gap:14px;margin-top:20px;font-size:11px;letter-spacing:.2em;color:var(--mute)}
+.pd-progress i{position:relative;width:120px;height:1px;background:#ffffff26;overflow:hidden}
+.pd-progress i::before{content:"";position:absolute;inset:0;background:#ffb21e;transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .5s var(--ease)}
+.pd-hint{margin:10px 0 0;font-size:12px;letter-spacing:.06em;color:#ffcf73;min-height:18px;opacity:0;transition:opacity .5s}
+.pd-hint.on{opacity:1}
+
+/* stage */
+.pd-stagewrap{position:relative;height:min(96vh,1150px,calc((100vw - 560px) * 1.2));aspect-ratio:1000/1200;overflow:clip}
+.pd-stage{position:absolute;left:0;top:0;width:1000px;height:1200px;transform-origin:0 0;transform:scale(var(--s,1))}
+.pd-cam{position:absolute;inset:0;transform:translate3d(var(--cx,0px),var(--cy,0px),0) scale(var(--cz,1));transition:transform 1.6s var(--ease)}
+.pd-par{position:absolute;inset:0;transform:translate3d(var(--px,0px),var(--py,0px),0);transition:transform .9s var(--ease)}
+.pd-3d{position:absolute;inset:0;pointer-events:none}
+.pd-screen{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0}
+.pd-ui{position:absolute;inset:0;overflow:hidden;background:#000}
+.pd-s{position:absolute;inset:0;width:390px;height:844px;display:block;opacity:0;transition:opacity .45s var(--ease),transform .6s var(--ease),clip-path .7s var(--ease)}
+.pd-s.on{opacity:1}
+.pd-body,.pd-refl{position:absolute;left:0;top:0;width:1000px;height:1200px;display:block;pointer-events:none;user-select:none}
+.pd-refl{opacity:.9}
+/* lifted components: the same pixels as the screen below, raised off the glass */
+.pd-lift{position:absolute;left:0;top:0;transform-origin:0 0;background-size:100% 100%;opacity:0;border-radius:10px;transition:box-shadow 1s var(--ease)}
+.pd-lift.up{opacity:1;box-shadow:0 0 0 .5px #0000001a,0 18px 40px -12px #00000080}
+.pd-slot{position:absolute;background:#fff;opacity:0;border-radius:10px;box-shadow:inset 0 2px 10px #0000002e;transition:opacity .3s var(--ease) .7s}
+.pd-slot.up{opacity:1;transition-delay:0s}
+.pd-sh{position:absolute;border-radius:14px;background:#000;opacity:0;filter:blur(10px);transform:translate(10px,14px);transition:opacity 1s var(--ease)}
+.pd-sh.up{opacity:.32}
+.pd-pin{all:unset;position:absolute;left:0;top:0;transform-origin:0 0;background-size:100% 100%;opacity:0;transition:opacity .3s;cursor:default;pointer-events:none}
+.pd-pin.in{opacity:1}
+.pd-pin.go{pointer-events:auto;cursor:pointer}
+.pd-pin.go::after{content:"";position:absolute;left:50%;top:38%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid #fff;animation:pd-pulse 1.8s ease-out infinite}
+.pd-pin:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:50%}
+@keyframes pd-pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.pd-pinsh{position:absolute;width:26px;height:9px;border-radius:50%;background:#000;opacity:0;filter:blur(3px);transition:opacity .6s}
+.pd-pinsh.in{opacity:.35}
+.pd-tap{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:2.5px solid #fff;background:#ffffff38;
+  opacity:0;transform:scale(.5);box-shadow:0 2px 10px #0004}
+.pd-tap.go{animation:pd-tap .65s var(--ease)}
+@keyframes pd-tap{0%{opacity:0;transform:scale(.5)}25%{opacity:1;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
+.pd-hit{all:unset;position:absolute;left:0;top:0;width:390px;height:844px;cursor:pointer;pointer-events:none}
+.pd-hit.go{pointer-events:auto}
+.pd-hit:focus-visible{outline:2px solid #ffb21e;outline-offset:-4px;border-radius:30px}
+
+html.reduced .pd *,html.reduced .pd{transition:none!important;animation:none!important}
+
+@media (max-width:899px){
+  #film figcaption{position:static;white-space:normal;flex-wrap:wrap;gap:6px 12px;margin-top:14px;line-height:1.5}
+  .pd{display:flex;flex-direction:column;height:auto;padding:12vh 20px 4vh;gap:28px}
+  .pd-copy{max-width:none}
+  .pd-tabs{flex-direction:row;border-top:0;overflow-x:auto;gap:6px;scrollbar-width:none}
+  .pd-tab{grid-template-columns:auto;gap:4px;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font-size:15px;white-space:nowrap}
+  .pd-tab b,.pd-tab i{display:none}
+  .pd-tab[aria-selected="true"]{padding-left:14px;border-color:#ffb21e;background:#ffb21e1a}
+  .pd-tab::after{display:none}
+  .pd-panel{min-height:0;margin-top:16px}
+  .pd-stagewrap{height:auto;width:100%;max-width:520px;align-self:center}
+  .pd::before{inset:0}
+}
