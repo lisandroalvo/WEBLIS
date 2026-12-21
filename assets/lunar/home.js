@@ -4,18 +4,18 @@
    camera follows it on a spring, and the world (journey.js, world.js) turns j into a shot.
    Each chapter has its own touch:
      Surface  the regolith answers the cursor (furrow, berms, pebbles, dust); dragging the sky turns the view
-     Work     the eleven bodies are the work: hover names one, choose it and the camera comes close
+     Work     the twelve bodies are the work: hover names one, choose it and the camera comes close
      About    the pointer moves the light across the visor
      Reach    Trusted by, Reviews, Education and the Channel hang in open sky round the installation (reach.js)
      Lab      a sample pod hangs on a real spring; drag it, release it, tune it, copy it as CSS
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=341';
-import { music, mountMusic } from './music.js?v=341';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=341';
-import { createReach } from './reach.js?v=341';
-import { createDeepUI } from './deep-ui.js?v=341';
+import { sound } from './audio.js?v=342';
+import { music, mountMusic } from './music.js?v=342';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=342';
+import { createReach } from './reach.js?v=342';
+import { createDeepUI } from './deep-ui.js?v=342';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,7 +64,7 @@ function goPlain(why) {
 }
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=341');
+    const { createWorld } = await import('../env/world.js?v=342');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -401,10 +401,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=341'), import('./strata.js?v=341'),
+  import('./case-hero.js?v=342'), import('./strata.js?v=342'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=341' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=342' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));

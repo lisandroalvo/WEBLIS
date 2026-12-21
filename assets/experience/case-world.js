@@ -10,11 +10,11 @@
   const file = location.pathname.split('/').pop().replace('-case-study.html', '');
   const ACC = {
     'dek-noi': '#e8462b', 'dek-noi-rewards': '#f2b632', 'gifts-for-good': '#c9a46a', volindo: '#d4b25a', mediary: '#3fbfa4',
-    bankshift: '#8fb3ff', 'second-servings': '#7fc46b', captain: '#e3a07c', 'kitchen-tune-up': '#e06a4a', travelers: '#5fa8e8', riddara: '#8fb573',
+    bankshift: '#8fb3ff', 'second-servings': '#7fc46b', captain: '#e3a07c', 'kitchen-tune-up': '#e06a4a', travelers: '#5fa8e8', riddara: '#8fb573', 'waste-connections': '#5fae7a',
   };
   const NAME = {
     'dek-noi': ['DEK NOI'], 'dek-noi-rewards': ['REWARDS'], 'gifts-for-good': ['GIFTS', 'FOR GOOD'], volindo: ['VOLINDO'], mediary: ['MEDIARY'],
-    bankshift: ['BANKSHIFT'], 'second-servings': ['SECOND', 'SERVINGS'], captain: ['CAPTAIN'], 'kitchen-tune-up': ['KITCHEN', 'TUNE-UP'], travelers: ['TRAVELERS'], riddara: ['RIDDARA'],
+    bankshift: ['BANKSHIFT'], 'second-servings': ['SECOND', 'SERVINGS'], captain: ['CAPTAIN'], 'kitchen-tune-up': ['KITCHEN', 'TUNE-UP'], travelers: ['TRAVELERS'], riddara: ['RIDDARA'], 'waste-connections': ['WASTE', 'CONNECTIONS'],
   };
   const acc = ACC[file] || '#ff4f1a';
   root.style.setProperty('--acc', acc);

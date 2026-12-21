@@ -3,7 +3,7 @@
    with the rest of the plain softened behind the text. */
 import { World, webglOK } from './world.js?v=9';
 import { audio } from './audio.js?v=1';
-import { PROJECTS } from './projects.js?v=1';
+import { PROJECTS } from './projects.js?v=2';
 
 const root = document.documentElement;
 

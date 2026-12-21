@@ -64,6 +64,8 @@ const BODIES = [
   { name: 'binary', seed: 101, sdf: union([ellipsoid([-.48, 0, 0], [.6, .3, .5]), ellipsoid([.55, .02, .04], [.46, .27, .4])], .16), craters: [36, .03, .16, .18], bumps: 12, fbm: .02, fq: 2.6, ridge: .015 },
   // Riddara: a slab split along clean planes, low and long. Last in the file, so the ten before it never change
   { name: 'slab', seed: 113, facets: 5, sdf: ellipsoid([0, 0, 0], [1, .62, .72]), cuts: [[0, 1, 0, .42], [0, -1, 0, .46], [.5, .8, .2, .5], ...planes(5, .56, .74, [1, .7, 1])], craters: [38, .04, .2, .18], bumps: 8, fbm: .022, fq: 2.4, ridge: .03 },
+  // Waste Connections: a squat, rounded lump, pitted all over. After the slab, so every body before it stays as it was
+  { name: 'lump', seed: 127, sdf: union([ellipsoid([0, 0, 0], [1, .8, .86]), ellipsoid([.34, .34, .1], [.52, .44, .48])], .34), craters: [96, .03, .24, .2], bumps: 26, fbm: .026, fq: 2.6, ridge: .02 },
 ];
 
 function bake(B) {

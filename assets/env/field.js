@@ -1,8 +1,8 @@
-// The field: eleven bodies, one per project, hanging in the sky above the plain, with streams of debris.
+// The field: twelve bodies, one per project, hanging in the sky above the plain, with streams of debris.
 // Each body has its own geology (baked by tools/asteroids.mjs), spin axis, period and drift. They have
 // inertia: a passing cursor can turn them, and they ease back to their own rotation afterwards.
 import * as THREE from 'three';
-import { icosphere, vertsAt } from './icosphere.js?v=341';
+import { icosphere, vertsAt } from './icosphere.js?v=342';
 
 /* the bodies in the order they are baked; ORDER then puts them in the order the work list shows them.
    screen-composed layout for a 16:10 frame: [nx, ny, depth z (toward the viewer), diameter m] */
@@ -18,10 +18,11 @@ const LAYOUT = [
   [.42, -.66, -260, 46],    // 09 Kitchen Tune-Up: an eroded block
   [-.28, .62, -320, 54],    // 10 Travelers: two flattened lobes touching
   [.02, .56, 20, 44],       // Riddara: a slab split along clean planes
+  [.86, .1, -200, 44],      // Waste Connections: a squat, pitted lump
 ];
-// Gifts for Good, Dek Noi, Riddara, Mediary, Dek Noi Rewards, Volindo, Bankshift, Second Servings, Captain, Kitchen Tune-Up, Travelers
-const ORDER = [2, 0, 10, 4, 1, 3, 5, 6, 7, 8, 9];
-const PORTRAIT = [[-.3, .3, 40], null, [.42, .72, -150], [.36, -.1, 40], [-.12, .02, -60], [.2, -.48, 170], [-.5, -.7, -180], [.5, .42, 140], [.46, -.82, -260], [-.42, .66, -320], [-.77, .53, 20]];
+// Gifts for Good, Dek Noi, Riddara, Mediary, Dek Noi Rewards, Volindo, Bankshift, Second Servings, Captain, Kitchen Tune-Up, Travelers, Waste Connections
+const ORDER = [2, 0, 10, 4, 1, 3, 5, 6, 7, 8, 9, 11];
+const PORTRAIT = [[-.3, .3, 40], null, [.42, .72, -150], [.36, -.1, 40], [-.12, .02, -60], [.2, -.48, 170], [-.5, -.7, -180], [.5, .42, 140], [.46, -.82, -260], [-.42, .66, -320], [-.77, .53, 20], [-.62, -.22, -200]];
 const CAM_D = 430, TAN = Math.tan(20 * Math.PI / 180);
 
 const LIGHT = { uSunW: { value: null }, uPlanetW: { value: null } };
@@ -119,7 +120,7 @@ function bodyMaterial(rock, dust, uniforms) {
 
 export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, planet }) {
   LIGHT.uSunW.value = sun; LIGHT.uPlanetW.value = planet;
-  const b = await fetchBin(`${DIR}asteroids.bin?v=2`), head = new Float32Array(b, 0, 2);
+  const b = await fetchBin(`${DIR}asteroids.bin?v=3`), head = new Float32Array(b, 0, 2);
   const count = head[0], NV = head[1], ranges = new Float32Array(b, 8, count * 2);
   const LEVEL = narrow ? 5 : 6;
   const { P, faces } = icosphere(LEVEL);
@@ -134,7 +135,7 @@ export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, plan
   const bodies = [];
   let o = 8 + count * 8;
   for (let i = 0; i < count; i++) {
-    const keep = seed; if (i === 10) seed = 4211;                 // the eleventh draws its own numbers: the rest of the field stays as it was
+    const keep = seed; if (i === 10) seed = 4211; if (i === 11) seed = 5119;                 // the eleventh and twelfth draw their own numbers: the rest of the field stays as it was
     const Q = new Uint16Array(b, o, NV); o += NV * 2;
     const A = new Uint8Array(b, o, NV); o += NV;
     const lo = ranges[i * 2], hi = ranges[i * 2 + 1];
@@ -164,7 +165,7 @@ export async function createField({ DIR, fetchBin, tex, rocks, narrow, sun, plan
     body.w.copy(body.w0);
     mesh.quaternion.setFromEuler(new THREE.Euler(rnd() * 6.28, rnd() * 6.28, rnd() * 6.28));
     group.add(mesh); bodies.push(body);
-    if (i === 10) seed = keep;
+    if (i >= 10) seed = keep;
   }
   // the moonlet: Dek Noi Rewards circles Dek Noi Dashboard
   const moon = bodies[1], parent = bodies[0];

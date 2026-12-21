@@ -87,5 +87,13 @@ export const PROJECTS = [
   "acc": "#5fa8e8",
   "name": "Travelers",
   "field": "Travel community app"
+ },
+ {
+  "href": "waste-connections-case-study.html",
+  "img": "assets/recovered/waste-30.webp",
+  "kind": "wide",
+  "acc": "#5fae7a",
+  "name": "Waste Connections",
+  "field": "Waste management"
  }
 ];
