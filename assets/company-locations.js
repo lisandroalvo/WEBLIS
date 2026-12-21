@@ -153,6 +153,7 @@ window.portfolioLocations = {
       "logo": "Trust by/Frame 8948589.svg",
       "industry": "Health & beauty",
       "city": "la",
+      "url": "https://captainformen.com/",
       "basis": "Location provided by Lisandro",
       "source": null
     },

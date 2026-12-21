@@ -183,3 +183,7 @@ html.lc-rock .lc-arrive::before { background: radial-gradient(50% 50% at 70% 50%
 @media (prefers-reduced-motion: reduce) { .lc-hung { animation: none; } .lc-thread { transform: none; transition: none; } .lc-rise { filter: none; } .lc-mask.lc-near { rotate: none; } }
 /* the way back keeps the homepage's round ring (the older case styles square every corner) */
 html.cw .lc-exit-ring { border-radius: 50% !important; }
+
+/* the opening buttons of a recovered case study (the journey, the live site, the workspace, the tour)
+   are added by different scripts; one even spacing for all of them */
+.hero > a.start { margin: 12px 12px 0 0 !important; }
