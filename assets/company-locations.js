@@ -162,6 +162,7 @@ window.portfolioLocations = {
       "logo": "Trust by/Frame 8948594.svg",
       "industry": "Travel technology",
       "city": "dub",
+      "url": "https://trivto.com/",
       "source": "https://www.linkedin.com/company/volindo/",
       "basis": "Listed headquarters"
     },

@@ -3,7 +3,7 @@
 // the Apennine mountains and Archimedes, one for each course, in the order they were taken. The sun stands seven
 // degrees above the horizon, so every crater rim and mountain throws a long shadow, raymarched over the real heights.
 import * as THREE from 'three';
-import { NOISE } from './deep.js?v=339';
+import { NOISE } from './deep.js?v=341';
 
 const DIR = new URL('./deep/', import.meta.url).href;
 export const MOON_R = 1737.4;

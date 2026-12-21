@@ -11,11 +11,11 @@
      Contact  the dish follows the pointer; every channel transmits
    The nav jumps between chapters (a short flight for neighbours, a cut for anything further); "Skip flights"
    and reduced motion replace every flight with a cut. Without WebGL the same markup is a plain page. */
-import { sound } from './audio.js?v=339';
-import { music, mountMusic } from './music.js?v=339';
-import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=339';
-import { createReach } from './reach.js?v=339';
-import { createDeepUI } from './deep-ui.js?v=339';
+import { sound } from './audio.js?v=341';
+import { music, mountMusic } from './music.js?v=341';
+import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=341';
+import { createReach } from './reach.js?v=341';
+import { createDeepUI } from './deep-ui.js?v=341';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,7 +64,7 @@ function goPlain(why) {
 }
 if (webgl) {
   try {
-    const { createWorld } = await import('../env/world.js?v=339');
+    const { createWorld } = await import('../env/world.js?v=341');
     world = await createWorld(canvas, { capture: q.has('capture'), still: reduced });
   } catch (e) { console.warn('[world]', e); world = null; }
 }
@@ -401,10 +401,10 @@ const rockLight = (to, dur) => new Promise((res) => {
   requestAnimationFrame(f);
 });
 const loadHero = () => heroMod || (heroMod = Promise.all([
-  import('./case-hero.js?v=339'), import('./strata.js?v=339'),
+  import('./case-hero.js?v=341'), import('./strata.js?v=341'),
   new Promise((res) => {
     if ($('link[data-case-css]')) return res();
-    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=339' });
+    const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'assets/lunar/case.css?v=341' });
     l.dataset.caseCss = ''; l.onload = l.onerror = res; document.head.append(l);
   }),
 ]).then(([m, S]) => ({ ...m, S })));
