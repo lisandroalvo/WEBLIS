@@ -1,0 +1,87 @@
+/* Gifts for Good: notebook and phone mockups, flow players */
+
+/* ---------- Notebook ---------- */
+.nb{position:relative;width:100%;max-width:1060px;margin-inline:auto;padding-bottom:3.2%}
+.nb-lid{position:relative;background:linear-gradient(#1b1b1f,#0c0c0e);border-radius:clamp(10px,1.6vw,20px) clamp(10px,1.6vw,20px) 6px 6px;padding:2.1% 2.1% 2.6%;box-shadow:0 0 0 1px #3a3a42,inset 0 0 0 1px #ffffff10,0 40px 80px -30px #000c,0 18px 40px -20px #6d5cff33}
+.nb-lid::after{content:"";position:absolute;left:50%;bottom:.75%;width:9%;height:.55%;min-height:3px;transform:translateX(-50%);border-radius:3px;background:#26262c}
+.nb-screen{position:relative;overflow:hidden;border-radius:3px;background:#fff;aspect-ratio:1024/729}
+.nb-base{position:absolute;left:-7%;right:-7%;bottom:0;height:3.4%;min-height:10px;border-radius:2px 2px 50% 50%/2px 2px 100% 100%;background:linear-gradient(#e7e7ec 0,#c5c5cc 38%,#8d8d95 100%);box-shadow:0 22px 30px -18px #000d}
+.nb-base::before{content:"";position:absolute;left:50%;top:0;width:15%;height:42%;transform:translateX(-50%);border-radius:0 0 10px 10px;background:linear-gradient(#a6a6ae,#c9c9cf)}
+
+/* ---------- Phone ---------- */
+.ph{position:relative;width:min(300px,78vw);aspect-ratio:390/844;margin-inline:auto;padding:12px;border-radius:52px;background:#0c0c0e;box-shadow:0 0 0 1.5px #4a4a52,0 0 0 4px #1a1a1e,inset 0 0 0 1px #ffffff14,0 40px 70px -30px #000d,0 18px 40px -22px #6d5cff40}
+.ph::before,.ph::after{content:"";position:absolute;width:3px;border-radius:2px;background:#2c2c32}
+.ph::before{left:-6px;top:22%;height:11%;box-shadow:0 -58px 0 -0px #2c2c32}
+.ph::after{right:-6px;top:28%;height:15%}
+.ph-screen{position:relative;height:100%;overflow:hidden;border-radius:40px;background:#fff}
+.ph-island{position:absolute;z-index:3;top:9px;left:50%;width:31%;height:25px;transform:translateX(-50%);border-radius:20px;background:#0c0c0e;pointer-events:none}
+.ph-screen.has-notch .ph-island{display:none}
+
+/* ---------- Stacked screens inside a device ---------- */
+.stage{position:absolute;inset:0;overflow:hidden}
+.stage img{position:absolute;left:0;top:0;width:100%;height:auto;display:block;opacity:0;transition:opacity .45s ease;pointer-events:none;user-select:none}
+.stage img.on{opacity:1;position:relative}
+.stage.scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.stage.scroll img.on{position:relative}
+.stage img:not(.on){position:absolute}
+.stage .hit{position:absolute;inset:0;z-index:2;border:0;background:transparent;cursor:pointer}
+.stage.scroll .hit{display:none}
+
+/* ---------- Flow player ---------- */
+.flows{padding:110px 0 40px;border-top:1px solid #ffffff12}
+.flows .chapter-heading{max-width:760px;margin-bottom:34px}
+.flow-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 34px}
+.flow-tabs button{padding:9px 16px;border-radius:999px;border:1px solid #ffffff22;background:#ffffff08;color:#cad9ee;font-size:13px;letter-spacing:.01em;transition:background .2s,border-color .2s,color .2s}
+.flow-tabs button:hover{border-color:#b6a4ff88;color:#fff}
+.flow-tabs button[aria-selected=true]{background:#efe7dc;border-color:#efe7dc;color:#2b2118}
+.flow-stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:clamp(28px,4vw,64px);align-items:start}
+.flow-stage.solo-nb{grid-template-columns:minmax(0,1fr)}
+.flow-stage.solo-ph{grid-template-columns:minmax(0,1fr)}
+.device-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.device-label{font:600 11px/1 Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8f9db4;text-align:center;margin:0}
+.step-bar{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.step-bar .nav{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff2a;background:#ffffff0a;color:#eef4ff;font-size:16px;line-height:1;display:grid;place-items:center;transition:background .2s,opacity .2s}
+.step-bar .nav:hover{background:#ffffff1c}
+.step-bar .nav:disabled{opacity:.3;cursor:default}
+.dots{display:flex;gap:7px}
+.dots button{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:#ffffff30;transition:background .2s,transform .2s}
+.dots button[aria-current=true]{background:#efe7dc;transform:scale(1.35)}
+.step-cap{min-height:3.2em;margin:0;text-align:center;font-size:14px;color:#b8c5d9}
+.step-cap b{display:block;color:#eef4ff;font-weight:600;font-size:15px;margin-bottom:2px}
+.flow-note{margin-top:26px;font-size:13px;color:#8f9db4}
+
+/* ---------- Existing chapters: desktop screens in a notebook, mobile in a phone ---------- */
+.gfg-nb .screen{border:0!important;border-radius:3px!important;box-shadow:none!important;background:#fff!important;overflow:hidden}
+.gfg-nb .screen img{display:block;width:100%;height:auto;border-radius:3px}
+.mobile-gallery .mobile-viewport.as-phone{height:auto!important;max-height:none!important;aspect-ratio:390/844;width:min(260px,72vw);margin:18px auto 0;padding:11px;border:0!important;border-radius:46px;background:#0c0c0e;box-shadow:0 0 0 1.5px #4a4a52,0 0 0 4px #1a1a1e,0 30px 60px -28px #000d;overflow:hidden!important;position:relative}
+.mobile-gallery .mobile-viewport.as-phone .ph-inner{height:100%;border-radius:36px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:#fff}
+.mobile-gallery .mobile-viewport.as-phone .ph-inner::-webkit-scrollbar{display:none}
+.mobile-gallery .mobile-viewport.as-phone img{display:block;width:100%;height:auto}
+
+@media (max-width:900px){
+  .flow-stage{grid-template-columns:minmax(0,1fr)}
+  .flows{padding-top:80px}
+}
+@media (prefers-reduced-motion:reduce){.stage img{transition:none}}
+
+/* The case pages square every corner (html.cw); devices keep their real shape */
+html.cw .nb-lid{border-radius:clamp(10px,1.6vw,20px) clamp(10px,1.6vw,20px) 6px 6px!important}
+html.cw .nb-screen,html.cw .gfg-nb .screen{border-radius:3px!important}
+html.cw .nb-base{border-radius:2px 2px 50% 50%/2px 2px 100% 100%!important}
+html.cw .nb-base::before{border-radius:0 0 10px 10px!important}
+html.cw .nb-lid::after{border-radius:3px!important}
+html.cw .ph{border-radius:52px!important}
+html.cw .ph-screen{border-radius:40px!important}
+html.cw .ph-island{border-radius:20px!important}
+html.cw .ph::before,html.cw .ph::after{border-radius:2px!important}
+html.cw .mobile-gallery .mobile-viewport.as-phone{border-radius:46px!important}
+html.cw .mobile-gallery .mobile-viewport.as-phone .ph-inner{border-radius:36px!important}
+html.cw .flow-tabs button,html.cw .step-bar .nav,html.cw .dots button{border-radius:999px!important}
+.stage img{animation:none!important;clip-path:none!important;translate:none!important;rotate:none!important}
+.stage img:not(.on){opacity:0!important}
+.ph-screen.has-notch .stage img{height:100%;object-fit:cover;object-position:top center}
+.flow-stage.lc-mask{rotate:none!important;translate:none!important;clip-path:none!important;animation:none!important}
+.flow-stage.lc-mask::after,.flow-stage.lc-mask::before{display:none!important}
+/* keep the laptop base inside the column so nothing scrolls sideways */
+.nb{padding:0 4.5% 3.2%}
+.nb-base{left:0;right:0}
