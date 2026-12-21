@@ -1,0 +1,30 @@
+/* Additions to showcase.css for video and image slides (gallery v2) */
+.sc-scene.video .sc-frame{height:min(78vh,calc((100vw - 220px)*1080/1600));aspect-ratio:1600/1080;background:#000}
+.sc-scene.image .sc-frame{height:min(74vh,calc((100vw - 220px)*1024/1820));aspect-ratio:1820/1024;background:#070605}
+.sc-scene.video,.sc-scene.image{width:max-content}
+.sc-frame video,.sc-frame>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sc-play{position:absolute;z-index:3;right:18px;bottom:18px;display:inline-flex;align-items:center;gap:10px;padding:10px 16px 10px 12px;border-radius:999px;border:1px solid #ffffff40;background:#0b0907b0;color:#f6efe6;font:400 13px/1 Outfit,Inter,Arial,sans-serif;letter-spacing:.06em;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:.0;transition:opacity .35s}
+.sc-play i{width:22px;height:22px;border-radius:50%;background:#f8a800;display:grid;place-items:center}
+.sc-play i::before{content:"";border-left:7px solid #1d1307;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
+.sc-scene.playing .sc-play i::before{border:0;width:8px;height:9px;margin:0;background:linear-gradient(90deg,#1d1307 0 3px,transparent 3px 5px,#1d1307 5px)}
+.sc-scene:hover .sc-play,.sc-play:focus-visible,.sc-scene.needs-play .sc-play,html.reduced .sc-play,.sc-scene:not(.playing) .sc-play{opacity:1}
+.sc-play:focus-visible{outline:2px solid #f8a800;outline-offset:3px}
+
+/* entrance: slides rise and unmask once, the first time they are on screen */
+.sc-scene .sc-frame{clip-path:inset(8% 0 8% 0 round 18px);transform:translateY(40px) scale(.97);opacity:0;transition:clip-path 1.2s cubic-bezier(.22,1,.36,1),transform 1.2s cubic-bezier(.22,1,.36,1),opacity .8s}
+.sc-scene.in .sc-frame{clip-path:inset(0 0 0 0 round 18px);transform:none;opacity:1}
+.sc-scene figcaption{opacity:0;transition:opacity .8s .5s}
+.sc-scene.in figcaption{opacity:1}
+body:not(.entered) .sc-intro .t{opacity:0;translate:0 24px}
+.sc-intro .t{transition:opacity 1s cubic-bezier(.22,1,.36,1),translate 1s cubic-bezier(.22,1,.36,1)}
+.sc-intro .t:nth-child(2){transition-delay:.12s}
+html.reduced .sc-scene .sc-frame{clip-path:none;transform:none;opacity:1;transition:none}
+html.reduced .sc-scene figcaption,html.reduced .sc-intro .t{opacity:1;translate:none;transition:none}
+@media (max-width:899px){
+  .sc-scene.video,.sc-scene.image{width:auto}
+  .sc-scene.video .sc-frame,.sc-scene.image .sc-frame{height:auto;width:100%;aspect-ratio:auto}
+  .sc-scene.video .sc-frame{aspect-ratio:1600/1080}
+  .sc-scene.image .sc-frame{aspect-ratio:1820/1024}
+  .sc-frame video,.sc-frame>img{position:static}
+  .sc-play{opacity:1}
+}
