@@ -1,0 +1,13 @@
+{"fontsHref": "https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap", "family": "Roboto",
+ "_doc": "Film 01 type at 1600x1080 (the compositor scales it for previews). Roboto is the UI kit's typeface (Apache 2.0).",
+ "lines": [
+  {"id": "eye", "text": "WASTE CONNECTIONS", "size": 22, "weight": 500, "color": "#A9CBEA", "tracking": 0.22, "spaced": true},
+  {"id": "t1", "text": "Waste collection, made easier", "size": 64, "weight": 300, "color": "#FFFFFF"},
+  {"id": "t2", "text": "to understand.", "size": 64, "weight": 300, "color": "#FFFFFF"},
+  {"id": "s1", "text": "The search starts", "size": 52, "weight": 300, "color": "#FFFFFF"},
+  {"id": "s2", "text": "on the first screen.", "size": 52, "weight": 300, "color": "#FFFFFF"},
+  {"id": "h1", "text": "A cart that says hello.", "size": 52, "weight": 300, "color": "#FFFFFF"},
+  {"id": "c1", "text": "Commercial service,", "size": 52, "weight": 300, "color": "#FFFFFF"},
+  {"id": "c2", "text": "by container.", "size": 52, "weight": 300, "color": "#FFFFFF"},
+  {"id": "e1", "text": "Waste collection, made easier to understand.", "size": 30, "weight": 400, "color": "#0B2D4F"}
+ ]}

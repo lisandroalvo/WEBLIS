@@ -1,7 +1,7 @@
 # Master production status (showcase system)
 
 🟢 Completed · 🔵 In progress · 🟡 Pending review · 🟠 Requires assets · 🔴 Blocked · ⚪ Not started
-"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-22 (Mediary approved; Waste Connections started).
+"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-22 (Mediary approved; Waste Connections proposal for review).
 
 | Project | Industry | Platform | Figma source | Assets | Creative direction | Storyboard | Motion | Rendering | Interactive | Gallery | QA | Approval | Blockers | Effort left |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -16,7 +16,7 @@
 | Second Servings | Food sharing | Mobile | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | 🟢 journey (live page) | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Captain | Skincare commerce | Web | ⚪ | 🟠 recovered images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Product photos / Figma | ~3 |
 | Kitchen Tune-Up | Home renovation | Responsive web | ⚪ | 🟠 recovered images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Figma / higher-res screens | ~3 |
-| Waste Connections | Waste management | Web | 🟢 Figma link + Behance given | 🔵 54 images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Figma connector auth for 2x exports | ~3 |
+| Waste Connections | Waste management | Web (desktop home page redesign) | 🟢 79 Page 1 frames exported 2x (locked file, owner-approved Figma Export) | 🟢 Figma + 31 case boards | 🟡 "First light on the route" proposed | 🟡 Film 01 storyboard | 🟡 animatic 20 s | 🟡 4 Cycles style frames; final not started | 🟡 Slide 02 home page states on laptop plate; Slide 03 usability steps | 🔵 `waste-connections-v1.html` preview, not live | 🔵 suite green 2026-12-22 | 🟡 pending review | — | final film render + integration: ~1–2 sessions |
 
 Effort is a rough count of working sessions once source material is available; not a commitment.
 

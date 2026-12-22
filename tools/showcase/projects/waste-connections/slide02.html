@@ -1,0 +1,33 @@
+    <section class="sc-scene wc" id="homepage" aria-labelledby="wc-title">
+      <div class="wc-copy">
+        <p class="wc-eyebrow"><span>02</span> / The home page</p>
+        <h2 id="wc-title">The search starts on the first&nbsp;screen.</h2>
+        <p class="wc-lede">The redesigned home page, from the prototype. Choose a part to see its designed states.</p>
+        <div class="wc-tabs" role="tablist" aria-label="Home page states" aria-orientation="vertical" data-nodrag>
+          <button class="wc-tab" role="tab" id="wc-t-search" data-f="search" aria-controls="wc-panel" aria-selected="true"><b>01</b><span>Search</span><i></i></button>
+          <button class="wc-tab" role="tab" id="wc-t-hello" data-f="hello" aria-controls="wc-panel" aria-selected="false" tabindex="-1"><b>02</b><span>Hello</span><i></i></button>
+          <button class="wc-tab" role="tab" id="wc-t-menu" data-f="menu" aria-controls="wc-panel" aria-selected="false" tabindex="-1"><b>03</b><span>Menu</span><i></i></button>
+          <button class="wc-tab" role="tab" id="wc-t-serv" data-f="serv" aria-controls="wc-panel" aria-selected="false" tabindex="-1"><b>04</b><span>Containers</span><i></i></button>
+        </div>
+        <div class="wc-panel" id="wc-panel" role="tabpanel" aria-labelledby="wc-t-search" aria-live="polite">
+          <p class="wc-desc"></p>
+          <div class="wc-chips" role="group" aria-label="Container to open">
+            <button type="button" class="wc-chip" data-c="1" aria-pressed="false">Roll-Off Dumpsters</button>
+            <button type="button" class="wc-chip" data-c="2" aria-pressed="false">Commercial Business Container</button>
+            <button type="button" class="wc-chip" data-c="3" aria-pressed="false">Compactor</button>
+          </div>
+        </div>
+        <template>
+          <span data-desc="search">The address search sits on the hero itself: an address, a For Home choice and one green Find button, under the words "Find my best waste service".</span>
+          <span data-desc="hello">After a short pause the cart character rises beside the search and says hello, then stays quietly in the corner. It is the character drawn for the redesign.</span>
+          <span data-desc="menu">Commercial opens one panel with four columns: Commercial, Industrial, By industry and Other services, with a link to see all services.</span>
+          <span data-desc="serv">Commercial Service shows three containers. Choosing one opens its card with a short description and See more.</span>
+        </template>
+      </div>
+      <div class="wc-stagewrap" data-skew data-nodrag>
+        <div class="wc-stage">
+          <div class="wc-screen" aria-hidden="true"><div class="wc-bar"><i></i><i></i><i></i><b></b></div><div class="wc-ui"></div></div>
+          <img class="wc-plate" src="assets/showcase/waste-connections/plate.webp" alt="The Waste Connections home page on a laptop standing on a sidewalk at sunrise" width="2000" height="1400" decoding="async">
+        </div>
+      </div>
+    </section>

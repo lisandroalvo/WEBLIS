@@ -1,0 +1,79 @@
+/* Waste Connections: blue hour to first light at the kerb, over the shared gallery engine */
+html:has(body[data-project="waste-connections"]){background:linear-gradient(180deg,#0d1b2e 0,#16294a 55%,#2b3550 82%,#4a3f4c 100%) fixed #0d1b2e;color-scheme:dark}
+body[data-project="waste-connections"]{--page:#0d1b2e;--ink:#eef3fa;--mute:#93a6be;--line:#ffffff1f;--blue:#2f8fd0;--brand:#00568c;--green:#2fa24f;--dawn:#f2b48c;
+  font-family:Roboto,Arial,sans-serif;background:transparent}
+body[data-project="waste-connections"] .sc-intro h1{font-weight:300;letter-spacing:-.03em}
+body[data-project="waste-connections"] .sc-intro p{color:#b8c7d8}
+body[data-project="waste-connections"] .sc-logo{height:46px;width:auto}
+body[data-project="waste-connections"] .sc-scene .sc-frame{background:#101f36;box-shadow:0 30px 90px -30px #000a}
+body[data-project="waste-connections"] .sc-scene figcaption b,body[data-project="waste-connections"] .sc-count{color:var(--dawn)}
+body[data-project="waste-connections"] .sc-play i{background:var(--green)}
+body[data-project="waste-connections"] .sc-replay:focus-visible{outline-color:var(--dawn)}
+
+.wc-eyebrow{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);margin:0 0 22px}
+.wc-eyebrow span{color:var(--dawn);font-weight:500}
+.wc h2,.ws h2{font-weight:300;font-size:clamp(34px,3.4vw,56px);line-height:1.04;letter-spacing:-.03em;margin:0 0 22px;color:var(--ink)}
+.wc-lede{font-size:16px;line-height:1.6;color:#b8c7d8;margin:0 0 30px;max-width:390px}
+
+/* slide 02: the home page on the laptop */
+.wc{display:grid;grid-template-columns:minmax(300px,380px) auto;gap:clamp(30px,4vw,70px);align-items:center}
+.wc-tabs{display:grid;gap:2px;margin:0 0 22px;border-top:1px solid var(--line)}
+.wc-tab{display:grid;grid-template-columns:34px 1fr;align-items:center;position:relative;padding:15px 0;border:0;border-bottom:1px solid var(--line);
+  background:none;color:var(--mute);font:300 21px/1 Roboto,Arial,sans-serif;text-align:left;cursor:pointer;transition:color .3s}
+.wc-tab b{font:500 11px/1 Roboto,Arial,sans-serif;letter-spacing:.12em;color:inherit;opacity:.7}
+.wc-tab i{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--dawn);transform:scaleX(0);transform-origin:0 50%;transition:transform .6s var(--ease)}
+.wc-tab[aria-selected="true"]{color:var(--ink)}
+.wc-tab[aria-selected="true"] b{color:var(--dawn);opacity:1}
+.wc-tab[aria-selected="true"] i{transform:scaleX(1)}
+.wc-tab:hover{color:var(--ink)}
+.wc-tab:focus-visible,.wc-chip:focus-visible{outline:2px solid var(--dawn);outline-offset:4px;border-radius:4px}
+.wc-desc{font-size:15px;line-height:1.6;color:#b8c7d8;margin:0;min-height:5.2em;max-width:370px}
+.wc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.wc.serv .wc-chips{opacity:1;visibility:visible;transition:opacity .4s}
+.wc-chip{padding:9px 13px;border-radius:999px;border:1px solid #ffffff2e;background:#ffffff0d;color:var(--ink);font:400 13px/1 Roboto,Arial,sans-serif;cursor:pointer;transition:background .25s,border-color .25s}
+.wc-chip:hover{border-color:#ffffff66}
+.wc-chip[aria-pressed="true"]{background:var(--brand);border-color:#2f8fd0}
+.wc-stagewrap{width:min(66vw,calc(86vh * 2000 / 1400));max-width:1180px}
+.wc-stage{position:relative;aspect-ratio:2000/1400;border-radius:20px;overflow:hidden;background:#c9c4bf;box-shadow:0 40px 100px -40px #000c;
+  clip-path:inset(6% 0 6% 0 round 20px);transform:translateY(30px) scale(.97);opacity:0;transition:clip-path 1.3s var(--ease),transform 1.3s var(--ease),opacity .9s}
+.wc.in .wc-stage{clip-path:inset(0 0 0 0 round 20px);transform:none;opacity:1}
+.wc-plate{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.wc-screen{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;z-index:1;overflow:hidden;background:#f5f8ff}
+.wc-bar{position:absolute;left:0;top:0;right:0;height:38px;background:#eceef1;border-bottom:1px solid #dcdfe3}
+.wc-bar i{position:absolute;top:14px;width:11px;height:11px;border-radius:50%;background:#c4c7cc}
+.wc-bar i:nth-child(1){left:16px}.wc-bar i:nth-child(2){left:34px}.wc-bar i:nth-child(3){left:52px}
+.wc-bar b{position:absolute;left:30%;right:30%;top:8px;height:22px;border-radius:11px;background:#fff}
+.wc-ui{position:absolute;left:0;right:0;top:38px;bottom:0}
+.wc-ui img{position:absolute;left:0;top:0;width:100%;height:auto;opacity:0;transition:opacity .55s ease}
+.wc-ui img.on{opacity:1}
+.wc-ui img.up{transform:translateY(16px);transition:opacity .55s ease,transform .8s var(--ease)}
+.wc-ui img.up.on{transform:none}
+
+/* slide 03: usability steps */
+.ws{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,600px);gap:clamp(30px,5vw,90px);align-items:center}
+.ws-card{padding:clamp(26px,3vw,44px);border-radius:20px;background:linear-gradient(160deg,#ffffff12,#ffffff06);border:1px solid #ffffff1a;box-shadow:0 40px 100px -40px #000c;
+  transform:translateY(30px);opacity:0;transition:transform 1.2s var(--ease),opacity .9s}
+.ws.in .ws-card{transform:none;opacity:1}
+.ws-bars{list-style:none;margin:0 0 34px;padding:0;display:grid;gap:18px}
+.ws-bars li{display:grid;grid-template-columns:150px 1fr 70px;align-items:center;gap:14px;font-size:14px;color:#b8c7d8}
+.ws-bars i{height:12px;border-radius:6px;background:#ffffff26;width:calc(var(--n) / 8 * 100%);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.4s var(--ease)}
+.ws-bars b{font-weight:500;color:var(--ink);font-size:14px}
+.ws-bars li.us i{background:var(--green)}
+.ws-bars li.us span{color:var(--ink)}
+.ws.in .ws-bars i{transform:scaleX(1)}
+.ws.in .ws-bars li:nth-child(2) i{transition-delay:.12s}.ws.in .ws-bars li:nth-child(3) i{transition-delay:.24s}
+.ws-h{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dawn);margin:0 0 14px}
+.ws-found{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ws-found li{padding:12px 14px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff14;font-size:14px;line-height:1.4;color:var(--ink)}
+
+@media (max-width:899px){
+  .wc,.ws{grid-template-columns:1fr;gap:26px;width:100%}
+  .wc-stagewrap{width:100%}
+  .wc-tabs{grid-template-columns:repeat(4,1fr);gap:0;border-top:0}
+  .wc-tab{grid-template-columns:1fr;gap:6px;font-size:15px;padding:12px 2px;text-align:center}
+  .ws-bars li{grid-template-columns:110px 1fr 56px;font-size:13px}
+  .ws-found{grid-template-columns:1fr}
+  body[data-project="waste-connections"] .sc-top{background:#0d1b2ee8;border-bottom:1px solid #ffffff14}
+}
+html.reduced .wc-stage,html.reduced .ws-card{clip-path:none;transform:none;opacity:1;transition:none}
+html.reduced .wc-ui img,html.reduced .ws-bars i{transition:none}

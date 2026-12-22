@@ -27,6 +27,9 @@ alternate every 2–5 s, no idle floating, every move resolves to a composed res
 | Window-light sweep (moving sun occluder) | ✔ | `mediary/anim_m1.py` (window panes keyed over the shot) |
 | Data becomes object: waveform bars lift off a screen, fly (Bezier) and assemble into rings | ✔ | `mediary/anim_m1.py` S3–S5 (bar count, ring radii/arcs, wave stagger) |
 | Live HTML screens inside a rendered device plate (perspective-correct) | ✔ | `mediary/still_devices.py` writes holdout plate + screen quads; `assets/showcase/mediary/mediary.js` `homography()` → CSS matrix3d |
+| Route track: low kerb-height camera dolly along a sidewalk, blue hour → sunrise sky/sun keyed over the shot | ✔ | `waste/anim_w1.py` (`sky_cols`, `sun_at`, camera-ray sky vs dim ambient via Light Path) |
+| Pick-up / carry / set-down with weight (no float) for lifted UI; cards stood up along a kerb | ✔ | `waste/anim_w1.py` S2 bar, S6 tiles (lift +10, carry +24, land +33, settle) |
+| Word layers rendered with the project's web font (exact type, transparent PNG per word) | ✔ | `common/type_layers.mjs <spec.json> <out>` (PW_EXE, PW_MODULE); spec e.g. `waste/type_w1.json` |
 | Multi-device choreography, layer separation/exploded UI, data-viz animation, dashboard updates | proposed | build with the first project that needs it (BankShift, Dek Noi, Gifts for Good) |
 
 ## Generalisation rule
