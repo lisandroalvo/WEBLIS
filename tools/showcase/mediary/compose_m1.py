@@ -28,10 +28,10 @@ LINES = [  # (in, out, x, y, size, weight, text, colour) in 800x540 units; calm:
     (12, 70, 56, 212, 11, 500, 'M E D I A R Y', GREEN),
     (16, 70, 56, 232, 34, 300, 'From conversation', INK),
     (118, 188, 56, 446, 28, 300, 'Record the visit.', INK),
-    (232, 290, 56, 430, 26, 300, 'The coding level, in view', INK),
-    (236, 290, 56, 464, 26, 300, 'during the visit.', INK),
-    (430, 466, 56, 214, 26, 300, 'A structured note,', INK),
-    (433, 466, 56, 248, 26, 300, 'ready to review.', INK),
+    (232, 290, 56, 446, 26, 300, 'The coding level, in view', INK),
+    (236, 290, 56, 480, 26, 300, 'during the visit.', INK),
+    (426, 452, 56, 214, 26, 300, 'A structured note,', INK),
+    (429, 452, 56, 248, 26, 300, 'ready to review.', INK),
     (498, 999, 476, 158, 15, 300, 'From conversation to a', (40, 70, 84)),
     (501, 999, 476, 180, 15, 300, 'connected clinical record.', (40, 70, 84)),
 ]
@@ -60,6 +60,7 @@ def logo(width):
     return _LG[width]
 
 # soft white plate behind type over busy screens (the note shot)
+BPLATE = Image.linear_gradient('L').resize((W, H)).point(lambda v: int(232 * cl((v / 255 - .58) / .42) ** 1.3))
 PLATE = Image.linear_gradient('L').rotate(90, expand=True).resize((W, H)).point(lambda v: int(235 * cl((v / 255 - .45) / .55) ** 1.6))
 VIGN = Image.radial_gradient('L').resize((W, H)).point(lambda v: int(40 * (v / 255) ** 2.4))
 random.seed(5); GRAIN = [Image.effect_noise((W, H), 3).convert('L') for _ in range(4)]
@@ -68,8 +69,11 @@ def frame(f):
     rgb = Image.open(f'{R}/m_{f:04d}.png').convert('RGB')
     if rgb.size != (W, H): rgb = rgb.resize((W, H), Image.LANCZOS)
     out = rgb.convert('RGBA')
-    if 422 <= f <= 482:
-        t = ease(seg(f, 422, 436)) * (1 - inout(seg(f, 466, 482)))
+    if 226 <= f <= 298:          # soft white haze rising from the bottom, behind the coding caption
+        t = ease(seg(f, 226, 240)) * (1 - inout(seg(f, 282, 298)))
+        out.alpha_composite(Image.merge('RGBA', (Image.new('L', (W, H), 246),) * 3 + (BPLATE.point(lambda v: int(v * t)),)))
+    if 418 <= f <= 474:
+        t = ease(seg(f, 418, 432)) * (1 - inout(seg(f, 456, 474)))
         out.alpha_composite(Image.merge('RGBA', (Image.new('L', (W, H), 248),) * 3 + (PLATE.point(lambda v: int(v * t)),)))
     out.alpha_composite(text_layer(f))
     if f >= 490:

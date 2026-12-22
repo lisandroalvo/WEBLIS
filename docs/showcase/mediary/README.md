@@ -1,6 +1,6 @@
 # Mediary showcase — production notes
 
-Status: **proposal for approval** (2026-12-22). Nothing final is rendered; nothing is live. Branch `feature/mediary-showcase`.
+Status: direction and Film 01 animatic **approved 2026-12-22**; Film 01 final rendered for review. Nothing is live. Branch `feature/mediary-showcase`.
 Preview page: `mediary-v1.html` (noindex). Restrictions: as agreed with the owner — no removed metrics,
 no `mediary/Problem/*` images, never open the NDA PDF; `WEBSITE IMG.png` (contains metrics) and the two
 Gemini-generated images are excluded.
@@ -28,7 +28,11 @@ Gemini-generated images are excluded.
 
 Scripts: `tools/showcase/mediary/ui_m1.py` (screen sequences) → `anim_m1.py` (Blender; `FINAL=1 SPP=` for Cycles
 1600×1080) → `compose_m1.py` (type, logo, grade; `SCALE=2` for final). Render with `common/render_frames.py`.
-Estimated final: ~520 frames × ~6–8 s Cycles ≈ 60–70 min, single job.
+Final (approved 2026-12-22, "Approve, render it"): Cycles 1600×1080, 64 spp + OpenImageDenoise, motion blur
+(shutter .35), UI frames from `ui_m1.py <svg> <assets> <out> 1170` (laptop 3200 w), composite `SCALE=2`.
+Fixes made before the final: the camera focus has its own point (stays on the laptop screen during the pull-back
+to the resolve), f/5 → f/6.3 at the end, the note caption fades before the laptop slides under it.
+Frames: `~/Projects/.weblis-prod/renders/mediary/f01/`; master `~/Projects/.weblis-prod/masters/mediary/`.
 
 ## Gallery prototype (`tools/showcase/projects/mediary/project.json`)
 1. Film 01 animatic. 2. **One encounter** — rendered laptop + phone plate (`still_devices.py`, holdout screens);

@@ -216,23 +216,31 @@ CAMK = {  # f: (position, look-at, f-stop)
     356: (RC + DN * .015, RC - DN * .06, 3.4),
     364: (disp_pt(.30, .34, .11), disp_pt(.31, .36, 0), 3.2),          # inside the note: the patient header
     398: (disp_pt(.40, .46, .30), disp_pt(.26, .48, 0), 3.6),          # pull back; the screen moves to the right
-    446: (disp_pt(.60, .52, .50), disp_pt(.12, .52, 0), 4.5),
-    500: (Vector((.17, -.75, .35)), Vector((.083, .0, .06)), 5.6),        # settle, then hold
-    520: (Vector((.171, -.752, .351)), Vector((.083, .0, .06)), 5.6),
+    446: (disp_pt(.60, .52, .50), disp_pt(.12, .52, 0), 5.0),
+    500: (Vector((.17, -.75, .35)), Vector((.083, .0, .06)), 6.3),        # settle, then hold
+    520: (Vector((.171, -.752, .351)), Vector((.083, .0, .06)), 6.3),
 }
 for f, (p, t, fs) in CAMK.items():
     cam.location = p; tgt.location = t
     cam.keyframe_insert('location', frame=f); tgt.keyframe_insert('location', frame=f)
     cam.data.dof.aperture_fstop = fs; cam.data.dof.keyframe_insert('aperture_fstop', frame=f)
 tc = cam.constraints.new('TRACK_TO'); tc.target = tgt; tc.track_axis = 'TRACK_NEGATIVE_Z'; tc.up_axis = 'UP_Y'
-cam.data.dof.focus_object = tgt
+# focus has its own point: it follows the look-at, except that during the pull-back to the resolve it
+# stays on the laptop screen (the look-at passes in front of the laptop there and would soften it)
+fo = bpy.data.objects.new('Focus', None); bpy.context.collection.objects.link(fo)
+FOK = {f: t for f, (p, t, fs) in CAMK.items()}
+FOK[446] = disp_pt(.45, .50, 0); FOK[478] = disp_pt(.45, .50, 0)
+FOK[500] = (disp_pt(.45, .50, 0) + CAMK[500][1]) / 2; FOK[520] = FOK[500]
+for f in sorted(FOK):
+    fo.location = FOK[f]; fo.keyframe_insert('location', frame=f)
+cam.data.dof.focus_object = fo
 # cuts: the push-through ends inside the screen at 362 -> new shot on the note at 364 (constant across the cut)
 def fcurves(o):
     ad = o.animation_data
     try: return list(ad.action.fcurves)
     except AttributeError:
         return [fc for l in ad.action.layers for st in l.strips for cb in st.channelbags for fc in cb.fcurves]
-for o in (cam, tgt):
+for o in (cam, tgt, fo):
     for fc in fcurves(o):
         for kp in fc.keyframe_points:
             kp.interpolation = 'BEZIER'; kp.easing = 'AUTO'
