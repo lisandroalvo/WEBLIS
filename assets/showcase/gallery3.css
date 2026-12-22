@@ -1,0 +1,13 @@
+/* Gallery v3 additions (Travelers Version 3 pilot). With WebGL on, the shared canvas draws the video slides;
+   the DOM video stays in place (it is the texture source, and keeps the buttons and accessibility). */
+.gl-media{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+.sc-track{z-index:1}
+html.gl-on .sc-scene.video .sc-frame{background:transparent;clip-path:none;transform:none;opacity:1;transition:none;overflow:visible}
+html.gl-on .sc-scene.video video{opacity:0}
+html.gl-on .sc-scene.video figcaption{opacity:var(--in-cap,0);transition:opacity .6s}
+html.gl-on .sc-scene.video.in figcaption{--in-cap:1}
+html.gl-on .sc-scene.video .sc-play,html.gl-on .sc-scene.video .sc-replay{opacity:calc(var(--in,0) * 1)}
+.sc-replay{position:absolute;z-index:3;right:18px;bottom:66px;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff40;background:#0b0907b0;color:#f6efe6;font:400 18px/1 Outfit,Inter,Arial,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sc-replay:focus-visible{outline:2px solid #f8a800;outline-offset:3px}
+.pd-stagewrap{transform-origin:50% 50%;will-change:transform}
+@media (max-width:899px){.sc-replay{bottom:auto;top:12px;right:12px}.sc-scene figcaption{position:static;white-space:normal;flex-wrap:wrap;row-gap:6px;line-height:1.5}}

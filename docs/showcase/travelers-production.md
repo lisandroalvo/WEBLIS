@@ -3,6 +3,77 @@
 Living document for the Travelers cinematic case study. Read this first in any new session.
 Earlier audit and v1 storyboard: [travelers.md](travelers.md).
 
+## Version 3 (2026-12-21, motion review) — read this first
+
+Brief: "Travelers — premium cinematic product experience, version 3.0". Versions A, B and C are unchanged; V3 adds
+files only. Nothing pushed, merged or deployed. **Stop point: waiting for the owner's visual approval.**
+
+| Deliverable | Where | State |
+|---|---|---|
+| Motion analysis of the six reference videos | [travelers-motion-analysis.md](travelers-motion-analysis.md) | Done |
+| Asset inventory (98 files, flows, used/unused) | [travelers-asset-inventory.md](travelers-asset-inventory.md) | Done |
+| Three style frames: A studio, B Miami footage, C 3D graphics | `tools/showcase/travelers/style_v3.py`, `style_prep_v3.py`, `style_comp_v3.py` | Done, Cycles 64 spp, 10–15 s each |
+| Video 02 "From inspiration to discovery" animatic, 20 s, 800×540, 25 fps | `ui_anim_v3.py` → `anim_v3.py` (Eevee) → `compose_v3.py`; web copies `assets/showcase/travelers/media/travelers-v3-animatic.*` | Done, preview quality only |
+| Three-slide gallery (film C, Slide 02, animatic) | `travelers-v3.html`, `assets/showcase/gallery3.js`, `gallery3.css` | Done, tested |
+| 3D graphics from the app's own shapes | `tools/showcase/blender/graphics3d.py` (pin from App 14, globe from the app icon) | Animatic quality |
+| Final renders, other videos, remaining slides | — | **Not started** (approval boundary) |
+
+### Gallery v3 (CaseStudyGallery, reusable)
+- ScrollController: wheel → horizontal, trackpad X, keys, touch drag. Exponential smoothing at 12/s, frame-rate independent. Wheel clamped to 160 px per event.
+- MediaGL: one shared WebGL canvas draws all video slides as 24×24 subdivided planes at their DOM positions. Smoothed scroll velocity bows the planes; it decays to exactly 0 at rest. Rounded corners come from a shader SDF and cover-fit happens in the shader. The DOM `<video>` stays as the texture source and keeps the buttons and labels.
+- SceneTransition: about 1 s entrance (scale .6→1 and opacity, quartic ease-out) when a slide comes into view. It resets once the slide is fully off screen, so reverse scrolling replays it.
+- The interactive Slide 02 can't be drawn by WebGL, so it gets the same velocity response as a CSS skew (≤ 2.2°, 0 at rest).
+- Video: loads when near and plays muted inline while ≥ 50% visible. It keeps playing when the track stops and pauses (keeping its time) when it leaves. On phones only the most visible video plays. Play/pause and replay buttons.
+- Breakpoint 900 px (not the reference's 768): the existing portfolio and Slide 02 already switch at 900. Below it: native vertical scroll, DOM video, no WebGL.
+- Reduced motion: no WebGL, no entrance motion, no autoplay, instant movement.
+
+### V3 measurements (real, local server, Playwright)
+| Test | Result |
+|---|---|
+| Chrome 1920×1080, 1440×900, 1280×800 | WebGL on. Slow scroll velocity ≈ 12 px/s, fast flick ≈ 2200–2400 px/s, **0 at rest**. Film keeps playing at rest, pauses when left, resumes on return. Slide 02 tabs, arrow keys, map pin, keyboard paging and replay all work. Frames: median 8.3 ms, p95 10.1–10.3 ms, 1–3 frames > 33 ms in ~3300. JS heap 2.4–2.7 MB. No console errors |
+| WebKit 1440×900 (Playwright, headless) | Same functional results, WebGL on. Frames median 17 ms (headless WebKit paces at ~60 Hz) |
+| Chrome 1440×900, reduced motion | WebGL off, no autoplay, every control works |
+| Chrome / WebKit 390×844 (emulated touch phone) | No sideways overflow. The most visible video plays, the other pauses. Slide 02 taps work |
+| Not tested | Real Safari on the Mac for V3 (only Version C was checked there), real iPhone/Android, Firefox, 2560×1440 |
+
+Media sizes: animatic WebM 3.4 MB, MP4 1.7 MB, poster 98 KB. Film C WebM 3.0 MB, MP4 5.6 MB. Videos load only near the viewport.
+Render cost: animatic Eevee ≈ 0.3 s/frame at 800×540 (500 frames ≈ 2.5 min). UI frames 15 s. Composite 15 s.
+
+### Estimated final production (after approval)
+| Item | Estimate on this Mac |
+|---|---|
+| Video 02 final, 1600×1080, Cycles 40 spp (phone pass measured at 7.7 s/frame in film C) | 500 frames ≈ 65 min + graphics/compositing ≈ 75 min |
+| Six videos, about 120 s in total | ≈ 3000 frames ≈ 6.5–7 h of Cycles (Eevee finals instead: ≈ 1–1.5 h) |
+| Static graphics (8), 3200 px, Cycles 256 spp | ≈ 2–4 min each |
+
+### Honest assessment against the reference
+- **Closer than C:**
+  - The phone is larger in frame, enters with the edge-on spin and moves with the camera.
+  - The UI animates inside it, including a real scroll, a story expansion and the search.
+  - The environment changes only when the app names Miami.
+  - The gallery has its own motion.
+- **Still behind the reference:**
+  1. The animatic is Eevee at 800×540, so the materials, reflections and the 3D pins look flatter than a final render. The pins' lit faces read yellow-orange, which matches the app's pins but is brighter than the logo orange.
+  2. Only one footage clip, Miami. The reference cuts between three or four locations.
+  3. The type is set in Outfit, the portfolio's font. The app's own typeface was not identified.
+  4. The 3D graphics (pin, globe) are simple builds and would need modelling polish for final renders.
+- **Still missing:** wireframes, research and the original logo vector, so storyboard slides 03–07 can't be built honestly.
+
+### Revised storyboard (V3, adapted to the material)
+1. Cinematic introduction (film C).
+2. Interactive product discovery (Slide 02, done).
+3. **Video 02 Destination discovery** (animatic done).
+4. Product overview and verified role (text only, from the portfolio).
+5. *Problem, research, flows, wireframes, wireframe comparison:* **blocked**, as no source exists. Only possible if the owner supplies the material.
+6. Design system: the 14 components plus the type and colour taken from screens.
+7. **Video 04 "Share a moment"**: the unused posting flow (App 16–35), with matched Patagonia footage if properly licensed footage is found.
+8. Video 03 map exploration (App 7–15, 24–31).
+9. Premium destination detail graphic (style frame C direction).
+10. Video 05 brand loop: app icons (Intro 2/4) and three phones.
+11. Video 06 3D icons from the app (pin, heart, bookmark, comment, globe).
+12. Travelers Agents (HOME 1–40), if the owner wants it shown.
+13. Closing composition.
+
 ## Status (2026-12-21, Milestone 1 revision)
 
 | Item | State |
