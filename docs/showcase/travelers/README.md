@@ -11,6 +11,6 @@
 | Video 04 storyboard, motion comparison, footage licence | [../travelers-video04-storyboard.md](../travelers-video04-storyboard.md) |
 | Earlier brief | [../travelers.md](../travelers.md) |
 | Scripts | `tools/showcase/travelers/` (`ui_anim_v3/v4`, `anim_v3/v4`, `compose_v3/v4`, style frames, logo trace) |
-| Approvals | V3 direction + look (2026-12-21), Video 04 animatic (2026-12-21). Logo proposal: not approved. |
+| Approvals | V3 direction + look (2026-12-21), Video 04 animatic (2026-12-21), **finals + system approved as the portfolio benchmark (2026-12-22, tag `approved/travelers-showcase-v1`)**. Logo proposal: not approved. |
 | Limitations | No wireframes, research or user flows exist in the material; logo is a traced proposal; Figma connector access |
 | Remaining | Review of the Video 02 and Video 04 finals; adding Video 04 to the gallery once approved; further films/graphics from the storyboard, UX slides if material arrives, live integration |

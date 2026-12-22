@@ -36,3 +36,9 @@ space elements inside product scenes, unreadable moving UI, motion that stops pe
 ## Approval rhythm
 Style frames and a low-res animatic first; expensive final renders only after the owner's visual approval.
 Nothing is called approved without the owner's explicit words in chat.
+
+## Approved benchmark (2026-12-22)
+Travelers (tag `approved/travelers-showcase-v1`) is the quality bar for every project: real exported screens only,
+Cycles-rendered device with keyed camera and focus, in-screen interaction animated frame by frame, one environment
+idea per film (V02 orange dusk + Miami footage; V04 dark topographic studio + Patagonia payoff), word-level kinetic
+type, WebGL gallery with interactive product slide. Match or exceed it; never copy its look.

@@ -1,11 +1,11 @@
 # Master production status (showcase system)
 
 🟢 Completed · 🔵 In progress · 🟡 Pending review · 🟠 Requires assets · 🔴 Blocked · ⚪ Not started
-"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-21.
+"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-22.
 
 | Project | Industry | Platform | Figma source | Assets | Creative direction | Storyboard | Motion | Rendering | Interactive | Gallery | QA | Approval | Blockers | Effort left |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Travelers | Travel social | iPhone | 🟠 connector can't read the file; using Travelers.zip | 🟢 98 exports | 🟢 approved (V3, 2026-12-21) | 🔵 product films done/planned; UX slides 🟠 | 🟢 V02 · 🟡 V04 animatic approved 2026-12-21 | 🟢 V02 final · 🟢 V04 final (2026-12-22) | 🟢 Slide 02 feature selector | 🔵 `travelers-v3.html` preview (3 slides), not live | 🔵 suite green 2026-12-21 | 🟡 V02 and V04 finals await the owner's review | Wireframes, research, original logo vector (traced proposal awaits approval) | 4 more films/graphics, UX slides if material arrives, integration: ~3–5 sessions |
+| Travelers | Travel social | iPhone | 🟠 connector can't read the file; using Travelers.zip | 🟢 98 exports | 🟢 approved (V3, 2026-12-21) | 🔵 product films done/planned; UX slides 🟠 | 🟢 V02 · 🟡 V04 animatic approved 2026-12-21 | 🟢 V02 final · 🟢 V04 final (2026-12-22) | 🟢 Slide 02 feature selector | 🔵 `travelers-v3.html` preview (3 slides), not live | 🔵 suite green 2026-12-21 | 🟢 approved 2026-12-22 (benchmark, tag `approved/travelers-showcase-v1`) | Wireframes, research, original logo vector (traced proposal awaits approval) | 4 more films/graphics, UX slides if material arrives, integration: ~3–5 sessions |
 | Gifts for Good | Gifting platform | Web (desktop + mobile) | 🟢 readable at 1x via desktop app | 🟢 49 screens | ⚪ | ⚪ | ⚪ | ⚪ | 🟢 existing flows (live page) | ⚪ | ⚪ | ⚪ | 2x exports for sharp renders | ~3 sessions |
 | Dek Noi Dashboard | Retail operations | Mobile web | ⚪ not checked | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Riddara | Electric vehicles | Website (Thai) | ⚪ | 🟠 recovered images only | ⚪ | ⚪ | ⚪ | ⚪ | 🔴 site embed needs address/files | ⚪ | ⚪ | ⚪ | Site address or files | ~3 |
@@ -23,3 +23,4 @@ Effort is a rough count of working sessions once source material is available; n
 ## Approval history
 - 2026-12-21 · Travelers Version 3 motion direction and look: "Approve, render it" → Video 02 final rendered.
 - 2026-12-21 · Travelers Video 04 "Share a moment" animatic: "Approve, render it" → final rendered 2026-12-22 (awaiting review).
+- 2026-12-22 · Travelers Video 02 + Video 04 finals, the gallery preview and the reusable production system: "I approve the latest completed work and the reusable portfolio production system… Establish the approved Travelers presentation as our visual and technical quality benchmark" → tag `approved/travelers-showcase-v1`; next project Mediary.
