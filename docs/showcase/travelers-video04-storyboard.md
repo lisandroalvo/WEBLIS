@@ -1,4 +1,4 @@
-# Travelers — Video 04 "Share a moment" (animatic, awaiting approval)
+# Travelers — Video 04 "Share a moment" (final rendered 2026-12-22, awaiting review)
 
 Story: a traveler posts a moment from Patagonia with Travelers, from the + button to the new post in the feed,
 then the photo opens into the real place. 25 fps, 550 frames = 22.0 s. Animatic: Eevee, 800×540.
@@ -87,3 +87,14 @@ is the same lake the post is pinned to.
 - `tools/showcase/travelers/compose_v4.py`: studio, contours, footage, type, grain. `SCALE=2` for 1600×1080.
 - Animatic time on this Mac: UI frames 18 s, Eevee 3.5 min, composite 18 s.
 - Final render estimate: Cycles ~7–15 s a frame at 1600×1080 → 550 frames ≈ 70–140 min, plus ~4 min compositing.
+
+## Final (animatic approved 2026-12-21, rendered 2026-12-22)
+
+- Cycles 1600×1080, 48 spp, 550 frames in ~65 min on the M2 Pro (~7 s/frame); frames 128–206 and 478–505 without
+  motion blur (Metal fault). No GPU faults or retries in the run.
+- Review fixes after the first composite (91 frames re-rendered with `common/render_frames.py`): f-stop 3.4 → 5.6 in
+  the "Upload video?" close-up; focus measured every frame on the screen (f72–124) and on the flying post
+  (f478–504); the search bar jump (App 26 → 27) is a cut instead of a cross-fade that showed the bar twice.
+- Master (CRF 14): `~/Projects/.weblis-prod/masters/travelers/v4/video04-final-1600x1080.mp4` (134 MB).
+  Web (`common/encode_web.py`): mp4 5.1 MB, webm 6.6 MB, poster (frame 546). In the review folder
+  `Video 04 final/`; not yet on `travelers-v3.html`.

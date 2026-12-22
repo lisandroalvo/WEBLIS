@@ -56,8 +56,8 @@ cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 24; cam.data.lens = 5
 cam.data.dof.use_dof = True; s.camera = cam; cam.rotation_mode = 'XYZ'
 CAM = {  # f: (x, y, z, tilt, fstop)
     1: (.020, -.40, .100, 14, 5.6), 48: (.025, -.40, .020, 3, 5.6), 60: (.030, -.38, .010, 1.5, 5),
-    72: (.062, -.180, -.040, 0, 3.4), 82: (.062, -.175, -.040, 0, 3.4),            # macro on the + button
-    92: (.045, -.220, -.014, 0, 3.6), 104: (.044, -.215, -.014, 0, 3.6),            # back for the alert
+    72: (.062, -.180, -.040, 0, 3.4), 82: (.062, -.175, -.040, 0, 5.6),            # macro on the + button
+    92: (.045, -.220, -.014, 0, 5.6), 104: (.044, -.215, -.014, 0, 5.6),            # back for the alert
     124: (.000, -.400, .000, 0, 5), 160: (.004, -.370, .002, 0, 4.5), 190: (-.006, -.330, .012, 0, 4),
     198: (-.010, -.300, .020, 0, 3.5),                                               # towards Next
     216: (.012, -.170, .030, 0, 3.8), 236: (.012, -.160, .015, 0, 3.8), 278: (.010, -.152, .016, 0, 3.8),
@@ -146,5 +146,15 @@ for fc in curves(ph):                                         # the two tilt-up 
 phone2.studio(subject=(0, 0, 0), warm=0)
 area('RimCool', (.24, .32, .16), (0, 0, 0), .3, 2.2, (.62, .78, 1))
 phone2.studio_hdri(.7, 0.0)
+# exact focus where it matters: measured every frame along the camera axis to the screen centre / the flying post
+from mathutils import Vector
+for a, b, tgt in ((72, 124, None), (478, 504, 'Post')):
+    for f in range(a, b + 1):
+        s.frame_set(f)
+        o = bpy.data.objects[tgt] if tgt else None
+        p = o.matrix_world.translation if o else ph.matrix_world @ Vector((0, 0, ZT))
+        fwd = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+        cam.data.dof.focus_distance = max(.03, (p - cam.matrix_world.translation).dot(fwd))
+        cam.data.dof.keyframe_insert('focus_distance', frame=f)
 if os.environ.get('SAVE_BLEND'): bpy.ops.wm.save_as_mainfile(filepath=OUT + '/anim_v4.blend')
 bpy.ops.render.render(animation=True)

@@ -13,4 +13,4 @@
 | Scripts | `tools/showcase/travelers/` (`ui_anim_v3/v4`, `anim_v3/v4`, `compose_v3/v4`, style frames, logo trace) |
 | Approvals | V3 direction + look (2026-12-21), Video 04 animatic (2026-12-21). Logo proposal: not approved. |
 | Limitations | No wireframes, research or user flows exist in the material; logo is a traced proposal; Figma connector access |
-| Remaining | Video 04 final (rendering), further films/graphics from the storyboard, UX slides if material arrives, live integration |
+| Remaining | Review of the Video 02 and Video 04 finals; adding Video 04 to the gallery once approved; further films/graphics from the storyboard, UX slides if material arrives, live integration |

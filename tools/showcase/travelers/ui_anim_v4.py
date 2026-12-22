@@ -159,7 +159,7 @@ def frame(f):
     elif f < 294: img = S[22]
     elif f < 304: img = blend(S[22], S[24], ease(seg(f, 294, 304)))        # the map opens for search
     elif f < 332: img = search_typing(f, 306, 326)                          # "Patagonia, Argentina."
-    elif f < 338: img = blend(S[26], S[27], seg(f, 332, 338))
+    elif f < 338: img = S[26] if f < 335 else S[27]                       # the bar jumps up: a cut, not a double-exposure blend
     elif f < 346:                                                           # suggestions drop down
         img = S[27].copy(); x0, y0, x1, y1 = SUGGEST; k = int((y1 - y0) * ease(seg(f, 338, 346)))
         if k > 0: img.paste(S[28].crop((x0, y0, x1, y0 + k)), (x0, y0))
