@@ -1,6 +1,6 @@
 # Mediary showcase — production notes
 
-Status: direction and Film 01 animatic **approved 2026-12-22**; Film 01 final rendered for review. Nothing is live. Branch `feature/mediary-showcase`.
+Status: direction, animatic and Film 01 final **approved 2026-12-22** (tag `approved/mediary-showcase-v1`). Nothing is live. Branch `feature/mediary-showcase`.
 Preview page: `mediary-v1.html` (noindex). Restrictions: as agreed with the owner — no removed metrics,
 no `mediary/Problem/*` images, never open the NDA PDF; `WEBSITE IMG.png` (contains metrics) and the two
 Gemini-generated images are excluded.

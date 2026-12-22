@@ -1,7 +1,7 @@
 # Master production status (showcase system)
 
 🟢 Completed · 🔵 In progress · 🟡 Pending review · 🟠 Requires assets · 🔴 Blocked · ⚪ Not started
-"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-22 (Mediary proposal).
+"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-22 (Mediary approved; Waste Connections started).
 
 | Project | Industry | Platform | Figma source | Assets | Creative direction | Storyboard | Motion | Rendering | Interactive | Gallery | QA | Approval | Blockers | Effort left |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -9,7 +9,7 @@
 | Gifts for Good | Gifting platform | Web (desktop + mobile) | 🟢 readable at 1x via desktop app | 🟢 49 screens | ⚪ | ⚪ | ⚪ | ⚪ | 🟢 existing flows (live page) | ⚪ | ⚪ | ⚪ | 2x exports for sharp renders | ~3 sessions |
 | Dek Noi Dashboard | Retail operations | Mobile web | ⚪ not checked | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Riddara | Electric vehicles | Website (Thai) | ⚪ | 🟠 recovered images only | ⚪ | ⚪ | ⚪ | ⚪ | 🔴 site embed needs address/files | ⚪ | ⚪ | ⚪ | Site address or files | ~3 |
-| Mediary | Healthcare technology | Desktop + mobile | ⚪ no Figma link; owner exports in repo | 🟢 135 screens + 46 source files (restricted items excluded) | 🟢 "clinic daylight" approved 2026-12-22 | 🔵 Film 01 done; more films to plan | 🟢 Film 01 | 🟡 Film 01 final rendered 2026-12-22 (review) | 🟡 Slide 02 laptop+phone selector · Slide 03 wireframe comparison | 🟡 `mediary-v1.html` preview (5 slides, final film), not live | 🟢 suite green 2026-12-22 | 🟡 direction + animatic approved; final film pending review | Wireframe text garbled in source; patient names differ by device; role/year unverified | 1–2 more films/graphics, integration: ~2–3 sessions |
+| Mediary | Healthcare technology | Desktop + mobile | ⚪ no Figma link; owner exports in repo | 🟢 135 screens + 46 source files (restricted items excluded) | 🟢 "clinic daylight" approved 2026-12-22 | 🔵 Film 01 done; more films to plan | 🟢 Film 01 | 🟢 Film 01 final approved 2026-12-22 | 🟡 Slide 02 laptop+phone selector · Slide 03 wireframe comparison | 🟡 `mediary-v1.html` preview (5 slides, final film), not live | 🟢 suite green 2026-12-22 | 🟢 approved 2026-12-22 (tag `approved/mediary-showcase-v1`) | Wireframe text garbled in source; patient names differ by device; role/year unverified | 1–2 more films/graphics, integration: ~2–3 sessions |
 | Dek Noi Rewards | Loyalty | Mobile + admin | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Volindo | Travel booking | Web | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Must look different from Travelers | ~3 |
 | BankShift | Mobile banking | iPhone | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
@@ -24,4 +24,5 @@ Effort is a rough count of working sessions once source material is available; n
 - 2026-12-21 · Travelers Version 3 motion direction and look: "Approve, render it" → Video 02 final rendered.
 - 2026-12-21 · Travelers Video 04 "Share a moment" animatic: "Approve, render it" → final rendered 2026-12-22 (awaiting review).
 - 2026-12-22 · Travelers Video 02 + Video 04 finals, the gallery preview and the reusable production system: "I approve the latest completed work and the reusable portfolio production system… Establish the approved Travelers presentation as our visual and technical quality benchmark" → tag `approved/travelers-showcase-v1`; next project Mediary.
-- 2026-12-22 · Mediary creative direction, Film 01 animatic and gallery prototype: "Approve, render it" → Film 01 final rendered (pending review).
+- 2026-12-22 · Mediary creative direction, Film 01 animatic and gallery prototype: "Approve, render it" → Film 01 final rendered.
+- 2026-12-22 · Mediary Film 01 final and preview gallery: "Approved, proceed to the next project" → tag `approved/mediary-showcase-v1`.
