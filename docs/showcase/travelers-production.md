@@ -17,6 +17,7 @@ files only. Nothing pushed, merged or deployed. **Stop point: waiting for the ow
 | Three-slide gallery (film C, Slide 02, animatic) | `travelers-v3.html`, `assets/showcase/gallery3.js`, `gallery3.css` | Done, tested |
 | 3D graphics from the app's own shapes | `tools/showcase/blender/graphics3d.py` (pin from App 14, globe from the app icon) | Animatic quality |
 | Video 02 final render | see "Video 02 final" | **Done** |
+| Video 04 "Share a moment" animatic, 22 s, 800×540, 25 fps (App 16–35, Patagonia) | [travelers-video04-storyboard.md](travelers-video04-storyboard.md); `ui_anim_v4.py` → `anim_v4.py` → `compose_v4.py` | Done, **awaiting approval**; no final Cycles render until approved |
 | Other videos, remaining slides | — | **Not started** (approval boundary) |
 
 ### Video 02 final (approved 2026-12-21, rendered)
@@ -293,3 +294,11 @@ Missing material to request: wireframes, research or test notes, the project bri
 
 - Version B: `~/Desktop/Travelers showcase review/Milestone 1/`.
 - Version C: `~/Desktop/Travelers showcase review/Milestone 1 revision (Version C)/`.
+
+## Video 04 "Share a moment" (requested 2026-12-21)
+
+- Storyboard, screens used/skipped, motion comparison, footage licence and render notes: [travelers-video04-storyboard.md](travelers-video04-storyboard.md).
+- Footage: Agustin Devani, "Drone Video of the Nahuel Huapi Lake and the Andes Mountains", Pexels 13705250, Pexels License, 2560×1440.
+- Cycles/Metal on this Mac faults (GPU page fault) when motion blur meets the lifted 3D cards; render those frames with `NOMB=1`. Cards are hidden with keyed visibility, never scale 0.
+- Video 02, its media and the gallery were not changed.
+- Boundary: stop for the owner's approval of the animatic; no full Cycles render, no publishing.
