@@ -1,4 +1,5 @@
-"""Video 02 animatic composite, "From inspiration to discovery" (800x540, 25 fps, 500 frames = 20 s).
+"""Video 02 composite, "From inspiration to discovery" (25 fps, 500 frames = 20 s). SCALE=1: 800x540 animatic;
+SCALE=2: 1600x1080 final over the Cycles render (anim_v3.py with FINAL=1).
 Layers on one timeline: E environment (procedural near-black studio / Pexels Miami Beach aerial), B the anim_v3
 phone render (transparent), F typography, G compositing (push-through wipe, light match, vignette, grain).
 Usage: python compose_v3.py <render_dir> <footage_mp4> <out.mp4 | dir/for/pngs> [first last]
@@ -11,7 +12,8 @@ R, FOOT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 A0, A1 = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (1, 500)
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = HERE + '/../../..'
 FFMPEG = os.path.expanduser('~/Projects/.weblis-prod/bin/ffmpeg'); FONT = os.path.expanduser('~/Projects/.weblis-prod/fonts/Outfit.ttf')
-W, H, FPS = 800, 540, 25
+K = int(os.environ.get('SCALE', '1'))                 # 1: 800x540 animatic, 2: 1600x1080 final
+W, H, FPS = 800 * K, 540 * K, 25
 ORANGE = (238, 150, 28)
 
 def cl(v, a=0., b=1.): return max(a, min(b, v))
@@ -30,23 +32,24 @@ def glow(cx, cy, rx, ry, color, a):
     m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=int(255 * a))
     m = m.filter(ImageFilter.GaussianBlur(rx * .55)); return Image.composite(Image.new('RGB', (W, H), color), Image.new('RGB', (W, H)), m)
 BASE = Image.new('RGB', (W, H), (9, 9, 11))
-TOP = glow(W * .62, -60, 420, 260, (40, 40, 46), 1)                       # overhead softbox spill
+TOP = glow(W * .62, -60 * K, 420 * K, 260 * K, (40, 40, 46), 1)                       # overhead softbox spill
 def studio(f):
     side = -1 if (230 <= f < 252 or 360 <= f < 410) else 1                 # the warm glow follows the phone's side
     cx = W * (.5 + .16 * side); a = .55 + .1 * math.sin(f / 40)
-    im = ImageChops.add(BASE, TOP); im = ImageChops.add(im, glow(cx, H * .62, 230, 200, (70, 30, 8), a))
+    im = ImageChops.add(BASE, TOP); im = ImageChops.add(im, glow(cx, H * .62, 230 * K, 200 * K, (70, 30, 8), a))
     return im
 
 # ---------- E: Miami Beach aerial (Pexels 34587813, Gene Telepov, Pexels License, 2560x1440 source) ----------
-FD = R + '/../foot'
+FH = 810 if K == 1 else 1440; FW = round(FH * W / H)               # footage crop at this scale (source 2560x1440)
+FD = R + '/../foot' + ('' if K == 1 else str(K))
 if not os.path.isdir(FD) or len(os.listdir(FD)) < 180:
     os.makedirs(FD, exist_ok=True)
     subprocess.run([FFMPEG, '-v', 'error', '-y', '-i', FOOT, '-frames:v', '200', '-vf',
-                    'fps=25,scale=1440:810:flags=lanczos,crop=1200:810', '-q:v', '2', f'{FD}/%04d.jpg'], check=True)
+                    f'fps=25,scale={round(FH * 16 / 9)}:{FH}:flags=lanczos,crop={FW}:{FH}', '-q:v', '2', f'{FD}/%04d.jpg'], check=True)
 FF = sorted(os.listdir(FD))
 def miami(f, z):
     i = cl(f - 262, 0, len(FF) - 1); im = Image.open(f'{FD}/{FF[int(i)]}').convert('RGB')
-    w, h = 1200 / z, 810 / z; c = im.crop(((1200 - w) / 2, (810 - h) / 2, (1200 + w) / 2, (810 + h) / 2)).resize((W, H), Image.LANCZOS)
+    w, h = FW / z, FH / z; c = im.crop(((FW - w) / 2, (FH - h) / 2, (FW + w) / 2, (FH + h) / 2)).resize((W, H), Image.LANCZOS)
     c = ImageEnhance.Brightness(ImageEnhance.Color(c).enhance(1.05)).enhance(.80)
     return c
 
@@ -78,6 +81,7 @@ LINES = [  # (in, out, x, y, size, weight, text, color, align)
 def text_layer(f):
     lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     for a, b, x, y, size, wt, txt, col, _ in LINES:
+        x, y, size = x * K, y * K, size * K
         if not (a <= f <= b + 12): continue
         fn = font(size, wt); words = txt.split(' ') if not txt.startswith('T R') else [txt]; cx = x
         for i, wd in enumerate(words):
@@ -101,7 +105,7 @@ def logo(width):
 
 # ---------- G ----------
 VIGN = Image.radial_gradient('L').resize((W, H)).point(lambda v: int(170 * (v / 255) ** 2.0))
-random.seed(3); GRAIN = [Image.effect_noise((W, H), 5).convert('L') for _ in range(4)]
+random.seed(3); GRAIN = [Image.effect_noise((W, H), 5 if K == 1 else 4).convert('L') for _ in range(4)]
 
 def frame(f):
     rnd = render(f)
@@ -112,9 +116,9 @@ def frame(f):
         bg = miami(f, z)
         if f < 279:                                                            # push-through: the map opens into the city
             st = studio(f).convert('RGBA'); st.alpha_composite(rnd)            # the render here is the screen, full frame
-            t = inout(seg(f, 264, 278)); m = Image.new('L', (W, H), 0); r = (t ** 1.2) * 560
+            t = inout(seg(f, 264, 278)); m = Image.new('L', (W, H), 0); r = (t ** 1.2) * 560 * K
             ImageDraw.Draw(m).ellipse((W * .5 - r, H * .5 - r, W * .5 + r, H * .5 + r), fill=255)
-            m = m.filter(ImageFilter.GaussianBlur(40 * (1 - t) + 2))
+            m = m.filter(ImageFilter.GaussianBlur((40 * (1 - t) + 2) * K))
             mix = Image.composite(bg, st.convert('RGB'), m)
             out = Image.blend(st.convert('RGB'), mix, cl(t * 1.6))
             rnd = None
@@ -126,13 +130,13 @@ def frame(f):
     if rnd is not None:
         if in_miami: rnd = tint(rnd, seg(f, 289, 300))
         # soft contact shadow under the phone (a blurred, offset copy of its alpha)
-        sh = rnd.getchannel('A').filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * .55))
-        out.alpha_composite(Image.merge('RGBA', (Image.new('L', (W, H), 0),) * 3 + (sh,)), (8, 14))
+        sh = rnd.getchannel('A').filter(ImageFilter.GaussianBlur(14 * K)).point(lambda v: int(v * .55))
+        out.alpha_composite(Image.merge('RGBA', (Image.new('L', (W, H), 0),) * 3 + (sh,)), (8 * K, 14 * K))
         out.alpha_composite(rnd)
     out.alpha_composite(text_layer(f))
     if f >= 436:                                                               # end card: the wordmark
-        t = ease(seg(f, 436, 456)); lg = logo(250); lg2 = lg.copy(); lg2.putalpha(lg.getchannel('A').point(lambda v: int(v * t)))
-        out.alpha_composite(lg2, (64, int(210 + 14 * (1 - t))))
+        t = ease(seg(f, 436, 456)); lg = logo(250 * K); lg2 = lg.copy(); lg2.putalpha(lg.getchannel('A').point(lambda v: int(v * t)))
+        out.alpha_composite(lg2, (64 * K, int((210 + 14 * (1 - t)) * K)))
     rgb = out.convert('RGB')
     rgb = Image.composite(Image.new('RGB', (W, H)), rgb, VIGN)
     g = GRAIN[f % 4]; rgb = ImageChops.add(rgb, Image.merge("RGB", (g, g, g)), 1, -128)   # zero-mean grain
@@ -143,7 +147,7 @@ def frame(f):
 if __name__ == '__main__':
     if OUT.endswith('.mp4'):
         p = subprocess.Popen([FFMPEG, '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                              '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
+                              '-c:v', 'libx264', '-preset', 'slow', '-crf', '16' if K == 1 else '14', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
         for f in range(A0, A1 + 1): p.stdin.write(frame(f).tobytes())
         p.stdin.close(); p.wait(); print('wrote', OUT, p.returncode)
     else:

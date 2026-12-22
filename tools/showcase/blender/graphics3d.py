@@ -5,7 +5,7 @@ import bpy, math
 from mathutils import Vector
 from phone import mat
 
-ORANGE = (.62, .12, .005, 1)      # the app's pin orange in linear RGB, kept deep so lit faces stay orange, not yellow
+ORANGE = (.46, .068, .003, 1)     # the app's pin orange in linear RGB, kept deep so lit faces stay orange, not yellow
 
 def _curve_obj(name, splines, extrude, bevel, res=24):
     cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '2D'; cu.fill_mode = 'BOTH'
@@ -25,7 +25,7 @@ def pin_icon(name, size=.02, color=ORANGE):
     hole = [(R * .44 * math.cos(2 * math.pi * i / 64), cy + R * .44 * math.sin(2 * math.pi * i / 64)) for i in range(64)][::-1]
     o = _curve_obj(name, [outer, hole], size * .11, size * .035)
     o.rotation_euler = (math.pi / 2, 0, 0)
-    o.data.materials.append(mat(name + 'M', **{'Base Color': color, 'Roughness': .38, 'Coat Weight': .6, 'Coat Roughness': .08,
+    o.data.materials.append(mat(name + 'M', **{'Base Color': color, 'Roughness': .5, 'Coat Weight': .6, 'Coat Roughness': .08,
                                                 'Subsurface Weight': .05}))
     return o
 

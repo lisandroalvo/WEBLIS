@@ -8,7 +8,7 @@ The phone (phone2.py), camera and graphics are keyed separately on one master ti
   S4 190-250 phone moves left and turns; map tab, search "Miami"            the complementary angle
                                                                    S7 400-500 edge-on spin (cut back to the studio), pull-back,
                                                                               3D pins and the app-icon globe arrive
-Final renders reuse this file with Cycles (see the production doc); this pass is for motion approval only."""
+FINAL=1 [SPP=48] renders the approved final with Cycles at 1600x1080 (screen frames from ui_anim_v3.py at UIW=780)."""
 import bpy, sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + '/../blender')
 import importlib, phone, phone2, graphics3d
@@ -21,9 +21,20 @@ START = int(argv[2]) if len(argv) > 2 else 1
 END = int(argv[3]) if len(argv) > 3 else 500
 PCT = int(argv[4]) if len(argv) > 4 else 100
 
-s = reset_scene(res=(800, 540), engine='BLENDER_EEVEE', fps=25)
+FINAL = os.environ.get('FINAL') == '1'                    # final: Cycles on the GPU at 1600x1080
+s = reset_scene(res=(1600, 1080) if FINAL else (800, 540), engine='CYCLES' if FINAL else 'BLENDER_EEVEE', fps=25)
 s.render.resolution_percentage = PCT; s.frame_start, s.frame_end = START, END
-s.eevee.taa_render_samples = 24
+if FINAL:
+    s.cycles.device = 'GPU'
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    prefs.compute_device_type = 'METAL'; prefs.get_devices()
+    for d in prefs.devices: d.use = True
+    s.cycles.samples = int(os.environ.get('SPP', '48')); s.cycles.use_denoising = True; s.cycles.denoiser = 'OPENIMAGEDENOISE'
+    s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .02
+    s.cycles.max_bounces = 6; s.cycles.glossy_bounces = 4; s.cycles.transmission_bounces = 4
+    s.render.use_persistent_data = True
+else:
+    s.eevee.taa_render_samples = 24
 s.render.use_motion_blur = True; s.render.motion_blur_shutter = .45
 s.render.filepath = OUT + '/r_'
 

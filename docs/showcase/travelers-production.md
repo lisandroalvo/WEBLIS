@@ -16,7 +16,19 @@ files only. Nothing pushed, merged or deployed. **Stop point: waiting for the ow
 | Video 02 "From inspiration to discovery" animatic, 20 s, 800×540, 25 fps | `ui_anim_v3.py` → `anim_v3.py` (Eevee) → `compose_v3.py`; web copies `assets/showcase/travelers/media/travelers-v3-animatic.*` | Done, preview quality only |
 | Three-slide gallery (film C, Slide 02, animatic) | `travelers-v3.html`, `assets/showcase/gallery3.js`, `gallery3.css` | Done, tested |
 | 3D graphics from the app's own shapes | `tools/showcase/blender/graphics3d.py` (pin from App 14, globe from the app icon) | Animatic quality |
-| Final renders, other videos, remaining slides | — | **Not started** (approval boundary) |
+| Video 02 final render | see "Video 02 final" | **Done** |
+| Other videos, remaining slides | — | **Not started** (approval boundary) |
+
+### Video 02 final (approved 2026-12-21, rendered)
+- The owner approved the V3 motion and look ("Approve, render it").
+- **Render:** `FINAL=1 Blender -b -P anim_v3.py -- <ui@780px> <out> 1 500`. Cycles, Metal GPU, 48 spp adaptive + OIDN, 1600×1080, 25 fps, motion blur. 500 frames took about 58 min (≈ 7 s/frame).
+- **Screens:** `UIW=780 ui_anim_v3.py` renders them at native export width.
+- **Composite:** `SCALE=2 compose_v3.py`, with Miami footage taken from the 2560×1440 source at native height.
+- **Pin material:** deepened to linear (.46, .068, .003) with roughness .5, so lit faces read orange, not yellow.
+- **Master:** `~/Projects/.weblis-prod/masters/travelers/v3/video02-final-1600x1080.mp4` (crf 12, 151 MB, not in the repo).
+- **Web:** `assets/showcase/travelers/media/travelers-video02.webm` (6.1 MB), `.mp4` (crf 27, 4.4 MB), `-poster.jpg`. Slide 03 of `travelers-v3.html` now plays the final; the animatic files are kept for comparison.
+- **Tests after the swap:** same Playwright suite, all green. Chrome 1920/1440/1280, WebKit 1440, reduced motion, Chrome and WebKit 390. No console errors. The in-app browser decodes it at 1600×1080 and it plays at rest.
+- **Next, still needs approval:** Videos 01, 03, 04 ("Share a moment", posting flow), 05, 06, the remaining slides, and integration into the live portfolio.
 
 ### Gallery v3 (CaseStudyGallery, reusable)
 - ScrollController: wheel → horizontal, trackpad X, keys, touch drag. Exponential smoothing at 12/s, frame-rate independent. Wheel clamped to 160 px per event.
