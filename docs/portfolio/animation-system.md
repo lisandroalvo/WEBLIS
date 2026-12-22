@@ -23,6 +23,10 @@ alternate every 2–5 s, no idle floating, every move resolves to a composed res
 | Procedural topographic contours | ✔ | `compose_v4.py` (float isolines) |
 | Radial masked dissolve post → landscape | ✔ | `compose_v4.py` payoff |
 | Website: media entrance, WebGL bend, intro parallax/fade, interactive skew | ✔ | `gallery3.js` + motion presets |
+| Laptop (aluminium, keys, hinge, 16:9 display) | ✔ | `blender/laptop.py` `build_laptop()`; textures via `common/laptop_screen.py` (trims export shadows, neutral browser bar) |
+| Window-light sweep (moving sun occluder) | ✔ | `mediary/anim_m1.py` (window panes keyed over the shot) |
+| Data becomes object: waveform bars lift off a screen, fly (Bezier) and assemble into rings | ✔ | `mediary/anim_m1.py` S3–S5 (bar count, ring radii/arcs, wave stagger) |
+| Live HTML screens inside a rendered device plate (perspective-correct) | ✔ | `mediary/still_devices.py` writes holdout plate + screen quads; `assets/showcase/mediary/mediary.js` `homography()` → CSS matrix3d |
 | Multi-device choreography, layer separation/exploded UI, data-viz animation, dashboard updates | proposed | build with the first project that needs it (BankShift, Dek Noi, Gifts for Good) |
 
 ## Generalisation rule

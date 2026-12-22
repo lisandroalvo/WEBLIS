@@ -155,7 +155,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Home') { target = 0; go(); } if (e.key === 'End') { target = max; go(); }
 });
 let drag = null;
-view.addEventListener('pointerdown', (e) => { if (horizontal() && e.pointerType !== 'mouse' && !e.target.closest('.pd-stagewrap,.pd-tabs')) drag = { x: e.clientX, t: target }; });
+view.addEventListener('pointerdown', (e) => { if (horizontal() && e.pointerType !== 'mouse' && !e.target.closest('.pd-stagewrap,.pd-tabs,[data-nodrag]')) drag = { x: e.clientX, t: target }; });
 addEventListener('pointermove', (e) => { if (drag) { target = clamp(drag.t - (e.clientX - drag.x) * 1.4, 0, max); go(); } });
 addEventListener('pointerup', () => { drag = null; });
 addEventListener('scroll', go, { passive: true });

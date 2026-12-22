@@ -1,0 +1,29 @@
+    <section class="sc-scene wf" id="wireframes" aria-labelledby="wf-title">
+      <div class="wf-copy">
+        <p class="md-eyebrow"><span>03</span> / From wireframe</p>
+        <h2 id="wf-title">The structure came first.</h2>
+        <p class="md-lede">Low-fidelity wireframes set the layouts and flows before the visual design. Drag across a screen to compare.</p>
+        <div class="wf-pairs" role="group" aria-label="Screen to compare" data-nodrag>
+          <button type="button" class="wf-pair" data-p="list" aria-pressed="true">Encounter list</button>
+          <button type="button" class="wf-pair" data-p="summary" aria-pressed="false">Summary</button>
+          <button type="button" class="wf-pair" data-p="coding" aria-pressed="false">Coding level</button>
+          <button type="button" class="wf-pair" data-p="desktop" aria-pressed="false">Desktop</button>
+        </div>
+        <p class="wf-note" aria-live="polite"></p>
+        <template>
+          <span data-note="list">Each encounter card keeps the wireframe's order: time, patient, condition and status.</span>
+          <span data-note="summary">The note sections and the return action carried through; the coding ring moved to its own panel.</span>
+          <span data-note="coding">One ring became three, one for each part of the decision, under the same single number.</span>
+          <span data-note="desktop">Encounter list, note and coding panel keep the wireframe's three columns.</span>
+        </template>
+      </div>
+      <div class="wf-stage" data-skew data-nodrag>
+        <div class="wf-cmp" data-p="list" style="--p:50%">
+          <img class="wf-final" src="assets/showcase/mediary/wf/f-list.webp" alt="Final design" decoding="async">
+          <div class="wf-top"><img class="wf-wire" src="assets/showcase/mediary/wf/wf-list.webp" alt="Wireframe" decoding="async"></div>
+          <span class="wf-lbl l">Wireframe</span><span class="wf-lbl r">Final design</span>
+          <div class="wf-handle" role="slider" tabindex="0" aria-label="Compare wireframe and final design" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
+        </div>
+        <button type="button" class="wf-reset">Reset</button>
+      </div>
+    </section>

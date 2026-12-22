@@ -1,0 +1,30 @@
+    <section class="sc-scene md" id="encounter" aria-labelledby="md-title" data-assets="assets/showcase/mediary/">
+      <div class="md-copy">
+        <p class="md-eyebrow"><span>02</span> / One encounter</p>
+        <h2 id="md-title">Web and mobile, one&nbsp;record.</h2>
+        <p class="md-lede">Mediary runs on the desktop and on the phone. Follow one encounter from the recording to its coding level.</p>
+        <div class="md-tabs" role="tablist" aria-label="Mediary workflow" aria-orientation="vertical" data-nodrag>
+          <button class="md-tab" role="tab" id="md-t-record" data-f="record" aria-controls="md-panel" aria-selected="true"><b>01</b><span>Record</span><i></i></button>
+          <button class="md-tab" role="tab" id="md-t-generate" data-f="generate" aria-controls="md-panel" aria-selected="false" tabindex="-1"><b>02</b><span>Generate</span><i></i></button>
+          <button class="md-tab" role="tab" id="md-t-review" data-f="review" aria-controls="md-panel" aria-selected="false" tabindex="-1"><b>03</b><span>Review</span><i></i></button>
+          <button class="md-tab" role="tab" id="md-t-code" data-f="code" aria-controls="md-panel" aria-selected="false" tabindex="-1"><b>04</b><span>Code</span><i></i></button>
+        </div>
+        <div class="md-panel" id="md-panel" role="tabpanel" aria-labelledby="md-t-record" aria-live="polite">
+          <p class="md-desc"></p>
+          <ol class="md-steps" aria-label="Note generation stages"><li>Recorded</li><li>Generating</li><li>Review</li><li>Ready</li></ol>
+        </div>
+        <template>
+          <span data-desc="record">A large timer with pause and stop keeps the recording state clear. On the desktop, the coding level stays in view while the visit is recorded.</span>
+          <span data-desc="generate">When the visit ends, the note takes a moment. Each stage is shown in turn, and the physician can carry on with other work.</span>
+          <span data-desc="review">The structured note sits beside the list of encounters, with a copy control for each section.</span>
+          <span data-desc="code">The coding level leads with one number, then breaks it into problem, data and risk, with the explanation alongside.</span>
+        </template>
+      </div>
+      <div class="md-stagewrap" data-skew data-nodrag>
+        <div class="md-stage">
+          <div class="md-screen md-laptop" aria-hidden="true"><div class="md-bar"><i></i><i></i><i></i><b></b></div><div class="md-ui"></div></div>
+          <div class="md-screen md-phone" aria-hidden="true"><div class="md-ui"></div></div>
+          <img class="md-plate" src="assets/showcase/mediary/plate.webp" alt="Mediary on a laptop and a phone on a sunlit desk" width="2000" height="1400" decoding="async">
+        </div>
+      </div>
+    </section>

@@ -1,0 +1,54 @@
+{
+ "_doc": "Mediary gallery (prototype for approval). Build: python tools/showcase/common/build_gallery.py tools/showcase/projects/mediary/project.json",
+ "id": "mediary",
+ "title": "Mediary",
+ "page": "mediary-v1.html",
+ "noindex": true,
+ "counter": "Case study · 04 · Preview for approval",
+ "description": "Designing a connected experience for AI-assisted clinical documentation across web and mobile.",
+ "meta": [
+  ["Role", "UX/UI Design"],
+  ["Industry", "Healthcare technology"],
+  ["Platform", "Web & mobile"],
+  ["Focus", "Recording · Note generation · E&M coding"]
+ ],
+ "year": null,
+ "logo": {"src": "assets/showcase/mediary/logo.svg", "alt": "Mediary", "width": 254, "height": 54, "displayHeight": 40},
+ "brand": {
+  "palette": {"green": "#14967F", "blue": "#095D7E", "paleGreen": "#E2FCD6", "paleBlue": "#CCECEE", "nearWhite": "#F1F9FF"},
+  "fonts": ["Inter 300/400/500 (SIL OFL)"],
+  "identity": "Calm clinical daylight: matte white table under window light, light aluminium devices, the recorded voice becoming the three E&M rings"
+ },
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..500&display=swap",
+ "assetRoot": "assets/showcase/mediary/",
+ "motion": {"preset": "calm", "overrides": {}},
+ "production": {
+  "device": "phone2 (light aluminium) + laptop (tools/showcase/blender/laptop.py)",
+  "lighting": "sun through a window occluder (moving), sky fill, reflection cards",
+  "scripts": ["tools/showcase/mediary/ui_m1.py", "tools/showcase/mediary/anim_m1.py", "tools/showcase/mediary/compose_m1.py", "tools/showcase/mediary/still_devices.py", "tools/showcase/mediary/prep_web.py"],
+  "docs": "docs/showcase/mediary/README.md"
+ },
+ "figma": {"file": null, "status": "no Figma link supplied; sources are the owner's exports in mediary/ and assets/mediary/"},
+ "back": {"href": "index.html#work", "label": "Back to the field"},
+ "styles": ["assets/showcase/mediary/mediary.css?v=3"],
+ "scripts": ["assets/showcase/mediary/mediary.js?v=2"],
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": "assets/showcase/mediary/media/mediary-film01-poster.jpg",
+   "sources": [
+    {"src": "assets/showcase/mediary/media/mediary-film01.webm", "type": "video/webm"},
+    {"src": "assets/showcase/mediary/media/mediary-film01.mp4", "type": "video/mp4"}
+   ],
+   "label": "Mediary film, animatic: a phone on a sunlit desk starts recording a visit; the voice rises off the screen as bars that fly to a laptop and form the three rings of the coding level; the camera passes through them into the structured note, then pulls back to the laptop and phone. No sound.",
+   "caption": "From conversation · Animatic preview (low resolution, for approval)"
+  },
+  {"id": "encounter", "type": "custom", "html": "./slide02.html", "_note": "laptop + phone plate with live screens (assets/showcase/mediary/mediary.js)"},
+  {"id": "wireframes", "type": "custom", "html": "./slide03.html", "_note": "wireframe vs final comparison"},
+  {"id": "rings", "type": "image", "src": "assets/showcase/mediary/media/still-rings.webp", "alt": "The recorded voice, as bars, arranged into the three rings of the E&M coding level in front of the desktop app", "caption": "The level, as it is built · Style frame"},
+  {"id": "pair", "type": "image", "src": "assets/showcase/mediary/media/still-pair.webp", "alt": "Mediary on a laptop and a phone on a desk in morning window light", "caption": "Web and mobile · Style frame"}
+ ],
+ "next": {"href": "dek-noi-rewards-case-study.html", "title": "Dek Noi Rewards"},
+ "licenses": []
+}

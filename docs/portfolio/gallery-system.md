@@ -37,6 +37,8 @@ output matched the hand-written page except the engine version and the motion bl
 | `image` | `figure.sc-scene.image` (`.tall` = 1820×1456) | advertising graphics (standard 1820×1024) |
 | `custom` | any fragment file with `section.sc-scene` | interactive demos (Travelers Slide 02), comparisons, design systems |
 
+Inside custom slides, mark controls that need their own drag (sliders, steppers) with `data-nodrag`: the engine's touch-drag ignores them. Mediary Slide 02 shows the plate technique (rendered devices + live screens), Slide 03 the wireframe comparison.
+
 ## Other generations (kept, not used by new pages)
 - Version A: `travelers-showcase.html` + `assets/showcase/showcase.js`, `scene.js`, `device.js`, `projects.js`
   (Three.js hero; `projects.js` is a runtime config for that hero only).

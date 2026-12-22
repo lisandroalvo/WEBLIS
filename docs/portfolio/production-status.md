@@ -1,7 +1,7 @@
 # Master production status (showcase system)
 
 🟢 Completed · 🔵 In progress · 🟡 Pending review · 🟠 Requires assets · 🔴 Blocked · ⚪ Not started
-"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-22.
+"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-22 (Mediary proposal).
 
 | Project | Industry | Platform | Figma source | Assets | Creative direction | Storyboard | Motion | Rendering | Interactive | Gallery | QA | Approval | Blockers | Effort left |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -9,7 +9,7 @@
 | Gifts for Good | Gifting platform | Web (desktop + mobile) | 🟢 readable at 1x via desktop app | 🟢 49 screens | ⚪ | ⚪ | ⚪ | ⚪ | 🟢 existing flows (live page) | ⚪ | ⚪ | ⚪ | 2x exports for sharp renders | ~3 sessions |
 | Dek Noi Dashboard | Retail operations | Mobile web | ⚪ not checked | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Riddara | Electric vehicles | Website (Thai) | ⚪ | 🟠 recovered images only | ⚪ | ⚪ | ⚪ | ⚪ | 🔴 site embed needs address/files | ⚪ | ⚪ | ⚪ | Site address or files | ~3 |
-| Mediary | Healthcare AI | Desktop + mobile | ⚪ | 🟢 61 images (restricted items excluded) | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Respect restrictions | ~4 |
+| Mediary | Healthcare technology | Desktop + mobile | ⚪ no Figma link; owner exports in repo | 🟢 135 screens + 46 source files (restricted items excluded) | 🟡 "clinic daylight" proposal | 🟡 Film 01 storyboard | 🟡 Film 01 animatic (2026-12-22) | ⚪ finals wait for approval | 🟡 Slide 02 laptop+phone selector · Slide 03 wireframe comparison | 🟡 `mediary-v1.html` preview (5 slides), not live | 🟢 suite green 2026-12-22 | 🟡 pending review | Wireframe text garbled in source; patient names differ by device; role/year unverified | Final Film 01 + 1–2 more films: ~3 sessions |
 | Dek Noi Rewards | Loyalty | Mobile + admin | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Volindo | Travel booking | Web | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Must look different from Travelers | ~3 |
 | BankShift | Mobile banking | iPhone | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |

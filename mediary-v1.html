@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mediary | Lisandro Alvo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/showcase/showcase.css?v=2">
+<link rel="stylesheet" href="assets/showcase/gallery.css?v=2">
+<link rel="stylesheet" href="assets/showcase/gallery3.css?v=3">
+<link rel="stylesheet" href="assets/showcase/mediary/mediary.css?v=3">
+<script type="application/json" id="sc-motion">{"bend":0.03,"bendVelocity":3000,"enterFrom":0.86,"enterPower":3,"enterSeconds":1.4,"introFade":0.3,"keyPage":0.55,"radius":22,"skewDeg":0.8,"smooth":8,"wheelMax":120}</script>
+</head>
+<body data-project="mediary">
+<header class="sc-top">
+  <a class="sc-back" href="index.html#work"><i aria-hidden="true">←</i>Back to the field</a>
+  <span class="sc-count">Case study · 04 · Preview for approval</span>
+</header>
+<main class="sc-view">
+  <div class="sc-track">
+    <section class="sc-intro" aria-label="Project introduction">
+      <div>
+        <div class="t" data-k=".2"><img class="sc-logo" src="assets/showcase/mediary/logo.svg" alt="Mediary" width="254" height="54" style="height:40px"><h1>Mediary</h1></div>
+        <div class="t" data-k=".13"><p>Designing a connected experience for AI-assisted clinical documentation across web and mobile.</p></div>
+      </div>
+      <div class="sc-meta t" data-k=".06"><dl>
+        <div><dt>Role</dt><dd>UX/UI Design</dd></div>
+        <div><dt>Industry</dt><dd>Healthcare technology</dd></div>
+        <div><dt>Platform</dt><dd>Web &amp; mobile</dd></div>
+        <div><dt>Focus</dt><dd>Recording · Note generation · E&amp;M coding</dd></div>
+      </dl></div>
+    </section>
+
+    <figure class="sc-scene video" id="film">
+      <div class="sc-frame">
+        <video muted playsinline loop preload="none" poster="assets/showcase/mediary/media/mediary-film01-poster.jpg" aria-label="Mediary film, animatic: a phone on a sunlit desk starts recording a visit; the voice rises off the screen as bars that fly to a laptop and form the three rings of the coding level; the camera passes through them into the structured note, then pulls back to the laptop and phone. No sound.">
+          <source data-src="assets/showcase/mediary/media/mediary-film01.webm" type="video/webm">
+          <source data-src="assets/showcase/mediary/media/mediary-film01.mp4" type="video/mp4">
+        </video>
+        <button class="sc-play" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Play</span></button>
+        <button class="sc-replay" type="button" aria-label="Replay from the start">↺</button>
+      </div>
+      <figcaption><b>01</b> From conversation · Animatic preview (low resolution, for approval)</figcaption>
+    </figure>
+
+    <section class="sc-scene md" id="encounter" aria-labelledby="md-title" data-assets="assets/showcase/mediary/">
+      <div class="md-copy">
+        <p class="md-eyebrow"><span>02</span> / One encounter</p>
+        <h2 id="md-title">Web and mobile, one&nbsp;record.</h2>
+        <p class="md-lede">Mediary runs on the desktop and on the phone. Follow one encounter from the recording to its coding level.</p>
+        <div class="md-tabs" role="tablist" aria-label="Mediary workflow" aria-orientation="vertical" data-nodrag>
+          <button class="md-tab" role="tab" id="md-t-record" data-f="record" aria-controls="md-panel" aria-selected="true"><b>01</b><span>Record</span><i></i></button>
+          <button class="md-tab" role="tab" id="md-t-generate" data-f="generate" aria-controls="md-panel" aria-selected="false" tabindex="-1"><b>02</b><span>Generate</span><i></i></button>
+          <button class="md-tab" role="tab" id="md-t-review" data-f="review" aria-controls="md-panel" aria-selected="false" tabindex="-1"><b>03</b><span>Review</span><i></i></button>
+          <button class="md-tab" role="tab" id="md-t-code" data-f="code" aria-controls="md-panel" aria-selected="false" tabindex="-1"><b>04</b><span>Code</span><i></i></button>
+        </div>
+        <div class="md-panel" id="md-panel" role="tabpanel" aria-labelledby="md-t-record" aria-live="polite">
+          <p class="md-desc"></p>
+          <ol class="md-steps" aria-label="Note generation stages"><li>Recorded</li><li>Generating</li><li>Review</li><li>Ready</li></ol>
+        </div>
+        <template>
+          <span data-desc="record">A large timer with pause and stop keeps the recording state clear. On the desktop, the coding level stays in view while the visit is recorded.</span>
+          <span data-desc="generate">When the visit ends, the note takes a moment. Each stage is shown in turn, and the physician can carry on with other work.</span>
+          <span data-desc="review">The structured note sits beside the list of encounters, with a copy control for each section.</span>
+          <span data-desc="code">The coding level leads with one number, then breaks it into problem, data and risk, with the explanation alongside.</span>
+        </template>
+      </div>
+      <div class="md-stagewrap" data-skew data-nodrag>
+        <div class="md-stage">
+          <div class="md-screen md-laptop" aria-hidden="true"><div class="md-bar"><i></i><i></i><i></i><b></b></div><div class="md-ui"></div></div>
+          <div class="md-screen md-phone" aria-hidden="true"><div class="md-ui"></div></div>
+          <img class="md-plate" src="assets/showcase/mediary/plate.webp" alt="Mediary on a laptop and a phone on a sunlit desk" width="2000" height="1400" decoding="async">
+        </div>
+      </div>
+    </section>
+
+    <section class="sc-scene wf" id="wireframes" aria-labelledby="wf-title">
+      <div class="wf-copy">
+        <p class="md-eyebrow"><span>03</span> / From wireframe</p>
+        <h2 id="wf-title">The structure came first.</h2>
+        <p class="md-lede">Low-fidelity wireframes set the layouts and flows before the visual design. Drag across a screen to compare.</p>
+        <div class="wf-pairs" role="group" aria-label="Screen to compare" data-nodrag>
+          <button type="button" class="wf-pair" data-p="list" aria-pressed="true">Encounter list</button>
+          <button type="button" class="wf-pair" data-p="summary" aria-pressed="false">Summary</button>
+          <button type="button" class="wf-pair" data-p="coding" aria-pressed="false">Coding level</button>
+          <button type="button" class="wf-pair" data-p="desktop" aria-pressed="false">Desktop</button>
+        </div>
+        <p class="wf-note" aria-live="polite"></p>
+        <template>
+          <span data-note="list">Each encounter card keeps the wireframe's order: time, patient, condition and status.</span>
+          <span data-note="summary">The note sections and the return action carried through; the coding ring moved to its own panel.</span>
+          <span data-note="coding">One ring became three, one for each part of the decision, under the same single number.</span>
+          <span data-note="desktop">Encounter list, note and coding panel keep the wireframe's three columns.</span>
+        </template>
+      </div>
+      <div class="wf-stage" data-skew data-nodrag>
+        <div class="wf-cmp" data-p="list" style="--p:50%">
+          <img class="wf-final" src="assets/showcase/mediary/wf/f-list.webp" alt="Final design" decoding="async">
+          <div class="wf-top"><img class="wf-wire" src="assets/showcase/mediary/wf/wf-list.webp" alt="Wireframe" decoding="async"></div>
+          <span class="wf-lbl l">Wireframe</span><span class="wf-lbl r">Final design</span>
+          <div class="wf-handle" role="slider" tabindex="0" aria-label="Compare wireframe and final design" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i></div>
+        </div>
+        <button type="button" class="wf-reset">Reset</button>
+      </div>
+    </section>
+
+    <figure class="sc-scene image" id="rings">
+      <div class="sc-frame">
+        <img data-src="assets/showcase/mediary/media/still-rings.webp" alt="The recorded voice, as bars, arranged into the three rings of the E&amp;M coding level in front of the desktop app" width="1820" height="1024" decoding="async">
+      </div>
+      <figcaption><b>04</b> The level, as it is built · Style frame</figcaption>
+    </figure>
+
+    <figure class="sc-scene image" id="pair">
+      <div class="sc-frame">
+        <img data-src="assets/showcase/mediary/media/still-pair.webp" alt="Mediary on a laptop and a phone on a desk in morning window light" width="1820" height="1024" decoding="async">
+      </div>
+      <figcaption><b>05</b> Web and mobile · Style frame</figcaption>
+    </figure>
+
+    <div class="sc-next"><span>Next project</span><a href="dek-noi-rewards-case-study.html">Dek Noi Rewards <i aria-hidden="true">→</i></a></div>
+  </div>
+</main>
+<div class="sc-hint" aria-hidden="true">Scroll to explore <b>→</b></div>
+<script type="module" src="assets/showcase/gallery3.js?v=3"></script>
+<script type="module" src="assets/showcase/mediary/mediary.js?v=2"></script>
+</body>
+</html>
