@@ -11,3 +11,11 @@ html.gl-on .sc-scene.video .sc-play,html.gl-on .sc-scene.video .sc-replay{opacit
 .sc-replay:focus-visible{outline:2px solid #f8a800;outline-offset:3px}
 .pd-stagewrap{transform-origin:50% 50%;will-change:transform}
 @media (max-width:899px){.sc-replay{bottom:auto;top:12px;right:12px}.sc-scene figcaption{position:static;white-space:normal;flex-wrap:wrap;row-gap:6px;line-height:1.5}}
+/* Shared engine: still-image slides are drawn by the same canvas; .tall is the full-height format (1820x1456) */
+html.gl-on .sc-scene.image .sc-frame{background:transparent;clip-path:none;transform:none;opacity:1;transition:none;overflow:visible}
+html.gl-on .sc-scene.image .sc-frame>img{opacity:0}
+html.gl-on .sc-scene.image figcaption{opacity:var(--in-cap,0);transition:opacity .6s}
+html.gl-on .sc-scene.image.in figcaption{--in-cap:1}
+.sc-scene.image.tall .sc-frame{height:min(86vh,calc((100vw - 220px)*1456/1820));aspect-ratio:1820/1456}
+[data-skew]{transform-origin:50% 50%;will-change:transform}
+@media (max-width:899px){.sc-scene.image.tall .sc-frame{height:auto;aspect-ratio:1820/1456}}

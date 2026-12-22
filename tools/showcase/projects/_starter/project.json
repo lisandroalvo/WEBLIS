@@ -1,0 +1,104 @@
+{
+ "_doc": "Copy this folder to tools/showcase/projects/<id>/, fill it in from VERIFIED project material only, then: python tools/showcase/common/project.py <config> (validate) and build_gallery.py <config>. Delete keys you do not use. Never invent year, metrics, research or outcomes.",
+ "id": "new-project",
+ "title": "Project name",
+ "page": "new-project-v1.html",
+ "noindex": true,
+ "counter": "Case study · NN · preview",
+ "description": "One sentence on what the product does, from the existing case study.",
+ "meta": [
+  [
+   "Role",
+   "From the existing case study"
+  ],
+  [
+   "Industry",
+   ""
+  ],
+  [
+   "Platform",
+   ""
+  ],
+  [
+   "Focus",
+   ""
+  ]
+ ],
+ "year": null,
+ "logo": {
+  "src": "assets/showcase/new-project/logo.svg",
+  "alt": "Project logo",
+  "width": 200,
+  "height": 60,
+  "displayHeight": 44
+ },
+ "brand": {
+  "palette": {},
+  "fonts": [],
+  "identity": "One line: the creative concept for THIS product (see docs/portfolio/creative-direction.md)"
+ },
+ "fontsHref": "",
+ "assetRoot": "assets/showcase/new-project/",
+ "motion": {
+  "preset": "explore",
+  "overrides": {}
+ },
+ "production": {
+  "device": "",
+  "lighting": "",
+  "scripts": [],
+  "docs": "docs/showcase/new-project/README.md"
+ },
+ "figma": {
+  "file": "",
+  "status": "not checked"
+ },
+ "styles": [],
+ "scripts": [],
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": "assets/showcase/new-project/media/film-poster.jpg",
+   "sources": [
+    {
+     "src": "assets/showcase/new-project/media/film.webm",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/new-project/media/film.mp4",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "What the film shows, for screen readers. No sound.",
+   "caption": "Product film",
+   "credits": []
+  },
+  {
+   "id": "graphic",
+   "type": "image",
+   "format": "standard",
+   "src": "assets/showcase/new-project/media/graphic.webp",
+   "alt": "What the image shows",
+   "caption": "Caption"
+  },
+  {
+   "id": "interactive",
+   "type": "custom",
+   "html": "./interactive.html"
+  }
+ ],
+ "next": {
+  "href": "index.html#work",
+  "title": "Next project name"
+ },
+ "licenses": [
+  {
+   "id": "example",
+   "asset": "What it is",
+   "creator": "Who made it",
+   "source": "URL",
+   "license": "Licence and its limits"
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "_doc": "Isolated test of the shared engine with neutral generated media (make_media.py). Not a real project; built into .showcase-build/ (git-ignored), never published.",
+ "id": "demo",
+ "title": "Engine demo",
+ "page": ".showcase-build/demo.html",
+ "noindex": true,
+ "counter": "Engine test · precise preset",
+ "description": "A neutral page that exercises every shared slide type with the 'precise' motion preset.",
+ "meta": [
+  [
+   "Role",
+   "Test"
+  ],
+  [
+   "Industry",
+   "None"
+  ],
+  [
+   "Platform",
+   "Web"
+  ]
+ ],
+ "year": null,
+ "assetRoot": ".showcase-build/demo/",
+ "motion": {
+  "preset": "precise",
+  "overrides": {
+   "radius": 10
+  }
+ },
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": ".showcase-build/demo/film-poster.jpg",
+   "sources": [
+    {
+     "src": ".showcase-build/demo/film.webm",
+     "type": "video/webm"
+    },
+    {
+     "src": ".showcase-build/demo/film.mp4",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Test pattern video, 6 seconds.",
+   "caption": "Video slide · generated test pattern"
+  },
+  {
+   "id": "still",
+   "type": "image",
+   "src": ".showcase-build/demo/still.jpg",
+   "alt": "Blue gradient test card",
+   "caption": "Standard image slide"
+  },
+  {
+   "id": "tall",
+   "type": "image",
+   "format": "tall",
+   "src": ".showcase-build/demo/tall.jpg",
+   "alt": "Purple to orange gradient test card",
+   "caption": "Full-height image slide"
+  }
+ ],
+ "next": {
+  "href": "index.html",
+  "title": "Back to the portfolio"
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "_doc": "Travelers gallery (Version 3 pilot). Build: python tools/showcase/common/build_gallery.py tools/showcase/projects/travelers/project.json",
+ "id": "travelers",
+ "title": "Travelers",
+ "page": "travelers-v3.html",
+ "noindex": true,
+ "counter": "Case study · 11 · Version 3 preview",
+ "description": "A mobile experience connecting travel inspiration, community, and the practical details of planning a stay.",
+ "meta": [
+  [
+   "Role",
+   "Mobile Front-End Developer"
+  ],
+  [
+   "Industry",
+   "Travel"
+  ],
+  [
+   "Platform",
+   "iPhone"
+  ],
+  [
+   "Focus",
+   "Mobile front end · Travel community · Booking workflows"
+  ]
+ ],
+ "year": null,
+ "logo": {
+  "src": "assets/showcase/travelers/c/logo-proposal.svg",
+  "alt": "Travelers logo",
+  "width": 228,
+  "height": 78,
+  "displayHeight": 44,
+  "_note": "traced proposal, not yet approved by the owner"
+ },
+ "brand": {
+  "palette": {
+   "brand": "#F8A800",
+   "deep": "#C96A00",
+   "ink": "#1d1307",
+   "page": "#100c08"
+  },
+  "fonts": [
+   "Outfit 300/400/500"
+  ],
+  "identity": "Discovery through the people who explore; near-black studio, restrained Travelers orange, real destination footage"
+ },
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap",
+ "assetRoot": "assets/showcase/travelers/",
+ "extraAssetRoots": [
+  "assets/showcase/c"
+ ],
+ "motion": {
+  "preset": "explore",
+  "overrides": {}
+ },
+ "production": {
+  "device": "phone2 (procedural iPhone, tools/showcase/blender/phone2.py)",
+  "lighting": "phone2.studio + studio_hdri",
+  "scripts": [
+   "tools/showcase/travelers/anim_v3.py",
+   "tools/showcase/travelers/anim_v4.py"
+  ],
+  "docs": "docs/showcase/travelers/README.md"
+ },
+ "figma": {
+  "file": "https://www.figma.com/design/qP9dBXhTGhRxRPinppFBlf/Travelers?node-id=6-258",
+  "status": "not readable through the Figma connector; source is the owner's Travelers.zip export (98 files)"
+ },
+ "back": {
+  "href": "index.html#work",
+  "label": "Back to the field"
+ },
+ "styles": [
+  "assets/showcase/c/slide02.css?v=7"
+ ],
+ "scripts": [
+  "assets/showcase/c/slide02.js?v=4"
+ ],
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": "assets/showcase/travelers/media/travelers-film-c-poster.jpg",
+   "sources": [
+    {
+     "src": "assets/showcase/travelers/media/travelers-film-c.webm",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/travelers/media/travelers-film-c.mp4",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Travelers product film: Earth, then Miami Beach from the air, the feed, a story, a search for Miami on the map and a place page, on an iPhone. No sound.",
+   "caption": "Product film · Footage: Gene Telepov (Pexels) · Earth imagery: Solar System Scope (CC BY 4.0)",
+   "credits": [
+    "pexels-34587813",
+    "earth-sss"
+   ]
+  },
+  {
+   "id": "discovery",
+   "type": "custom",
+   "html": "./slide02.html",
+   "_note": "interactive feature selector (assets/showcase/c/slide02.js)"
+  },
+  {
+   "id": "destination",
+   "type": "video",
+   "poster": "assets/showcase/travelers/media/travelers-video02-poster.jpg",
+   "sources": [
+    {
+     "src": "assets/showcase/travelers/media/travelers-video02.webm",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/travelers/media/travelers-video02.mp4",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Destination discovery: the phone spins in with the feed, a post scrolls, a story opens, a search for Miami, the camera dives through the map into aerial Miami, the places drop in as pins and one opens. No sound.",
+   "caption": "Destination discovery · Footage: Gene Telepov (Pexels)",
+   "credits": [
+    "pexels-34587813"
+   ]
+  }
+ ],
+ "next": {
+  "href": "waste-connections-case-study.html",
+  "title": "Waste Connections"
+ },
+ "licenses": [
+  {
+   "id": "pexels-34587813",
+   "asset": "Aerial sunset view of Miami Beach skyline (footage)",
+   "creator": "Gene Telepov",
+   "source": "https://www.pexels.com/video/aerial-sunset-view-of-miami-beach-skyline-34587813/",
+   "license": "Pexels License (commercial use and modification allowed, attribution not required)"
+  },
+  {
+   "id": "earth-sss",
+   "asset": "Earth day, night and cloud textures",
+   "creator": "Solar System Scope",
+   "source": "https://www.solarsystemscope.com/textures/",
+   "license": "CC BY 4.0 (credit shown under the film)"
+  },
+  {
+   "id": "pexels-13705250",
+   "asset": "Drone Video of the Nahuel Huapi Lake and the Andes Mountains (Video 04, not yet on the page)",
+   "creator": "Agustin Devani",
+   "source": "https://www.pexels.com/video/13705250/",
+   "license": "Pexels License (commercial use and modification allowed, attribution not required)"
+  }
+ ]
+}

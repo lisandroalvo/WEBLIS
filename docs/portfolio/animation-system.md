@@ -1,0 +1,31 @@
+# Animation system
+
+Every film runs on one deterministic master timeline (frames at 25 fps) with independent layers:
+**A camera** (position, tilt, keyed focus distance and f-stop) · **B device** (position, rotation, entrance/exit,
+resting poses) · **C interface** (frames rendered by `ui_anim_*.py`, mapped to the screen as an image sequence) ·
+**D graphics** (cards lifted from real exports, 3D objects) · **E environment** (studio, footage, spill light) ·
+**F typography** (word-by-word reveals in the compositor) · **G compositing** (shadow, masks, grade, grain).
+Principles: ease in/out (Bezier auto-clamped; EXPO for snaps), every key state holds 1.2–2 s, far/close shots
+alternate every 2–5 s, no idle floating, every move resolves to a composed rest.
+
+## Library — what exists and where
+| Technique | Status | Where / parameters |
+|---|---|---|
+| Device entrances: yaw whip-in, tilt-up from lying flat | ✔ | `anim_v3.py`, `anim_v4.py` PH keys (x, z, rx, ry, rz) |
+| Camera push-in / pull-back / macro with focus pull | ✔ | CAM keys (x, y, z, tilt, f-stop) + focus overrides |
+| "Table" angle for maps | ✔ | `anim_v4.py` S5 |
+| Camera dive through the screen into footage | ✔ | `anim_v3.py` + `compose_v3.py` |
+| Lifted UI cards (grid sheet, single photo, post fills frame) | ✔ | `anim_v4.py` LIFTS (start, up, hold, down) from `ui_anim_v4.py` |
+| Interface: feed scroll, story open, iOS push, modal/alert, keyboard, typing reveal, search, map zoom, pin tap, spinner, banner | ✔ | `ui_anim_v3.py`, `ui_anim_v4.py` helpers (`push`, `alert`, `keyboard`, `typing`, `zoom_cross`, `spinner`, `banner`, `tap`) |
+| 3D pins and globe from the app's shapes | ✔ | `blender/graphics3d.py` |
+| Kinetic type (word stagger, rise, exit) | ✔ | `compose_v3.py` / `compose_v4.py` `LINES` (in, out, x, y, size, weight) |
+| Screen-lit studio (spill takes the screen's colour) | ✔ | `compose_v4.py` `spill()` |
+| Procedural topographic contours | ✔ | `compose_v4.py` (float isolines) |
+| Radial masked dissolve post → landscape | ✔ | `compose_v4.py` payoff |
+| Website: media entrance, WebGL bend, intro parallax/fade, interactive skew | ✔ | `gallery3.js` + motion presets |
+| Multi-device choreography, layer separation/exploded UI, data-viz animation, dashboard updates | proposed | build with the first project that needs it (BankShift, Dek Noi, Gifts for Good) |
+
+## Generalisation rule
+The Travelers scripts hold project content (frame numbers, screen coordinates, copy). When a second project
+needs the same move, lift the helper into `tools/showcase/common/` with parameters, and leave the
+project-specific timeline in the project's folder. Do not pre-abstract moves no project has used yet.

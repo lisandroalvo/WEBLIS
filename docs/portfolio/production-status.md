@@ -1,0 +1,25 @@
+# Master production status (showcase system)
+
+🟢 Completed · 🔵 In progress · 🟡 Pending review · 🟠 Requires assets · 🔴 Blocked · ⚪ Not started
+"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-21.
+
+| Project | Industry | Platform | Figma source | Assets | Creative direction | Storyboard | Motion | Rendering | Interactive | Gallery | QA | Approval | Blockers | Effort left |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Travelers | Travel social | iPhone | 🟠 connector can't read the file; using Travelers.zip | 🟢 98 exports | 🟢 approved (V3, 2026-12-21) | 🔵 product films done/planned; UX slides 🟠 | 🟢 V02 · 🟡 V04 animatic approved 2026-12-21 | 🟢 V02 final · 🔵 V04 final rendering | 🟢 Slide 02 feature selector | 🔵 `travelers-v3.html` preview (3 slides), not live | 🔵 suite green 2026-12-21 | 🟡 V02 final and V04 final not yet reviewed | Wireframes, research, original logo vector (traced proposal awaits approval) | 4 more films/graphics, UX slides if material arrives, integration: ~3–5 sessions |
+| Gifts for Good | Gifting platform | Web (desktop + mobile) | 🟢 readable at 1x via desktop app | 🟢 49 screens | ⚪ | ⚪ | ⚪ | ⚪ | 🟢 existing flows (live page) | ⚪ | ⚪ | ⚪ | 2x exports for sharp renders | ~3 sessions |
+| Dek Noi Dashboard | Retail operations | Mobile web | ⚪ not checked | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
+| Riddara | Electric vehicles | Website (Thai) | ⚪ | 🟠 recovered images only | ⚪ | ⚪ | ⚪ | ⚪ | 🔴 site embed needs address/files | ⚪ | ⚪ | ⚪ | Site address or files | ~3 |
+| Mediary | Healthcare AI | Desktop + mobile | ⚪ | 🟢 61 images (restricted items excluded) | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Respect restrictions | ~4 |
+| Dek Noi Rewards | Loyalty | Mobile + admin | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
+| Volindo | Travel booking | Web | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Must look different from Travelers | ~3 |
+| BankShift | Mobile banking | iPhone | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
+| Second Servings | Food sharing | Mobile | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | 🟢 journey (live page) | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
+| Captain | Skincare commerce | Web | ⚪ | 🟠 recovered images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Product photos / Figma | ~3 |
+| Kitchen Tune-Up | Home renovation | Responsive web | ⚪ | 🟠 recovered images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Figma / higher-res screens | ~3 |
+| Waste Connections | Waste management | Web | 🟢 Figma link + Behance given | 🔵 54 images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Figma connector auth for 2x exports | ~3 |
+
+Effort is a rough count of working sessions once source material is available; not a commitment.
+
+## Approval history
+- 2026-12-21 · Travelers Version 3 motion direction and look: "Approve, render it" → Video 02 final rendered.
+- 2026-12-21 · Travelers Video 04 "Share a moment" animatic: "Approve, render it" → final render started.
