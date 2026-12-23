@@ -29,7 +29,13 @@ def foot(name, i, z=1.0, cx=.5, cy=.5, grade=None):
     im = im.resize((W, H), Image.LANCZOS, box=(x0, y0, x0 + cw, y0 + ch))
     if grade: im = grade(im)
     return im
-def g_city(im): return ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(.92)).enhance(1.06)
+TILT = None
+def g_city(im):
+    # tilt-shift over the skyline: soft focus on the tower tops keeps their company signs unreadable
+    global TILT
+    if TILT is None: TILT = Image.linear_gradient('L').resize((W, H)).point(lambda v: 255 if v < 92 else max(0, int(255 - (v - 92) * 255 / 40)))
+    im = Image.composite(im.filter(ImageFilter.GaussianBlur(3.2 * K)), im, TILT)
+    return ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(.92)).enhance(1.06)
 def g_day(im): return ImageEnhance.Contrast(im).enhance(1.05)
 
 def render(f):
@@ -90,9 +96,9 @@ def shade(img, mask, a, col=(6, 14, 28)):
     return o.convert('RGB')
 
 def base(f):
-    if f < 36: return shade(foot('city', f, 1 + .05 * f / 44, .5, .55, g_city), TOP, 1)
+    if f < 36: return shade(foot('city', f, 1.0 + .05 * f / 44, .5, .55, g_city), TOP, 1)
     if f < 44:                                    # city -> lift: the lift footage slides in from the right
-        t = inout(seg(f, 36, 44)); a = shade(foot('city', f, 1 + .05 * f / 44, .5, .55, g_city), TOP, 1)
+        t = inout(seg(f, 36, 44)); a = shade(foot('city', f, 1.0 + .05 * f / 44, .5, .55, g_city), TOP, 1)
         b = shade(foot('lift', f - 35, 1.12, .5, .72, g_day), TOP, 1)
         out = a.copy(); xb = int(W * (1 - t)); out.paste(b.crop((0, 0, W - xb, H)), (xb, 0)); return out
     if f < 80: return shade(foot('lift', f - 35, 1.12 + .10 * seg(f, 44, 92), .5, .72, g_day), TOP, 1 - inout(seg(f, 64, 76)))

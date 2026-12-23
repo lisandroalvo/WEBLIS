@@ -79,6 +79,17 @@ trash-collection service; asked to rebuild the mobile screens ("could you make i
 - **QA:** wctest.mjs all green (Chrome 1920/1440/1280, WebKit 1440, reduced motion, 390 Chrome/WebKit; Chrome median
   8.3 ms); wcslides.mjs: new slides' tabs, keys, count-up and phone steps work in Chrome/WebKit, no console errors.
 
+## Final films (owner: "Approve, render both", 2026-12-22)
+- Cycles Metal, 1600×1080, SPP 48, OIDN, via `common/render_frames.py`. Film 02 (frames 80–520) 36 min;
+  Film 01 (1–500) 85 min plus restarts. Masters: `~/Projects/.weblis-prod/masters/waste/film0{1,2}-final.mp4` (CRF 14).
+- **GPU faults:** image planes with dithered alpha + motion blur hang Metal (Film 02 card lifts 180–240, 330–339;
+  Film 01 81–100). Rendered with `NOMB` there: `--nomb 330-380,400-460` (Film 02) and `--nomb 81-500` (Film 01, mostly
+  under footage). Record for the rendering pipeline: plan `--nomb` for any range with lifted UI planes.
+- Film 02 skyline: tilt-shift blur over the tower tops (company signs unreadable). The dawn clip is native 1080p,
+  scaled ×1.11 for the 1200 px working height.
+- Web: waste-film01 mp4 3.5 MB / webm 4.2 MB; waste-film02 mp4 4.3 MB / webm 5.3 MB. wctest + wcslides green, Chrome
+  median 8.2 ms.
+
 ## Open
 - Final render after approval (~2–3 h Cycles at 64 spp, plus composite).
 - Year and exact role wording not verified (left as "UX/UI case study", no year).

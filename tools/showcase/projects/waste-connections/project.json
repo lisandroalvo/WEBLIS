@@ -85,19 +85,19 @@
   {
    "id": "film",
    "type": "video",
-   "poster": "assets/showcase/waste-connections/media/waste-film01-animatic-v2-poster.jpg",
+   "poster": "assets/showcase/waste-connections/media/waste-film01-poster.jpg",
    "sources": [
     {
-     "src": "assets/showcase/waste-connections/media/waste-film01-animatic-v2.webm",
+     "src": "assets/showcase/waste-connections/media/waste-film01.webm",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/waste-connections/media/waste-film01-animatic-v2.mp4",
+     "src": "assets/showcase/waste-connections/media/waste-film01.mp4",
      "type": "video/mp4"
     }
    ],
    "label": "Waste Connections film 01 preview: an aerial view of a collection truck stopping at carts on a residential street under the title, then at blue hour a laptop on the sidewalk shows the redesigned home page; the address search lifts off the screen, the cart character says hi, a front-loader lifts a dumpster for commercial service, and three container cards are set down along the kerb at sunrise. No sound.",
-   "caption": "On the route · Film 01 preview (animatic)",
+   "caption": "On the route · Film 01",
    "credits": [
     "pexels-30937787",
     "pexels-34421895"
@@ -112,19 +112,19 @@
   {
    "id": "film02",
    "type": "video",
-   "poster": "assets/showcase/waste-connections/media/waste-film02-animatic-poster.jpg",
+   "poster": "assets/showcase/waste-connections/media/waste-film02-poster.jpg",
    "sources": [
     {
-     "src": "assets/showcase/waste-connections/media/waste-film02-animatic.webm",
+     "src": "assets/showcase/waste-connections/media/waste-film02.webm",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/waste-connections/media/waste-film02-animatic.mp4",
+     "src": "assets/showcase/waste-connections/media/waste-film02.mp4",
      "type": "video/mp4"
     }
    ],
    "label": "Waste Connections film 02 preview: a city at dusk and a truck picking up a cart at the kerb, then blue, green and brown wheelie carts roll up to the kerb and a phone runs the mobile flow: the household recommendation, the garbage bin card as the blue lid opens, trash and recycling stepping forward into the cart, checkout and the thank-you screen, ending on a sunrise over tree-lined streets. No sound.",
-   "caption": "Start service in five steps · Film 02 preview (animatic)",
+   "caption": "Start service in five steps · Film 02",
    "credits": [
     "pexels-34597140",
     "pexels-30937832",

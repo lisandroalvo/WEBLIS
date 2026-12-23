@@ -45,3 +45,5 @@ python tools/showcase/common/render_frames.py --script travelers/anim_v4.py \
   needs it: Gifts for Good, Waste Connections and Mediary are desktop-first).
 - Wiring the existing Travelers scripts to `render_setup.py` (deferred so the running Video 04 render was not
   touched); render passes (separate shadow/reflection) for graphics that need them.
+
+- Metal hang (Waste Connections, 2026-12-22): image planes with dithered alpha moving under motion blur hang Cycles Metal. Pass their frame ranges to `render_frames.py --nomb` up front instead of waiting for the watchdog.
