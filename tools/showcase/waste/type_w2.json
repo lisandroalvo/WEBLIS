@@ -1,0 +1,14 @@
+{"fontsHref": "https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap", "family": "Roboto",
+ "_doc": "Film 02 type at 1600x1080. Copy states only what the screens show (five progress steps, household recommendation, the garbage bin card, trash and recycling in the cart).",
+ "lines": [
+  {"id": "eye", "text": "WASTE CONNECTIONS · MOBILE", "size": 22, "weight": 500, "color": "#D7E6F5", "tracking": 0.22, "spaced": true},
+  {"id": "t1", "text": "Start service", "size": 68, "weight": 300, "color": "#FFFFFF"},
+  {"id": "t2", "text": "in five steps.", "size": 68, "weight": 300, "color": "#FFFFFF"},
+  {"id": "s1", "text": "A recommendation", "size": 50, "weight": 400, "color": "#153F70"},
+  {"id": "s2", "text": "for your household.", "size": 50, "weight": 400, "color": "#153F70"},
+  {"id": "g1", "text": "Size, quantity, frequency:", "size": 50, "weight": 400, "color": "#153F70"},
+  {"id": "g2", "text": "one card.", "size": 50, "weight": 400, "color": "#153F70"},
+  {"id": "k1", "text": "Trash and recycling,", "size": 50, "weight": 400, "color": "#153F70"},
+  {"id": "k2", "text": "in the cart.", "size": 50, "weight": 400, "color": "#153F70"},
+  {"id": "e1", "text": "Waste collection, made easier to understand.", "size": 34, "weight": 400, "color": "#FFFFFF"}
+ ]}

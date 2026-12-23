@@ -70,3 +70,52 @@ if (wc) {
     ['hero-2', 'hero-3', 'menu', 'serv-0', 'serv-1', 'serv-2', 'serv-3'].forEach((s) => { const i = new Image(); i.src = A + 'ui/' + s + '.webp'; });
   }, { rootMargin: '0px 60% 0px 60%' }).observe(wc);
 }
+
+// tab sets: personas, component levels, mobile steps (one shown, arrow keys move, description from a template)
+function tabset(root, tabSel, key, onPick) {
+  if (!root) return;
+  const tabs = [...root.querySelectorAll(tabSel)], panel = root.querySelector('[role="tabpanel"]');
+  const items = [...panel.querySelectorAll(`[data-${key}]`)];
+  const tpl = root.querySelector('template');
+  const desc = tpl ? Object.fromEntries([...tpl.content.querySelectorAll('span')].map((s) => [Object.values(s.dataset)[0], s.textContent])) : {};
+  const out = root.querySelector('[aria-live]');
+  function pick(v, focus) {
+    tabs.forEach((t) => { const on = t.dataset[key] === v; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+    items.forEach((i) => i.classList.toggle('on', i.dataset[key] === v));
+    panel.setAttribute('aria-labelledby', tabs.find((t) => t.dataset[key] === v).id);
+    if (out && desc[v]) out.textContent = desc[v];
+    if (onPick) onPick(v);
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => pick(t.dataset[key]));
+    t.addEventListener('keydown', (e) => {
+      const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!k) return;
+      e.preventDefault(); e.stopPropagation(); pick(tabs[(i + k + tabs.length) % tabs.length].dataset[key], true);
+    });
+  });
+}
+tabset(document.querySelector('.wp'), '.wp-tab', 'p');
+tabset(document.querySelector('.wk'), '.wk-step', 'k');
+const glass = document.querySelector('.wm-glass');
+tabset(document.querySelector('.wm'), '.wm-step', 's', () => { if (glass) glass.scrollTop = 0; });
+if (glass) glass.addEventListener('wheel', (e) => {   // scroll the screen while it can scroll; past its ends the gallery takes over
+  const down = e.deltaY > 0, room = down ? glass.scrollTop + glass.clientHeight < glass.scrollHeight - 1 : glass.scrollTop > 0;
+  if (room && Math.abs(e.deltaY) > Math.abs(e.deltaX)) e.stopPropagation();
+}, { passive: true });
+
+// research numbers count up once when the slide arrives
+const wr = document.querySelector('.wr');
+if (wr) {
+  const nums = [...wr.querySelectorAll('b[data-to]')];
+  new IntersectionObserver((es, ob) => {
+    if (!es.some((e) => e.isIntersecting && e.intersectionRatio > .3)) return; ob.disconnect();
+    if (reduced) return;
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 1400), e = 1 - (1 - k) ** 3;
+      nums.forEach((b) => { const to = +b.dataset.to, d = +(b.dataset.dec || 0); b.textContent = (to * e).toFixed(d); });
+      if (k < 1) requestAnimationFrame(step);
+    };
+    nums.forEach((b) => { b.textContent = (0).toFixed(+(b.dataset.dec || 0)); }); requestAnimationFrame(step);
+  }, { threshold: [0, .3, .6] }).observe(wr);
+}

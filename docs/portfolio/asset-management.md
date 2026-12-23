@@ -10,7 +10,7 @@
 | Owner's source exports, Figma exports | scratch or a folder the owner names | no |
 | Render frames, caches, temporary sheets | session scratchpad | no |
 | Masters (CRF 12 film masters, Blender saves) | `~/Projects/.weblis-prod/masters/<id>/` | no |
-| Footage downloads | scratch (re-downloadable; licence recorded) | no |
+| Footage downloads | scratch, or `~/Projects/.weblis-prod/src/<id>/footage/` with a LICENSES.md (Waste Connections) | no |
 | Review packages for the owner | `~/Desktop/<Project> showcase review/` | no |
 | Engine demo build | `.showcase-build/` | no (git-ignored) |
 

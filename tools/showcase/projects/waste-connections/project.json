@@ -5,51 +5,216 @@
  "page": "waste-connections-v1.html",
  "noindex": true,
  "counter": "Case study · 12 · Preview for approval",
- "description": "A UX/UI case study for a home and business waste management and dumpster rental company: research, competitors, usability, personas, a new UI kit and a redesigned home page.",
+ "description": "A UX/UI case study for a home and business waste management and dumpster rental company: research, competitors, usability, personas, a new UI kit, a redesigned home page and a mobile flow to start service.",
  "meta": [
-  ["Role", "UX/UI case study"],
-  ["Industry", "Waste management"],
-  ["Platform", "Responsive web"],
-  ["Focus", "Research · Usability · UI kit"]
+  [
+   "Role",
+   "UX/UI case study"
+  ],
+  [
+   "Industry",
+   "Waste management"
+  ],
+  [
+   "Platform",
+   "Responsive web · Mobile"
+  ],
+  [
+   "Focus",
+   "Research · Usability · UI kit"
+  ]
  ],
  "year": null,
- "logo": {"src": "assets/showcase/waste-connections/logo.webp", "alt": "Waste Connections", "width": 240, "height": 227, "displayHeight": 46},
+ "logo": {
+  "src": "assets/showcase/waste-connections/logo.webp",
+  "alt": "Waste Connections",
+  "width": 240,
+  "height": 227,
+  "displayHeight": 46
+ },
  "brand": {
-  "palette": {"brand": "#00568C", "page": "#F5F8FF", "find": "#1E8A3C"},
-  "fonts": ["Roboto 300/400/500 (Apache 2.0), the UI kit typeface"],
-  "identity": "First light on the route: blue hour to sunrise at the kerb, a space-grey laptop on the sidewalk, UI picked up and set down with weight; only the cart character bounces"
+  "palette": {
+   "brand": "#00568C",
+   "page": "#F5F8FF",
+   "find": "#1E8A3C"
+  },
+  "fonts": [
+   "Roboto 300/400/500 (Apache 2.0), the UI kit typeface"
+  ],
+  "identity": "On the collection route: real collection footage (Pexels) cut with a kerbside set; blue hour to sunrise for the desktop film, clear morning for the mobile film; three product-scale wheelie carts answer the interface; only the cart character bounces"
  },
  "fontsHref": "https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap",
  "assetRoot": "assets/showcase/waste-connections/",
- "motion": {"preset": "precise", "overrides": {}},
+ "motion": {
+  "preset": "precise",
+  "overrides": {}
+ },
  "production": {
   "device": "laptop (tools/showcase/blender/laptop.py), space grey",
   "lighting": "low sun keyed from 5 to 14 degrees, blue-hour to sunrise sky split into camera sky and dim ambient",
-  "scripts": ["tools/showcase/waste/ui_w1.py", "tools/showcase/waste/anim_w1.py", "tools/showcase/waste/compose_w1.py", "tools/showcase/waste/still_w.py", "tools/showcase/waste/prep_w.py", "tools/showcase/common/type_layers.mjs"],
+  "scripts": [
+   "tools/showcase/waste/ui_w1.py",
+   "tools/showcase/waste/anim_w1.py",
+   "tools/showcase/waste/compose_w1.py",
+   "tools/showcase/waste/still_w.py",
+   "tools/showcase/waste/prep_w.py",
+   "tools/showcase/common/type_layers.mjs",
+   "tools/showcase/waste/ui_w2.py",
+   "tools/showcase/waste/anim_w2.py",
+   "tools/showcase/waste/compose_w2.py",
+   "tools/showcase/waste/foot_w.py",
+   "tools/showcase/blender/cart3d.py"
+  ],
   "docs": "docs/showcase/waste-connections/README.md"
  },
- "figma": {"file": "dFm78lmjcVJNrZDUSa24G3", "status": "locked team, view only; 79 Page 1 frames exported at 2x through Figma Export (owner approved 2026-12-22)"},
- "back": {"href": "index.html#work", "label": "Back to the field"},
- "styles": ["assets/showcase/waste-connections/waste.css?v=2"],
- "scripts": ["assets/showcase/waste-connections/waste.js?v=2"],
+ "figma": {
+  "file": "dFm78lmjcVJNrZDUSa24G3",
+  "status": "locked team, view only; 79 Page 1 frames exported at 2x through Figma Export (owner approved 2026-12-22)"
+ },
+ "back": {
+  "href": "index.html#work",
+  "label": "Back to the field"
+ },
+ "styles": [
+  "assets/showcase/waste-connections/waste.css?v=3"
+ ],
+ "scripts": [
+  "assets/showcase/waste-connections/waste.js?v=3"
+ ],
  "slides": [
   {
    "id": "film",
    "type": "video",
-   "poster": "assets/showcase/waste-connections/media/waste-film01-animatic-poster.jpg",
+   "poster": "assets/showcase/waste-connections/media/waste-film01-animatic-v2-poster.jpg",
    "sources": [
-    {"src": "assets/showcase/waste-connections/media/waste-film01-animatic.webm", "type": "video/webm"},
-    {"src": "assets/showcase/waste-connections/media/waste-film01-animatic.mp4", "type": "video/mp4"}
+    {
+     "src": "assets/showcase/waste-connections/media/waste-film01-animatic-v2.webm",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/waste-connections/media/waste-film01-animatic-v2.mp4",
+     "type": "video/mp4"
+    }
    ],
-   "label": "Waste Connections film preview: at blue hour a laptop stands on a sidewalk by the kerb showing the redesigned home page; the address search lifts off the screen and is typed into, the cart character pops up and says hi, the page scrolls to Commercial Service and the three container cards are set down along the kerb as the sun comes up. No sound.",
-   "caption": "First light on the route · Film preview (animatic)"
+   "label": "Waste Connections film 01 preview: an aerial view of a collection truck stopping at carts on a residential street under the title, then at blue hour a laptop on the sidewalk shows the redesigned home page; the address search lifts off the screen, the cart character says hi, a front-loader lifts a dumpster for commercial service, and three container cards are set down along the kerb at sunrise. No sound.",
+   "caption": "On the route · Film 01 preview (animatic)",
+   "credits": [
+    "pexels-30937787",
+    "pexels-34421895"
+   ]
   },
-  {"id": "homepage", "type": "custom", "html": "./slide02.html", "_note": "laptop plate with live screens (assets/showcase/waste-connections/waste.js)"},
-  {"id": "steps", "type": "custom", "html": "./slide03.html", "_note": "usability step counts and review findings from the case study"},
-  {"id": "search", "type": "image", "src": "assets/showcase/waste-connections/media/still-search.webp", "alt": "The address search bar lifted off the laptop screen at blue hour", "caption": "The search starts on the first screen · Style frame"},
-  {"id": "hello", "type": "image", "src": "assets/showcase/waste-connections/media/still-hello.webp", "alt": "The cart character saying hi beside the search on the home page", "caption": "A cart that says hello · Style frame"},
-  {"id": "kerb", "type": "image", "src": "assets/showcase/waste-connections/media/still-kerb.webp", "alt": "The laptop at sunrise with the three container cards standing along the kerb", "caption": "Commercial service, by container · Style frame"}
+  {
+   "id": "homepage",
+   "type": "custom",
+   "html": "./slide02.html",
+   "_note": "laptop plate with live screens (assets/showcase/waste-connections/waste.js)"
+  },
+  {
+   "id": "film02",
+   "type": "video",
+   "poster": "assets/showcase/waste-connections/media/waste-film02-animatic-poster.jpg",
+   "sources": [
+    {
+     "src": "assets/showcase/waste-connections/media/waste-film02-animatic.webm",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/waste-connections/media/waste-film02-animatic.mp4",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Waste Connections film 02 preview: a city at dusk and a truck picking up a cart at the kerb, then blue, green and brown wheelie carts roll up to the kerb and a phone runs the mobile flow: the household recommendation, the garbage bin card as the blue lid opens, trash and recycling stepping forward into the cart, checkout and the thank-you screen, ending on a sunrise over tree-lined streets. No sound.",
+   "caption": "Start service in five steps · Film 02 preview (animatic)",
+   "credits": [
+    "pexels-34597140",
+    "pexels-30937832",
+    "pexels-33440164"
+   ]
+  },
+  {
+   "id": "research",
+   "type": "custom",
+   "html": "./slide04.html",
+   "_note": "research numbers from the case study"
+  },
+  {
+   "id": "steps",
+   "type": "custom",
+   "html": "./slide03.html",
+   "_note": "usability step counts and review findings from the case study"
+  },
+  {
+   "id": "personas",
+   "type": "custom",
+   "html": "./slide05.html",
+   "_note": "persona cards cropped from the owner's board waste-18"
+  },
+  {
+   "id": "components",
+   "type": "custom",
+   "html": "./slide06.html",
+   "_note": "the owner's atoms/molecules/organisms boards (waste-26..29)"
+  },
+  {
+   "id": "mobile",
+   "type": "custom",
+   "html": "./slide07.html",
+   "_note": "mobile screens rebuilt in HTML from the Behance boards (src: ~/Projects/.weblis-prod/src/waste-connections/mobile-rebuild)"
+  },
+  {
+   "id": "hello",
+   "type": "image",
+   "src": "assets/showcase/waste-connections/media/still-hello.webp",
+   "alt": "The cart character saying hi beside the search on the home page",
+   "caption": "A cart that says hello · Style frame"
+  },
+  {
+   "id": "kerb",
+   "type": "image",
+   "src": "assets/showcase/waste-connections/media/still-kerb.webp",
+   "alt": "The laptop at sunrise with the three container cards standing along the kerb",
+   "caption": "Commercial service, by container · Style frame"
+  }
  ],
- "next": {"href": "travelers-case-study.html", "title": "Travelers"},
- "licenses": []
+ "next": {
+  "href": "travelers-case-study.html",
+  "title": "Travelers"
+ },
+ "licenses": [
+  {
+   "id": "pexels-30937832",
+   "asset": "Aerial view of a garbage truck collecting trash (film 02 opening)",
+   "creator": "K",
+   "source": "https://www.pexels.com/video/aerial-view-of-garbage-truck-collecting-trash-30937832/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-30937787",
+   "asset": "Aerial view of a garbage truck on a residential street (film 01 opening)",
+   "creator": "K",
+   "source": "https://www.pexels.com/video/aerial-view-of-garbage-truck-on-residential-street-30937787/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-34421895",
+   "asset": "Front-loader lifting a container (film 01, commercial service)",
+   "creator": "TYPHOON BRO",
+   "source": "https://www.pexels.com/video/efficient-waste-collection-by-trash-truck-34421895/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-34597140",
+   "asset": "Richmond, VA skyline at dusk (film 02 opening)",
+   "creator": "Pexels contributor (see page)",
+   "source": "https://www.pexels.com/video/aerial-view-of-richmond-cityscape-at-dusk-34597140/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-33440164",
+   "asset": "Sunrise over tree-lined streets (film 02 ending)",
+   "creator": "Pexels contributor (see page)",
+   "source": "https://www.pexels.com/video/beautiful-urban-sunrise-over-tree-lined-streets-33440164/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  }
+ ]
 }

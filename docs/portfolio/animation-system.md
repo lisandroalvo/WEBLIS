@@ -32,6 +32,10 @@ alternate every 2–5 s, no idle floating, every move resolves to a composed res
 | Word layers rendered with the project's web font (exact type, transparent PNG per word) | ✔ | `common/type_layers.mjs <spec.json> <out>` (PW_EXE, PW_MODULE); spec e.g. `waste/type_w1.json` |
 | Multi-device choreography, layer separation/exploded UI, data-viz animation, dashboard updates | proposed | build with the first project that needs it (BankShift, Dek Noi, Gifts for Good) |
 
+| Footage push-through (footage zooms past and dissolves into the 3D set) | `tools/showcase/waste/compose_w2.py` `base()` | Waste Connections Film 02 |
+| Product-scale wheelie carts with a hinged lid (`build_cart`) | `tools/showcase/blender/cart3d.py` | Waste Connections Film 02 |
+| Licensed footage segments as 25 fps sequences | `tools/showcase/waste/foot_w.py` | Waste Connections |
+
 ## Generalisation rule
 The Travelers scripts hold project content (frame numbers, screen coordinates, copy). When a second project
 needs the same move, lift the helper into `tools/showcase/common/` with parameters, and leave the

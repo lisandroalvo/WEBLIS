@@ -58,6 +58,27 @@ Chrome 1920/1440/1280, WebKit 1440, reduced motion, Chrome + WebKit 390: all che
 screen mapped within 2 px of the plate hole. Desktop Chrome median 8.3 ms/frame (p95 9.2). Not tested: real Safari,
 real phones, Firefox. Review folder: `~/Desktop/Waste Connections showcase review/`.
 
+## Revision 2 (2026-12-22, after the owner's review)
+Owner: use more of the Behance material, make the films Travelers quality, and make them read as a city
+trash-collection service; asked to rebuild the mobile screens ("could you make it ?").
+- **Footage:** six Pexels clips (Pexels License, record in `~/Projects/.weblis-prod/src/waste-connections/footage/LICENSES.md`,
+  per-clip records in project.json). Branded trucks avoided; the front-loader door seal stays tiny and unreadable.
+  Segments are cut by `tools/showcase/waste/foot_w.py` (25 fps, height 600×K).
+- **Film 01 v2:** `compose_w1.py` with `FOOT=<dir>`: aerial truck at the carts under the title (1–90), front-loader
+  lifting a dumpster under "Commercial service, by container." (300–352). 3D unchanged.
+- **Film 02 "Start service in five steps"** (`ui_w2.py`, `anim_w2.py`, `compose_w2.py`, `type_w2.json`): Richmond at
+  dusk → top-down cart lift, push through into a clear-morning kerb; blue/green/brown carts (`blender/cart3d.py`)
+  roll in; a graphite phone tilts up and runs the rebuilt flow; three cards lift out; the trash lid opens at
+  Update total; trash and recycling step forward at My Cart (yard waste stays: Quantity 0); Thank You; sunrise aerial.
+- **Mobile screens:** rebuilt in HTML/CSS from waste-28/29/31 (`~/Projects/.weblis-prod/src/waste-connections/mobile-rebuild/screens.html`,
+  rendered at 3x by `~/Projects/.weblis-qa/mobshot.mjs`). Copy and typos as designed. Comparison in the review folder.
+  Nothing invented: no state that is not on a board.
+- **New slides:** 03 research numbers, 05 personas (cards cropped from waste-18), 06 components (atoms → molecules →
+  organisms → collection flow, waste-26..29), 07 mobile flow on a CSS phone (scrolls inside; wheel passes to the
+  gallery at the screen's ends). No low-fidelity wireframes exist in the Behance project; slide 06 says so.
+- **QA:** wctest.mjs all green (Chrome 1920/1440/1280, WebKit 1440, reduced motion, 390 Chrome/WebKit; Chrome median
+  8.3 ms); wcslides.mjs: new slides' tabs, keys, count-up and phone steps work in Chrome/WebKit, no console errors.
+
 ## Open
 - Final render after approval (~2–3 h Cycles at 64 spp, plus composite).
 - Year and exact role wording not verified (left as "UX/UI case study", no year).

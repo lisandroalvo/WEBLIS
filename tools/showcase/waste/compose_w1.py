@@ -67,14 +67,34 @@ random.seed(5); GRAIN = [Image.effect_noise((W, H), 3).convert('L') for _ in ran
 # a darker band behind the opening title (the sky is dark there already; this keeps it legible over the kerb)
 TOPSHADE = Image.linear_gradient('L').resize((W, H)).point(lambda v: int(120 * (1 - v / 255) ** 2))
 
-def frame(f):
+# optional licensed footage (FOOT=<foot_w.py dir>): a collection truck on a residential street under the opening title,
+# and a front-loader lifting a dumpster under "Commercial service, by container." (Pexels License, see LICENSES.md)
+FOOT = os.environ.get('FOOT')
+def foot(name, i, z=1.0, cx=.5, cy=.5):
+    d = os.path.join(FOOT, name); n = len(os.listdir(d)); i = max(1, min(n, i))
+    im = Image.open(f'{d}/f_{i:04d}.jpg').convert('RGB'); sw, sh = im.size
+    ch = sh * .9 / z; cw = ch * W / H; x0 = (sw - cw) * cx; y0 = (sh - ch) * cy
+    return im.resize((W, H), Image.LANCZOS, box=(x0, y0, x0 + cw, y0 + ch))
+def blender(f):
     rgb = Image.open(f'{R}/w_{f:04d}.png').convert('RGB')
-    if rgb.size != (W, H): rgb = rgb.resize((W, H), Image.LANCZOS)
+    return rgb if rgb.size == (W, H) else rgb.resize((W, H), Image.LANCZOS)
+def source(f):
+    if FOOT:
+        if f < 70: return foot('street', f, 1.04 + .06 * f / 90)
+        if f < 90: return Image.blend(foot('street', f, 1.04 + .06 * f / 90), blender(f), inout(seg(f, 70, 90)))
+        if 300 <= f < 352:
+            fr = foot('front', f - 299, .92 + .05 * seg(f, 300, 352), .55, .45)
+            return Image.blend(fr, blender(f), inout(seg(f, 340, 352))) if f >= 340 else fr
+    return blender(f)
+
+def frame(f):
+    rgb = source(f)
     out = rgb.convert('RGBA')
     shade = 0.
     if f <= 90: shade = 1 - inout(seg(f, 70, 90))
     if 118 <= f <= 212: shade = max(shade, ease(seg(f, 118, 130)) * (1 - inout(seg(f, 196, 212))) * .8)
     if 326 <= f <= 408: shade = max(shade, ease(seg(f, 326, 338)) * (1 - inout(seg(f, 392, 408))) * .6)
+    if FOOT and 300 <= f < 340: shade = max(shade, .85)
     if shade > 0:
         out.alpha_composite(Image.merge('RGBA', (Image.new('L', (W, H), 6), Image.new('L', (W, H), 14), Image.new('L', (W, H), 30),
                                                  TOPSHADE.point(lambda v: int(v * shade)))))
