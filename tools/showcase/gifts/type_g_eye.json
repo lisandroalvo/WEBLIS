@@ -1,0 +1,6 @@
+{"fontsHref": "https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap", "family": "Lato",
+ "_doc": "Small caps eyebrows, Lato (OFL), the UI's body face.",
+ "lines": [
+  {"id": "eye1", "text": "GIFTS FOR GOOD  ·  GIFTFORWARD", "size": 19, "weight": 700, "color": "#F3E6D2", "tracking": 0.24, "spaced": true},
+  {"id": "eye2", "text": "THE RECIPIENT", "size": 19, "weight": 700, "color": "#6E5A46", "tracking": 0.24, "spaced": true}
+ ]}

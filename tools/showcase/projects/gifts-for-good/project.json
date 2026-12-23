@@ -1,0 +1,218 @@
+{
+ "_doc": "Gifts for Good gallery (prototype for approval). Build: python tools/showcase/common/build_gallery.py tools/showcase/projects/gifts-for-good/project.json",
+ "id": "gifts-for-good",
+ "title": "Gifts for Good",
+ "page": "gifts-for-good-v1.html",
+ "noindex": true,
+ "counter": "Case study · Gifts for Good · Preview for approval",
+ "description": "From UX/UI design and an app-wide design system to React components and production delivery for GIFTforward, a corporate gifting platform by Gifts for Good.",
+ "meta": [
+  [
+   "Role",
+   "UX/UI Designer"
+  ],
+  [
+   "Product",
+   "GIFTforward, corporate gifting"
+  ],
+  [
+   "Platform",
+   "Web · Mobile"
+  ],
+  [
+   "Focus",
+   "Design system · React · Delivery"
+  ]
+ ],
+ "year": null,
+ "logo": {
+  "src": "assets/showcase/gifts-for-good/logo.webp",
+  "alt": "GIFTforward by Gifts for Good",
+  "width": 238,
+  "height": 68,
+  "displayHeight": 38
+ },
+ "brand": {
+  "palette": {
+   "linen": "#EFE5D6",
+   "ink": "#2B2420",
+   "camel": "#A9784C",
+   "brick": "#9C3D2E"
+  },
+  "fonts": [
+   "Crimson Pro 300/400 (OFL), close to the UI's serif headings",
+   "Lato 400/700 (OFL), the UI's body face"
+  ],
+  "identity": "The gift, unwrapped: a linen table in late-afternoon window light with a kraft gift box tied in cotton ribbon; hand-made goods in real footage (Pexels) for the makers, kraft-paper wipes as the signature transition; the sender's side on a laptop, the recipient's side on a phone."
+ },
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400&family=Lato:wght@400;700&display=swap",
+ "assetRoot": "assets/showcase/gifts-for-good/",
+ "motion": {
+  "preset": "commerce",
+  "overrides": {}
+ },
+ "production": {
+  "device": "laptop (tools/showcase/blender/laptop.py), warm silver; phone (phone2.py), warm silver",
+  "lighting": "low sun from back-left through a six-pane window gobo, warm room fill (tools/showcase/blender/giftset.py)",
+  "scripts": [
+   "tools/showcase/blender/giftset.py",
+   "tools/showcase/gifts/ui_g1.py",
+   "tools/showcase/gifts/anim_g1.py",
+   "tools/showcase/gifts/compose_g1.py",
+   "tools/showcase/gifts/ui_g2.py",
+   "tools/showcase/gifts/anim_g2.py",
+   "tools/showcase/gifts/compose_g2.py",
+   "tools/showcase/gifts/gcomp.py",
+   "tools/showcase/gifts/still_g.py",
+   "tools/showcase/gifts/type_g1.json",
+   "tools/showcase/gifts/type_g2.json",
+   "tools/showcase/gifts/type_g_eye.json"
+  ],
+  "docs": "docs/showcase/gifts-for-good/README.md"
+ },
+ "figma": {
+  "file": "JdyxcHfbviDGPAlcIBEC0M",
+  "status": "view only; 2x export not practical (screens nested deep in wide rows); uses the existing 3x/2x exports in assets/gifts-for-good/"
+ },
+ "back": {
+  "href": "index.html#work",
+  "label": "Back to the field"
+ },
+ "styles": [
+  "assets/showcase/gifts-for-good/gifts.css?v=3"
+ ],
+ "scripts": [
+  "assets/showcase/gifts-for-good/gifts.js?v=2"
+ ],
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": "assets/showcase/gifts-for-good/media/gfg-film01-poster.jpg",
+   "sources": [
+    {
+     "src": "assets/showcase/gifts-for-good/media/gfg-film01.webm",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/gifts-for-good/media/gfg-film01.mp4",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Gifts for Good film 01 preview: hands weaving straw and shaping clay under the line Every gift is made by someone, then a kraft-paper wipe to a linen table where a laptop shows the GIFTforward collections, the Urban Pack product panel with its impact story lifted into the light, a campaign card lifted off My Campaigns, hands folding kraft paper, and a gift box closing under the GIFTforward wordmark.",
+   "caption": "From choice to delivery · Film 01 preview (animatic)",
+   "credits": [
+    "pexels-8459506",
+    "pexels-5321931",
+    "pexels-3927677"
+   ]
+  },
+  {
+   "id": "platform",
+   "type": "custom",
+   "html": "./slide02.html",
+   "_note": "laptop plate with live screens (gifts.js)"
+  },
+  {
+   "id": "film02",
+   "type": "video",
+   "poster": "assets/showcase/gifts-for-good/media/gfg-film02-poster.jpg",
+   "sources": [
+    {
+     "src": "assets/showcase/gifts-for-good/media/gfg-film02.webm",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/gifts-for-good/media/gfg-film02.mp4",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Gifts for Good film 02 preview: hands tying a kraft parcel under the line You have a gift, then a phone on the linen beside a wrapped box showing the gift email; it is picked up, Choose a Gift is pressed, the unboxing page's line illustration lifts off the screen, the camera pushes into the screen and someone opens a gift box, and the box on the table opens.",
+   "caption": "The recipient's side · Film 02 preview (animatic)",
+   "credits": [
+    "pexels-3927680",
+    "pexels-9169675"
+   ]
+  },
+  {
+   "id": "actions",
+   "type": "custom",
+   "html": "./slide04.html",
+   "_note": "campaign flow screens, labels from assets/gifts-for-good/devices.js"
+  },
+  {
+   "id": "recipient",
+   "type": "custom",
+   "html": "./slide05.html",
+   "_note": "recipient mobile screens, scroll inside"
+  },
+  {
+   "id": "role",
+   "type": "custom",
+   "html": "./slide06.html",
+   "_note": "verified role copy from gifts-for-good-case-study.html"
+  },
+  {
+   "id": "impact-still",
+   "type": "image",
+   "src": "assets/showcase/gifts-for-good/media/still-impact.webp",
+   "alt": "The Your Impact block of the Urban Pack product lifted off the laptop screen and held in the window light",
+   "caption": "The story is part of the gift · Style frame"
+  },
+  {
+   "id": "campaign-still",
+   "type": "image",
+   "src": "assets/showcase/gifts-for-good/media/still-campaign.webp",
+   "alt": "A campaign card lifted off My Campaigns, hovering over the linen table in front of the laptop",
+   "caption": "A clear view of the moving parts · Style frame"
+  },
+  {
+   "id": "recipient-still",
+   "type": "image",
+   "src": "assets/showcase/gifts-for-good/media/still-recipient.webp",
+   "alt": "The unboxing page's line illustration hanging in the air beside a phone held over the linen table",
+   "caption": "Every option does good in the world · Style frame"
+  }
+ ],
+ "next": {
+  "href": "travelers-case-study.html",
+  "title": "Travelers"
+ },
+ "licenses": [
+  {
+   "id": "pexels-8459506",
+   "asset": "Hands weaving straw (film 01 opening)",
+   "creator": "FRANK MERIÑO",
+   "source": "https://www.pexels.com/video/close-up-shot-of-a-person-weaving-a-hat-8459506/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-5321931",
+   "asset": "Hands at a potter's wheel (film 01 opening)",
+   "creator": "Gabby K",
+   "source": "https://www.pexels.com/video/hands-working-with-clay-on-potters-wheel-5321931/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-3927677",
+   "asset": "Folding kraft paper over a box (film 01)",
+   "creator": "cottonbro studio",
+   "source": "https://www.pexels.com/video/gift-present-decoration-paper-3927677/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-3927680",
+   "asset": "Wrapping in kraft paper (film 02 opening)",
+   "creator": "cottonbro studio",
+   "source": "https://www.pexels.com/video/gift-present-decoration-paper-3927680/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-9169675",
+   "asset": "Opening a gift box (film 02)",
+   "creator": "Ron Lach",
+   "source": "https://www.pexels.com/video/a-man-putting-a-flower-in-a-box-9169675/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  }
+ ]
+}

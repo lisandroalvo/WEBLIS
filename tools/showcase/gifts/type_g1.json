@@ -1,0 +1,15 @@
+{"fontsHref": "https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400&display=swap", "family": "Crimson Pro",
+ "_doc": "Film 01 type at 1600x1080. Crimson Pro (OFL) sits with the UI's serif headings. Every line is the owner's own copy from the Gifts for Good page or screens.",
+ "lines": [
+  {"id": "t1", "text": "Every gift", "size": 78, "weight": 300, "color": "#FFF8EE"},
+  {"id": "t2", "text": "is made by someone.", "size": 78, "weight": 300, "color": "#FFF8EE"},
+  {"id": "f1", "text": "Find a thoughtful", "size": 60, "weight": 300, "color": "#2B2420"},
+  {"id": "f2", "text": "starting point.", "size": 60, "weight": 300, "color": "#2B2420"},
+  {"id": "s1", "text": "The story is part", "size": 60, "weight": 300, "color": "#2B2420"},
+  {"id": "s2", "text": "of the gift.", "size": 60, "weight": 300, "color": "#2B2420"},
+  {"id": "c1", "text": "A clear view of", "size": 60, "weight": 300, "color": "#2B2420"},
+  {"id": "c2", "text": "the moving parts.", "size": 60, "weight": 300, "color": "#2B2420"},
+  {"id": "w1", "text": "From choice", "size": 64, "weight": 300, "color": "#2B2420"},
+  {"id": "w2", "text": "to delivery.", "size": 64, "weight": 300, "color": "#2B2420"},
+  {"id": "e1", "text": "A thoughtful gift. A connected experience.", "size": 34, "weight": 400, "color": "#2B2420"}
+ ]}

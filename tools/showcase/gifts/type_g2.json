@@ -1,0 +1,10 @@
+{"fontsHref": "https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400&display=swap", "family": "Crimson Pro",
+ "_doc": "Film 02 type at 1600x1080, Crimson Pro (OFL). Every line comes from the owner's recipient screens (email subject line, unboxing page).",
+ "lines": [
+  {"id": "r1", "text": "You have a gift.", "size": 78, "weight": 300, "color": "#FFF8EE"},
+  {"id": "v1", "text": "Every option", "size": 60, "weight": 300, "color": "#2B2420"},
+  {"id": "v2", "text": "does good in the world.", "size": 60, "weight": 300, "color": "#2B2420"},
+  {"id": "o1", "text": "Open your gift and choose", "size": 60, "weight": 300, "color": "#FFF8EE"},
+  {"id": "o2", "text": "the impact that matters most to you.", "size": 60, "weight": 300, "color": "#FFF8EE"},
+  {"id": "e1", "text": "A thoughtful gift. A connected experience.", "size": 34, "weight": 400, "color": "#2B2420"}
+ ]}
