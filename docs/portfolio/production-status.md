@@ -1,12 +1,12 @@
 # Master production status (showcase system)
 
 🟢 Completed · 🔵 In progress · 🟡 Pending review · 🟠 Requires assets · 🔴 Blocked · ⚪ Not started
-"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-22 (Mediary approved; Waste Connections revision 2 for review).
+"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-23 (Waste Connections approved; Gifts for Good started).
 
 | Project | Industry | Platform | Figma source | Assets | Creative direction | Storyboard | Motion | Rendering | Interactive | Gallery | QA | Approval | Blockers | Effort left |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Travelers | Travel social | iPhone | 🟠 connector can't read the file; using Travelers.zip | 🟢 98 exports | 🟢 approved (V3, 2026-12-21) | 🔵 product films done/planned; UX slides 🟠 | 🟢 V02 · 🟡 V04 animatic approved 2026-12-21 | 🟢 V02 final · 🟢 V04 final (2026-12-22) | 🟢 Slide 02 feature selector | 🔵 `travelers-v3.html` preview (3 slides), not live | 🔵 suite green 2026-12-21 | 🟢 approved 2026-12-22 (benchmark, tag `approved/travelers-showcase-v1`) | Wireframes, research, original logo vector (traced proposal awaits approval) | 4 more films/graphics, UX slides if material arrives, integration: ~3–5 sessions |
-| Gifts for Good | Gifting platform | Web (desktop + mobile) | 🟢 readable at 1x via desktop app | 🟢 49 screens | ⚪ | ⚪ | ⚪ | ⚪ | 🟢 existing flows (live page) | ⚪ | ⚪ | ⚪ | 2x exports for sharp renders | ~3 sessions |
+| Gifts for Good | Gifting platform | Web (desktop + mobile) | 🟢 readable at 1x via desktop app | 🟢 49 screens | 🔵 discovery started 2026-12-23 | ⚪ | ⚪ | ⚪ | 🟢 existing flows (live page) | ⚪ | ⚪ | ⚪ | 2x exports for sharp renders | ~3 sessions |
 | Dek Noi Dashboard | Retail operations | Mobile web | ⚪ not checked | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Riddara | Electric vehicles | Website (Thai) | ⚪ | 🟠 recovered images only | ⚪ | ⚪ | ⚪ | ⚪ | 🔴 site embed needs address/files | ⚪ | ⚪ | ⚪ | Site address or files | ~3 |
 | Mediary | Healthcare technology | Desktop + mobile | ⚪ no Figma link; owner exports in repo | 🟢 135 screens + 46 source files (restricted items excluded) | 🟢 "clinic daylight" approved 2026-12-22 | 🔵 Film 01 done; more films to plan | 🟢 Film 01 | 🟢 Film 01 final approved 2026-12-22 | 🟡 Slide 02 laptop+phone selector · Slide 03 wireframe comparison | 🟡 `mediary-v1.html` preview (5 slides, final film), not live | 🟢 suite green 2026-12-22 | 🟢 approved 2026-12-22 (tag `approved/mediary-showcase-v1`) | Wireframe text garbled in source; patient names differ by device; role/year unverified | 1–2 more films/graphics, integration: ~2–3 sessions |
@@ -16,7 +16,7 @@
 | Second Servings | Food sharing | Mobile | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | 🟢 journey (live page) | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Captain | Skincare commerce | Web | ⚪ | 🟠 recovered images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Product photos / Figma | ~3 |
 | Kitchen Tune-Up | Home renovation | Responsive web | ⚪ | 🟠 recovered images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Figma / higher-res screens | ~3 |
-| Waste Connections | Waste management | Web + mobile (home page redesign, mobile start-service flow) | 🟢 79 Page 1 frames exported 2x (locked file); mobile screens rebuilt in HTML from the Behance boards (owner asked 2026-12-22) | 🟢 Figma + 31 case boards + 6 Pexels clips | 🟡 "On the collection route" (rev 2) | 🟡 Film 01 + Film 02 storyboards | 🟢 Film 01 20 s + Film 02 23.6 s final | 🟢 both Cycles finals rendered 2026-12-22 | 🟡 home page states, research, usability, personas, components, mobile flow | 🔵 `waste-connections-v1.html` preview, not live | 🔵 suites green 2026-12-22 | 🟡 finals pending review | — | owner review of finals, then integration |
+| Waste Connections | Waste management | Web + mobile (home page redesign, mobile start-service flow) | 🟢 79 Page 1 frames exported 2x (locked file); mobile screens rebuilt in HTML from the Behance boards (owner asked 2026-12-22) | 🟢 Figma + 31 case boards + 6 Pexels clips | 🟡 "On the collection route" (rev 2) | 🟡 Film 01 + Film 02 storyboards | 🟢 Film 01 20 s + Film 02 23.6 s final | 🟢 both Cycles finals rendered 2026-12-22 | 🟡 home page states, research, usability, personas, components, mobile flow | 🔵 `waste-connections-v1.html` preview, not live | 🔵 suites green 2026-12-22 | 🟢 approved 2026-12-23 ("Approved, proceed to the next project") | — | integration into the live page (needs publish approval) |
 
 Effort is a rough count of working sessions once source material is available; not a commitment.
 

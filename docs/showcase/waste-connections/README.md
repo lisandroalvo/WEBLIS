@@ -1,5 +1,7 @@
 # Waste Connections showcase — production notes
 
+**Approved 2026-12-23** by the owner ("Approved, proceed to the next project"); tag `approved/waste-connections-showcase-v1`.
+
 Status: creative proposal, animatic and interactive preview **waiting for the owner's visual approval** (2026-12-22).
 Nothing is live. Branch `feature/waste-connections-showcase`. Preview page: `waste-connections-v1.html` (noindex).
 No final Cycles render of the film until approved.
