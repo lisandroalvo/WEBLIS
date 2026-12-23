@@ -79,28 +79,28 @@
   "label": "Back to the field"
  },
  "styles": [
-  "assets/showcase/gifts-for-good/gifts.css?v=3"
+  "assets/showcase/gifts-for-good/gifts.css?v=4"
  ],
  "scripts": [
-  "assets/showcase/gifts-for-good/gifts.js?v=2"
+  "assets/showcase/gifts-for-good/gifts.js?v=3"
  ],
  "slides": [
   {
    "id": "film",
    "type": "video",
-   "poster": "assets/showcase/gifts-for-good/media/gfg-film01-poster.jpg",
+   "poster": "assets/showcase/gifts-for-good/media/gfg-film01-poster.jpg?v=2",
    "sources": [
     {
-     "src": "assets/showcase/gifts-for-good/media/gfg-film01.webm",
+     "src": "assets/showcase/gifts-for-good/media/gfg-film01.webm?v=2",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/gifts-for-good/media/gfg-film01.mp4",
+     "src": "assets/showcase/gifts-for-good/media/gfg-film01.mp4?v=2",
      "type": "video/mp4"
     }
    ],
    "label": "Gifts for Good film 01 preview: hands weaving straw and shaping clay under the line Every gift is made by someone, then a kraft-paper wipe to a linen table where a laptop shows the GIFTforward collections, the Urban Pack product panel with its impact story lifted into the light, a campaign card lifted off My Campaigns, hands folding kraft paper, and a gift box closing under the GIFTforward wordmark.",
-   "caption": "From choice to delivery · Film 01 preview (animatic)",
+   "caption": "From choice to delivery · Film 01",
    "credits": [
     "pexels-8459506",
     "pexels-5321931",
@@ -116,19 +116,19 @@
   {
    "id": "film02",
    "type": "video",
-   "poster": "assets/showcase/gifts-for-good/media/gfg-film02-poster.jpg",
+   "poster": "assets/showcase/gifts-for-good/media/gfg-film02-poster.jpg?v=2",
    "sources": [
     {
-     "src": "assets/showcase/gifts-for-good/media/gfg-film02.webm",
+     "src": "assets/showcase/gifts-for-good/media/gfg-film02.webm?v=2",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/gifts-for-good/media/gfg-film02.mp4",
+     "src": "assets/showcase/gifts-for-good/media/gfg-film02.mp4?v=2",
      "type": "video/mp4"
     }
    ],
    "label": "Gifts for Good film 02 preview: hands tying a kraft parcel under the line You have a gift, then a phone on the linen beside a wrapped box showing the gift email; it is picked up, Choose a Gift is pressed, the unboxing page's line illustration lifts off the screen, the camera pushes into the screen and someone opens a gift box, and the box on the table opens.",
-   "caption": "The recipient's side · Film 02 preview (animatic)",
+   "caption": "The recipient's side · Film 02",
    "credits": [
     "pexels-3927680",
     "pexels-9169675"

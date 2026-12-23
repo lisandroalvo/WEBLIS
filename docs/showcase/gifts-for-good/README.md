@@ -78,3 +78,14 @@ the screen, jump to a flow), phone scrolling, film play at rest / pause when lef
 Chrome median 8.3 ms (p95 9.2), WebKit median 17 ms. WebKit 390 had a 21 px sideways overflow from the slides' entry
 transforms; fixed (phone layout uses vertical entries and clips each slide). Not tested: real Safari, real phones,
 Firefox. Review folder: `~/Desktop/Gifts for Good showcase review/`.
+
+## Final films (approved animatics 2026-12-23, rendered the same day)
+Cycles 1600×1080, 48 spp, Metal, via `common/render_frames.py` (10-frame chunks, watchdog). Film 01: frames 110–560,
+8028 s, no faults, no motion-blur fallbacks. Film 02: frames 62–480, 6709 s, `--nomb 232-330` (the floating
+illustration, dithered alpha) set in advance; no faults. Screens at full size (`ui_g1.py ... 3200`, `ui_g2.py ... 1170`),
+footage at 2x (`waste/foot_w.py ... 2`), composited with `SCALE=2`.
+Masters: `~/Projects/.weblis-prod/masters/gifts/film0{1,2}-final.mp4`. Web: `media/gfg-film01.*` (mp4 3.5 MB),
+`media/gfg-film02.*` (mp4 2.7 MB), URLs cache-busted `?v=2`. Checked frame by frame and at 100 % crops.
+Known limit: the floating line illustration's thinnest strokes break into short dashes at full size; a 160-spp test
+showed the same gaps, so they come from the source line art, not sampling.
+QA rerun on the final films: all seven runs pass, no console errors (Chrome median 8.2 ms, WebKit 17 ms).
