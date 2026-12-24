@@ -1,7 +1,7 @@
 # Master production status (showcase system)
 
 🟢 Completed · 🔵 In progress · 🟡 Pending review · 🟠 Requires assets · 🔴 Blocked · ⚪ Not started
-"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-24 (BankShift films recut with licensed footage, waiting for review).
+"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-24 (BankShift approved; Second Servings started).
 
 | Project | Industry | Platform | Figma source | Assets | Creative direction | Storyboard | Motion | Rendering | Interactive | Gallery | QA | Approval | Blockers | Effort left |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -12,7 +12,7 @@
 | Mediary | Healthcare technology | Desktop + mobile | ⚪ no Figma link; owner exports in repo | 🟢 135 screens + 46 source files (restricted items excluded) | 🟢 "clinic daylight" approved 2026-12-22 | 🔵 Film 01 done; more films to plan | 🟢 Film 01 | 🟢 Film 01 final approved 2026-12-22 | 🟡 Slide 02 laptop+phone selector · Slide 03 wireframe comparison | 🟡 `mediary-v1.html` preview (5 slides, final film), not live | 🟢 suite green 2026-12-22 | 🟢 approved 2026-12-22 (tag `approved/mediary-showcase-v1`) | Wireframe text garbled in source; patient names differ by device; role/year unverified | 1–2 more films/graphics, integration: ~2–3 sessions |
 | Dek Noi Rewards | Loyalty | Mobile + admin | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Volindo | Travel booking | Web | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Must look different from Travelers | ~3 |
-| BankShift | Mobile banking | Android (20:9 exports) | 🟠 no Figma found | 🟢 12 HD exports, logo raster | 🟢 | 🟢 | 🟢 2 films | 🟡 2 finals 1600×1080 + footage openings, waiting for review | 🟢 stage selector, transfer demo | 🟡 bankshift-v1.html | 🟢 7 runs | 🟡 | Visual approval of the finals; Figma/wireframes if they exist | — |
+| BankShift | Mobile banking | Android (20:9 exports) | 🟠 no Figma found | 🟢 12 HD exports, logo raster | 🟢 | 🟢 | 🟢 2 films | 🟢 2 finals 1600×1080 + footage openings | 🟢 stage selector, transfer demo | 🟢 `bankshift-v1.html` (noindex) | 🟢 7 runs | 🟢 approved 2026-12-24 (tag `approved/bankshift-showcase-v1`) | Figma/wireframes if they exist; logo vector | integration into the live page (needs publish approval) |
 | Second Servings | Food sharing | Mobile | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | 🟢 journey (live page) | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Captain | Skincare commerce | Web | ⚪ | 🟠 recovered images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Product photos / Figma | ~3 |
 | Kitchen Tune-Up | Home renovation | Responsive web | ⚪ | 🟠 recovered images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Figma / higher-res screens | ~3 |
@@ -31,3 +31,4 @@ Effort is a rough count of working sessions once source material is available; n
 - 2026-12-23 · Gifts for Good finals and preview gallery: "Approved, proceed to the next project" → tag `approved/gifts-for-good-showcase-v1`; next project BankShift.
 - 2026-12-23 · BankShift animatics: "Approve, render both" → both finals rendered (2026-12-24).
 - 2026-12-24 · BankShift finals: owner asked for "videos of people using it, a bank or a fintech environment" → 9 Pexels clips downloaded ("Yes, download all 9"), 7 cut in as openings, owner screens composited on the phones.
+- 2026-12-24 · BankShift finals with footage and preview gallery: "Approve, next project" → tag `approved/bankshift-showcase-v1`; next project Second Servings.

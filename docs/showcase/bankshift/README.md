@@ -1,8 +1,8 @@
 # BankShift showcase — production notes
 
 Status: animatics approved ("Approve, render both", 2026-12-23). Both films **rendered at full quality (1600×1080,
-Cycles, SPP 64)** on 2026-12-24 and swapped into the preview page; **waiting for the owner's visual approval of the
-finals**. Nothing is live. Branch `feature/bankshift-showcase`. Preview page: `bankshift-v1.html` (noindex).
+Cycles, SPP 64)** on 2026-12-24 and swapped into the preview page; **approved 2026-12-24 ("Approve, next project")**,
+tag `approved/bankshift-showcase-v1`. Nothing is live. Branch `feature/bankshift-showcase`. Preview page: `bankshift-v1.html` (noindex).
 Masters: `~/Projects/.weblis-prod/masters/bank/`; review copies in `~/Desktop/BankShift showcase review/05-final-films/`.
 
 ## Sources
