@@ -1,18 +1,18 @@
 # Master production status (showcase system)
 
 🟢 Completed · 🔵 In progress · 🟡 Pending review · 🟠 Requires assets · 🔴 Blocked · ⚪ Not started
-"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-23 (Waste Connections approved; Gifts for Good films approved and rendered, final review pending).
+"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-23 (Gifts for Good approved; BankShift started).
 
 | Project | Industry | Platform | Figma source | Assets | Creative direction | Storyboard | Motion | Rendering | Interactive | Gallery | QA | Approval | Blockers | Effort left |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Travelers | Travel social | iPhone | 🟠 connector can't read the file; using Travelers.zip | 🟢 98 exports | 🟢 approved (V3, 2026-12-21) | 🔵 product films done/planned; UX slides 🟠 | 🟢 V02 · 🟡 V04 animatic approved 2026-12-21 | 🟢 V02 final · 🟢 V04 final (2026-12-22) | 🟢 Slide 02 feature selector | 🔵 `travelers-v3.html` preview (3 slides), not live | 🔵 suite green 2026-12-21 | 🟢 approved 2026-12-22 (benchmark, tag `approved/travelers-showcase-v1`) | Wireframes, research, original logo vector (traced proposal awaits approval) | 4 more films/graphics, UX slides if material arrives, integration: ~3–5 sessions |
-| Gifts for Good | Gifting platform | Web (desktop + mobile) | 🟡 view only; 2x export not practical, existing 2x/3x exports used | 🟢 49 screens + 7 HD | 🟢 "The gift, unwrapped" | 🟢 2 films | 🟢 animatics approved 2026-12-23 | 🟡 both films rendered (Cycles 1600×1080), final review pending | 🟢 platform plate, campaign flows, recipient phones | 🟢 `gifts-for-good-v1.html` (noindex) | 🟢 Chrome/WebKit desktop + 390 | 🟡 pending review 2026-12-23 | 2x flow/mobile exports would sharpen phone close-ups | 2 final renders (~5–6 h) |
+| Gifts for Good | Gifting platform | Web (desktop + mobile) | 🟡 view only; 2x export not practical, existing 2x/3x exports used | 🟢 49 screens + 7 HD | 🟢 "The gift, unwrapped" | 🟢 2 films | 🟢 animatics approved 2026-12-23 | 🟢 both Cycles finals rendered 2026-12-23 | 🟢 platform plate, campaign flows, recipient phones | 🟢 `gifts-for-good-v1.html` (noindex) | 🟢 Chrome/WebKit desktop + 390 | 🟢 approved 2026-12-23 (tag `approved/gifts-for-good-showcase-v1`) | 2x flow/mobile exports would sharpen phone close-ups | integration into the live page (needs publish approval) |
 | Dek Noi Dashboard | Retail operations | Mobile web | ⚪ not checked | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Riddara | Electric vehicles | Website (Thai) | ⚪ | 🟠 recovered images only | ⚪ | ⚪ | ⚪ | ⚪ | 🔴 site embed needs address/files | ⚪ | ⚪ | ⚪ | Site address or files | ~3 |
 | Mediary | Healthcare technology | Desktop + mobile | ⚪ no Figma link; owner exports in repo | 🟢 135 screens + 46 source files (restricted items excluded) | 🟢 "clinic daylight" approved 2026-12-22 | 🔵 Film 01 done; more films to plan | 🟢 Film 01 | 🟢 Film 01 final approved 2026-12-22 | 🟡 Slide 02 laptop+phone selector · Slide 03 wireframe comparison | 🟡 `mediary-v1.html` preview (5 slides, final film), not live | 🟢 suite green 2026-12-22 | 🟢 approved 2026-12-22 (tag `approved/mediary-showcase-v1`) | Wireframe text garbled in source; patient names differ by device; role/year unverified | 1–2 more films/graphics, integration: ~2–3 sessions |
 | Dek Noi Rewards | Loyalty | Mobile + admin | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Volindo | Travel booking | Web | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Must look different from Travelers | ~3 |
-| BankShift | Mobile banking | iPhone | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
+| BankShift | Mobile banking | iPhone | ⚪ | 🔵 source audit in progress | 🔵 | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Second Servings | Food sharing | Mobile | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | 🟢 journey (live page) | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Captain | Skincare commerce | Web | ⚪ | 🟠 recovered images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Product photos / Figma | ~3 |
 | Kitchen Tune-Up | Home renovation | Responsive web | ⚪ | 🟠 recovered images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Figma / higher-res screens | ~3 |
@@ -26,3 +26,6 @@ Effort is a rough count of working sessions once source material is available; n
 - 2026-12-22 · Travelers Video 02 + Video 04 finals, the gallery preview and the reusable production system: "I approve the latest completed work and the reusable portfolio production system… Establish the approved Travelers presentation as our visual and technical quality benchmark" → tag `approved/travelers-showcase-v1`; next project Mediary.
 - 2026-12-22 · Mediary creative direction, Film 01 animatic and gallery prototype: "Approve, render it" → Film 01 final rendered.
 - 2026-12-22 · Mediary Film 01 final and preview gallery: "Approved, proceed to the next project" → tag `approved/mediary-showcase-v1`.
+- 2026-12-23 · Waste Connections Film 01 + Film 02 finals and preview gallery: "Approved, proceed to the next project" → tag `approved/waste-connections-showcase-v1`.
+- 2026-12-23 · Gifts for Good animatics: "Approve, render both" → both finals rendered.
+- 2026-12-23 · Gifts for Good finals and preview gallery: "Approved, proceed to the next project" → tag `approved/gifts-for-good-showcase-v1`; next project BankShift.
