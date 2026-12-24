@@ -1,0 +1,30 @@
+    <section class="sc-scene sj" id="journey" aria-labelledby="sj-title">
+      <div class="sj-copy">
+        <p class="ss-eyebrow"><span>02</span> / The journey</p>
+        <h2 id="sj-title">One journey. Your&nbsp;pace.</h2>
+        <p class="ss-lede">Original interface designs from the Second Servings project, on the phone from the films. Choose a stage.</p>
+        <div class="sj-tabs" role="tablist" aria-label="Stages of the journey" aria-orientation="vertical" data-nodrag>
+          <button class="sj-tab" role="tab" id="sj-t-enter" data-f="overview" data-k="enter" aria-controls="sj-panel" aria-selected="true"><b>01</b><span>Enter</span></button>
+          <button class="sj-tab" role="tab" id="sj-t-add" data-f="home-13" data-k="add" aria-controls="sj-panel" aria-selected="false" tabindex="-1"><b>02</b><span>Add food</span></button>
+          <button class="sj-tab" role="tab" id="sj-t-describe" data-f="categorize" data-k="describe" aria-controls="sj-panel" aria-selected="false" tabindex="-1"><b>03</b><span>Describe</span></button>
+          <button class="sj-tab" role="tab" id="sj-t-review" data-f="home-22" data-k="review" aria-controls="sj-panel" aria-selected="false" tabindex="-1"><b>04</b><span>Review</span></button>
+          <button class="sj-tab" role="tab" id="sj-t-coordinate" data-f="pickups" data-k="coordinate" aria-controls="sj-panel" aria-selected="false" tabindex="-1"><b>05</b><span>Coordinate</span></button>
+          <button class="sj-tab" role="tab" id="sj-t-manage" data-f="home-35" data-k="manage" aria-controls="sj-panel" aria-selected="false" tabindex="-1"><b>06</b><span>Manage</span></button>
+        </div>
+        <div class="sj-panel" id="sj-panel" role="tabpanel" aria-labelledby="sj-t-enter" aria-live="polite"><h3 class="sj-h"></h3><p class="sj-desc"></p></div>
+        <template>
+          <span data-h="enter">Start sharing.</span><span data-desc="enter">Get into the experience and find the starting point. A direct signup route leads into the donor dashboard.</span>
+          <span data-h="add">Make the first action tangible.</span><span data-desc="add">Show what food is available to share. Upload and camera choices make the starting action explicit; a framing guide supports photo capture.</span>
+          <span data-h="describe">Give the listing useful context.</span><span data-desc="describe">Explain what is available and when it can be collected. Category cards, a pickup schedule, and a description break the listing task into focused steps.</span>
+          <span data-h="review">Make the commitment clear.</span><span data-desc="review">Review the conditions before finishing the listing. A dedicated review step separates entry from confirmation. These are interface designs, not a legal assessment.</span>
+          <span data-h="coordinate">Turn a listing into a pickup.</span><span data-desc="coordinate">Check what is being collected and the pickup details. The dashboard summary leads to a more detailed pickup view and an order reference.</span>
+          <span data-h="manage">Keep shared food organized.</span><span data-desc="manage">Find and review the available products. A searchable catalog brings product availability into one overview.</span>
+        </template>
+      </div>
+      <div class="sj-stagewrap" data-skew data-nodrag>
+        <div class="sj-stage">
+          <div class="sj-screen" aria-hidden="true"></div>
+          <img class="sj-plate" src="assets/showcase/second-servings/plate.webp" alt="A Second Servings screen on a phone floating above a coral pedestal in an aqua studio" width="880" height="1080" decoding="async">
+        </div>
+      </div>
+    </section>

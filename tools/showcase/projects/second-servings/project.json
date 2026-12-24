@@ -1,0 +1,222 @@
+{
+ "_doc": "Second Servings gallery (prototype for approval). Build: python tools/showcase/common/build_gallery.py tools/showcase/projects/second-servings/project.json",
+ "id": "second-servings",
+ "title": "Second Servings",
+ "page": "second-servings-v1.html",
+ "noindex": true,
+ "counter": "Case study · Second Servings · Preview for approval",
+ "description": "A mobile food-sharing experience that helps donors list surplus food and coordinate pickups. UX/UI design and development.",
+ "meta": [
+  [
+   "Role",
+   "UX/UI Designer & Developer"
+  ],
+  [
+   "Product",
+   "Second Servings, food sharing"
+  ],
+  [
+   "Platform",
+   "Mobile"
+  ]
+ ],
+ "year": null,
+ "logo": null,
+ "brand": {
+  "palette": {
+   "aqua": "#CDFDFF",
+   "teal": "#2FA0A4",
+   "coral": "#D66D46",
+   "ink": "#12474A"
+  },
+  "fonts": [
+   "Nunito 400/600/700 (OFL), rounded and friendly like the app's own type"
+  ],
+  "identity": "A second helping: a seamless sweep in the app's page aqua, a low coral serving pedestal, soft late-morning sun with an aqua bounce; parts of the screens lift off as thin die-cut pieces and are served with a warm overshoot; the 'serve' (a coral disc growing from the tapped control, opening the next shot through a ring) is the signature transition."
+ },
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap",
+ "assetRoot": "assets/showcase/second-servings/",
+ "motion": {
+  "preset": "commerce",
+  "overrides": {}
+ },
+ "production": {
+  "device": "phone (phone2.py) with iPhone 14/15 Pro proportions, silver; a presentation-only Dynamic Island pill",
+  "lighting": "aqua sweep, warm sun, aqua bounce, coral pedestal (tools/showcase/blender/servingset.py)",
+  "scripts": [
+   "tools/showcase/blender/servingset.py",
+   "tools/showcase/secondservings/sui.py",
+   "tools/showcase/secondservings/layers_s.py",
+   "tools/showcase/secondservings/stills_prep.py",
+   "tools/showcase/secondservings/still_s.py",
+   "tools/showcase/secondservings/ui_s1.py",
+   "tools/showcase/secondservings/ui_s2.py",
+   "tools/showcase/secondservings/anim_s.py",
+   "tools/showcase/secondservings/scomp.py",
+   "tools/showcase/secondservings/prologue_s.py",
+   "tools/showcase/secondservings/compose_s1.py",
+   "tools/showcase/secondservings/compose_s2.py",
+   "tools/showcase/secondservings/type_s.json"
+  ],
+  "docs": "docs/showcase/second-servings/README.md"
+ },
+ "figma": {
+  "file": null,
+  "status": "no Figma link found; uses the owner's 29 HD exports in assets/second-servings/"
+ },
+ "back": {
+  "href": "index.html#work",
+  "label": "Back to the field"
+ },
+ "styles": [
+  "assets/showcase/second-servings/ss.css?v=3"
+ ],
+ "scripts": [
+  "assets/showcase/second-servings/ss.js?v=2"
+ ],
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": "assets/showcase/second-servings/media/ss-film01-poster.jpg?v=2",
+   "sources": [
+    {
+     "src": "assets/showcase/second-servings/media/ss-film01.webm?v=2",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/second-servings/media/ss-film01.mp4?v=2",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Second Servings film 01 preview: real food and a phone showing the donor dashboard open the film; on a coral pedestal in an aqua studio the dashboard's cards lift off the screen; the phone stands up for the upload and camera choices and takes a photo of produce; Dairy is chosen and the pickup date and time cards rise; 'Food listed!' and its check stands up as a coin; it ends on the dashboard, now 151 products, beside the logo.",
+   "caption": "Share a food · Film 01",
+   "credits": []
+  },
+  {
+   "id": "journey",
+   "type": "custom",
+   "html": "./slide02.html",
+   "_note": "phone plate with live screens (ss.js)"
+  },
+  {
+   "id": "film02",
+   "type": "video",
+   "poster": "assets/showcase/second-servings/media/ss-film02-poster.jpg?v=2",
+   "sources": [
+    {
+     "src": "assets/showcase/second-servings/media/ss-film02.webm?v=2",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/second-servings/media/ss-film02.mp4?v=2",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Second Servings film 02 preview: volunteers packing and handing out food, and a phone showing the pick-up list open the film; the pick-up rows lift off the upright phone; the scheduled pickup's apple photo and time card rise; the order's QR code stands up out of the screen; it ends on the product catalog beside the logo.",
+   "caption": "Turn a listing into a pickup · Film 02",
+   "credits": []
+  },
+  {
+   "id": "listing",
+   "type": "custom",
+   "html": "./slide04.html",
+   "_note": "listing steps on the original screens"
+  },
+  {
+   "id": "details",
+   "type": "custom",
+   "html": "./slide05.html",
+   "_note": "six more screens, labels from the case study"
+  },
+  {
+   "id": "role",
+   "type": "custom",
+   "html": "./slide06.html",
+   "_note": "verified role copy from second-servings-case-study.html"
+  },
+  {
+   "id": "serve-still",
+   "type": "image",
+   "src": "assets/showcase/second-servings/media/still-serve.webp",
+   "alt": "The Pick-up list and Product list cards lifted off a donor dashboard, on a phone lying on a coral pedestal in an aqua studio",
+   "caption": "Start sharing · Style frame"
+  },
+  {
+   "id": "camera-still",
+   "type": "image",
+   "src": "assets/showcase/second-servings/media/still-camera.webp",
+   "alt": "The lightbulb, upload and camera illustrations lifted off an upright phone above a coral pedestal",
+   "caption": "Make the first action tangible · Style frame"
+  },
+  {
+   "id": "listed-still",
+   "type": "image",
+   "src": "assets/showcase/second-servings/media/still-listed.webp",
+   "alt": "The blue check from the 'Food listed!' screen standing up as a coin above a coral phone screen",
+   "caption": "Make the commitment clear · Style frame"
+  }
+ ],
+ "next": {
+  "href": "captain-case-study.html",
+  "title": "Captain"
+ },
+ "licenses": [
+  {
+   "id": "pexels-4139161",
+   "asset": "Ripe tomatoes (film 01 opening)",
+   "creator": "TYPHOON BRO",
+   "source": "https://www.pexels.com/video/a-pile-of-fresh-ripe-tomatoes-4139161/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-4818228",
+   "asset": "Filling a paper bag with produce (film 01 opening)",
+   "creator": "Gustavo Fring",
+   "source": "https://www.pexels.com/video/close-up-view-of-person-sorting-her-vegetables-4818228/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-4959731",
+   "asset": "Photographing vegetables with a phone (film 01 opening)",
+   "creator": "ArtHouse Studio",
+   "source": "https://www.pexels.com/video/person-holding-his-smartphone-taking-photo-of-the-vegetables-4959731/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-6278827",
+   "asset": "Hands tapping a phone; the owner's dashboard screen composited on it (film 01)",
+   "creator": "Artem Podrez",
+   "source": "https://www.pexels.com/video/female-hands-using-smartphone-6278827/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-6590944",
+   "asset": "Volunteers packing food boxes (film 02 opening)",
+   "creator": "cottonbro studio",
+   "source": "https://www.pexels.com/video/volunteers-packing-essential-goods-6590944/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-6590941",
+   "asset": "Handing out a food box (film 02 opening)",
+   "creator": "cottonbro studio",
+   "source": "https://www.pexels.com/video/a-person-handing-out-food-6590941/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-4122163",
+   "asset": "Picking green apples (film 02 opening)",
+   "creator": "Jack Sparrow",
+   "source": "https://www.pexels.com/video/couple-picking-fruits-in-the-grocery-4122163/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-6278830",
+   "asset": "Hands holding a phone; the owner's pick-up list composited on it (film 02)",
+   "creator": "Artem Podrez",
+   "source": "https://www.pexels.com/video/person-holding-mobile-phone-6278830/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  }
+ ]
+}

@@ -1,0 +1,192 @@
+{
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap",
+ "family": "Nunito",
+ "_doc": "Second Servings film type at 1600x1080, Nunito (OFL), a rounded, friendly sans. Every line is the owner's own copy from second-servings-case-study.html (headlines, user goals, UI approach, screen labels, closing).",
+ "lines": [
+  {
+   "id": "p1",
+   "text": "Good food deserves",
+   "size": 64,
+   "weight": 700,
+   "color": "#FFFFFF",
+   "tracking": -0.01
+  },
+  {
+   "id": "p2",
+   "text": "a second serving.",
+   "size": 64,
+   "weight": 700,
+   "color": "#FFFFFF",
+   "tracking": -0.01
+  },
+  {
+   "id": "a1",
+   "text": "Start sharing.",
+   "size": 60,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "a2",
+   "text": "Get into the experience and find the starting point.",
+   "size": 34,
+   "weight": 400,
+   "color": "#2C6A6D"
+  },
+  {
+   "id": "b1",
+   "text": "Make the first",
+   "size": 60,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "b2",
+   "text": "action tangible.",
+   "size": 60,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "b3",
+   "text": "Upload and camera choices make",
+   "size": 34,
+   "weight": 400,
+   "color": "#2C6A6D"
+  },
+  {
+   "id": "b4",
+   "text": "the starting action explicit.",
+   "size": 34,
+   "weight": 400,
+   "color": "#2C6A6D"
+  },
+  {
+   "id": "c1",
+   "text": "Give the listing",
+   "size": 60,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "c2",
+   "text": "useful context.",
+   "size": 60,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "c3",
+   "text": "Explain what is available and when it can be collected.",
+   "size": 34,
+   "weight": 400,
+   "color": "#2C6A6D"
+  },
+  {
+   "id": "d1",
+   "text": "Make the commitment clear.",
+   "size": 60,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "q1",
+   "text": "Turn a listing",
+   "size": 64,
+   "weight": 700,
+   "color": "#FFFFFF",
+   "tracking": -0.01
+  },
+  {
+   "id": "q2",
+   "text": "into a pickup.",
+   "size": 64,
+   "weight": 700,
+   "color": "#FFFFFF",
+   "tracking": -0.01
+  },
+  {
+   "id": "m0",
+   "text": "Upcoming pickups",
+   "size": 60,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "m1",
+   "text": "Check what is being collected",
+   "size": 60,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "m2",
+   "text": "and the pickup details.",
+   "size": 60,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "n1",
+   "text": "Order and QR reference",
+   "size": 60,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "k1",
+   "text": "Keep shared food organized.",
+   "size": 60,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "k2",
+   "text": "A searchable catalog brings product",
+   "size": 34,
+   "weight": 400,
+   "color": "#2C6A6D"
+  },
+  {
+   "id": "k3",
+   "text": "availability into one overview.",
+   "size": 34,
+   "weight": 400,
+   "color": "#2C6A6D"
+  },
+  {
+   "id": "e1a",
+   "text": "A clear path from",
+   "size": 44,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "e1b",
+   "text": "food to community.",
+   "size": 44,
+   "weight": 700,
+   "color": "#12474A",
+   "tracking": -0.01
+  },
+  {
+   "id": "e1",
+   "text": "A clear path from food to community.",
+   "size": 36,
+   "weight": 600,
+   "color": "#12474A"
+  }
+ ]
+}
