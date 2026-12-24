@@ -17,10 +17,18 @@ RD, TD, LOGO, OUT = sys.argv[1:5]
 A0 = int(sys.argv[5]) if len(sys.argv) > 5 else 1
 A1 = int(sys.argv[6]) if len(sys.argv) > 6 else 475
 T = Type(TD)
+# Shot B: the phone fills the right two-thirds, so "Capture a check and / prepare the deposit." is reset in three
+# shorter rows (same words, same files) that stay clear of its left edge.
+_d, _w1 = T.ix['w1']; _, _w2 = T.ix['w2']
+def _row(ws):
+    x0 = ws[0]['x']; return (_d, [dict(w, x=w['x'] - x0) for w in ws])
+T.ix['w1a'] = _row(_w1[:3])
+T.ix['w1b'] = (_d, [dict(_w1[3], x=0), dict(_w2[0], x=_w1[3]['w'] + 15)])
+T.ix['w1c'] = _row(_w2[1:])
 LINES = [
     (56, 140, 'u1', 56, 214), (60, 140, 'u2', 56, 268),
     (168, 222, 'v1', 58, 470),
-    (262, 340, 'w1', 56, 58), (266, 340, 'w2', 56, 112),
+    (262, 304, 'w1a', 56, 58), (266, 304, 'w1b', 56, 112), (270, 304, 'w1c', 56, 166),
     (424, 480, 'e1', 60, 470),
 ]
 LG = logo(LOGO, 210)

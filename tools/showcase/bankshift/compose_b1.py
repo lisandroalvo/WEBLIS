@@ -16,9 +16,14 @@ RD, TD, LOGO, OUT = sys.argv[1:5]
 A0 = int(sys.argv[5]) if len(sys.argv) > 5 else 1
 A1 = int(sys.argv[6]) if len(sys.argv) > 6 else 475
 T = Type(TD)
+# Shot B ends with the card settling back into the phone, whose top corner reaches the type: "Move from institution /
+# to account." is reset in three shorter rows (same words, same files) that stay clear of it.
+_d, _b1 = T.ix['b1']
+T.ix['b1a'] = (_d, _b1[:2])
+T.ix['b1b'] = (_d, [dict(_b1[2], x=0)])
 LINES = [
     (34, 118, 'a1', 56, 58), (46, 118, 'a2', 58, 124),
-    (186, 248, 'b1', 56, 58), (190, 248, 'b2', 56, 112),
+    (186, 248, 'b1a', 56, 58), (190, 248, 'b1b', 56, 112), (194, 248, 'b2', 56, 166),
     (296, 372, 'c1', 60, 206), (300, 372, 'c2', 60, 260),
     (418, 480, 'e1', 60, 470),
 ]

@@ -1,8 +1,9 @@
 # BankShift showcase — production notes
 
-Status: creative proposal, two film animatics and an interactive preview **waiting for the owner's visual approval**
-(2026-12-23). Nothing is live. Branch `feature/bankshift-showcase`. Preview page: `bankshift-v1.html` (noindex).
-No final Cycles render of either film until approved.
+Status: animatics approved ("Approve, render both", 2026-12-23). Both films **rendered at full quality (1600×1080,
+Cycles, SPP 64)** on 2026-12-24 and swapped into the preview page; **waiting for the owner's visual approval of the
+finals**. Nothing is live. Branch `feature/bankshift-showcase`. Preview page: `bankshift-v1.html` (noindex).
+Masters: `~/Projects/.weblis-prod/masters/bank/`; review copies in `~/Desktop/BankShift showcase review/05-final-films/`.
 
 ## Sources
 - The owner's 12 HD exports in `assets/bankshift/*-hd.png` (1080×2400; deposit-entry is 1128 wide and is cropped
@@ -61,6 +62,17 @@ bcomp, still_b, type_b.json). Renders in `~/Projects/.weblis-prod/renders/bank/`
 - A sun with a huge gobo plane gave a hard false horizontal edge at full size only; a narrow area light with
   small spread gives the light bar cleanly. Eevee ignores spread, so previews show a softer bar.
 - Standard view transform (not AgX) keeps the UI colours exact.
+
+## Final render (2026-12-24)
+- `render_frames.py ... --env FINAL=1 SPP=64 NOMB=1`, chunk 15: Film 01 475 frames in 1 h 45 min, Film 02 475 in 1 h 42 min,
+  no faults or retries. Composite: `SCALE=2 compose_b1.py / compose_b2.py <f1F|f2F> <type> <logo.png> <out.mp4>`.
+- No Cycles motion blur in the finals: Cycles on Metal page-faults with motion blur whenever the card slabs are in
+  frame (per-object blur off did not help). The moves are slow, so they read cleanly without it.
+- The slot light's spread is 2.5° in the films (env SPREAD; the stills keep 0.35°): the hard bar edge read as a glitch
+  line in close-ups.
+- Type fixes made at full size: Film 01 "Move from / institution / to account." and Film 02 "Capture a check / and
+  prepare / the deposit." are set in three rows (same word files) so they clear the phone; Film 02's line fades out
+  (from frame 304) before the check lifts off.
 
 ## Limitations / open
 - No Figma source, wireframes or research found; slides use only the shipped exports and verified copy.

@@ -61,13 +61,15 @@ def machined(o, cuts=()):
 def vis(o, spans):
     """spans: [(first, last)] frames where o renders."""
     for c in [o] + list(o.children):
+        try: c.cycles.use_motion_blur = False      # Cycles Metal faults (GPU page fault) with motion-blurred slabs
+        except AttributeError: pass
         c.hide_render = True; c.keyframe_insert('hide_render', frame=1)
         for a, b in spans:
             c.hide_render = False; c.keyframe_insert('hide_render', frame=a)
             c.hide_render = True; c.keyframe_insert('hide_render', frame=b + 1)
         machined(c)
 
-sun = build_set(sun_elev=34, sun_azim=-128, slot=.016, slot_roll=-58)
+sun = build_set(sun_elev=34, sun_azim=-128, slot=.016, slot_roll=-58, spread=float(os.environ.get('SPREAD', '2.5')))
 ph = build_phone('Phone', screen=os.path.join(UI, 'f1', 'screen', 's_0001.png'), sequence=(1, 475), metal=(.035, .035, .038, 1), rough=.3)
 ph.rotation_mode = 'XYZ'
 LIE = P['d'] / 2 + .0002

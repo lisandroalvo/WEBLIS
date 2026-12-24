@@ -81,14 +81,14 @@
   {
    "id": "film",
    "type": "video",
-   "poster": "assets/showcase/bankshift/media/bs-film01-poster.jpg",
+   "poster": "assets/showcase/bankshift/media/bs-film01-poster.jpg?v=2",
    "sources": [
     {
-     "src": "assets/showcase/bankshift/media/bs-film01.webm",
+     "src": "assets/showcase/bankshift/media/bs-film01.webm?v=2",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/bankshift/media/bs-film01.mp4",
+     "src": "assets/showcase/bankshift/media/bs-film01.mp4?v=2",
      "type": "video/mp4"
     }
    ],
@@ -105,14 +105,14 @@
   {
    "id": "film02",
    "type": "video",
-   "poster": "assets/showcase/bankshift/media/bs-film02-poster.jpg",
+   "poster": "assets/showcase/bankshift/media/bs-film02-poster.jpg?v=2",
    "sources": [
     {
-     "src": "assets/showcase/bankshift/media/bs-film02.webm",
+     "src": "assets/showcase/bankshift/media/bs-film02.webm?v=2",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/bankshift/media/bs-film02.mp4",
+     "src": "assets/showcase/bankshift/media/bs-film02.mp4?v=2",
      "type": "video/mp4"
     }
    ],

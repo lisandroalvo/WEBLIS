@@ -32,7 +32,7 @@ def sweep(name='Sweep', base=(.50, .515, .54, 1), rough=.8, depth=2.4, width=4.0
     o.data.materials.append(m)
     return o
 
-def build_set(sun_elev=34., sun_azim=-62., energy=1.7, slot=.075, fill=19., cool=(.93, .96, 1.0), back_y=.55, offset=(0, 0, 0), slot_roll=0., wall=28.):
+def build_set(sun_elev=34., sun_azim=-62., energy=1.7, slot=.075, fill=19., cool=(.93, .96, 1.0), back_y=.55, offset=(0, 0, 0), slot_roll=0., wall=28., spread=.35):
     """Returns the slot light: one long crisp bar of cool daylight across the floor (energy is its brightness in the
     bar); outside the bar the set is lit only by the soft overhead and wall fills."""
     s = bpy.context.scene
@@ -44,7 +44,7 @@ def build_set(sun_elev=34., sun_azim=-62., energy=1.7, slot=.075, fill=19., cool
     # the slot light: one long, very narrow area light with almost no spread, i.e. a collimated strip of daylight.
     # (A sun shaped by a huge gobo plane left a hard false edge across the sweep in Cycles at full size.)
     l = bpy.data.lights.new('Slot', 'AREA'); l.shape = 'RECTANGLE'; l.size = 6.0; l.size_y = slot
-    l.spread = R(.35); l.color = cool; l.energy = energy * 6.0 * slot * 1.5
+    l.spread = R(spread); l.color = cool; l.energy = energy * 6.0 * slot * 1.5
     sun = bpy.data.objects.new('Slot', l); bpy.context.collection.objects.link(sun)
     sun.rotation_mode = 'QUATERNION'
     sun.rotation_quaternion = (-TS).to_track_quat('-Z', 'Y') @ __import__('mathutils').Quaternion((0, 0, 1), R(90 + slot_roll))
