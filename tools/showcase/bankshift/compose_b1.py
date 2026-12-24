@@ -10,7 +10,7 @@ SCALE=2 for the 1600x1080 final. Frames 1-475 (19 s), all from anim_b1 (b_####.p
 import os, sys
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bcomp import K, W, H, seg, ease, Type, shift, grade, logo, fade_in, write
+from bcomp import K, W, H, seg, ease, Type, shift, grade, logo, fade_in, write, PRE, with_prologue
 
 RD, TD, LOGO, OUT = sys.argv[1:5]
 A0 = int(sys.argv[5]) if len(sys.argv) > 5 else 1
@@ -46,4 +46,6 @@ def frames(f):
         t = ease(seg(f, 404, 424)); lg = fade_in(LG, t)
         img.alpha_composite(lg, (int(60 * K), int(386 * K + (1 - t) * 10 * K) - lg.height // 2 + int(20 * K)))
     return img.convert('RGB')
-write(frames, OUT, A0, A1)
+PLINES = [(112, 158, 'p1', 56, 58), (116, 158, 'p2', 56, 112)]   # over the footage opening (PRE)
+if PRE: pf, a0, a1 = with_prologue(frames, lambda: render(1), T, PLINES, 475); write(pf, OUT, a0, a1)
+else: write(frames, OUT, A0, A1)

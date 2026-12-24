@@ -40,3 +40,19 @@ def logo(path, width_px, color=(14, 15, 18)):
 def fade_in(img, t):
     if t >= 1: return img
     o = img.copy(); o.putalpha(o.getchannel('A').point(lambda v: int(v * max(0, t)))); return o
+
+# Footage openings (prologue_b.py): PRE=<dir of p_####.png> puts that many frames in front of the film, with their own
+# type, and the opening leaves on the film's own shift into film frame 1. Frame numbers in the film's LINES and cuts
+# stay as they were.
+PRE = os.environ.get('PRE')
+NPRE = len([f for f in os.listdir(PRE) if f.startswith('p_')]) if PRE else 0
+def with_prologue(film_frames, first, T, plines, n_film):
+    def pre(g):
+        im = Image.open(f'{PRE}/p_{g:04d}.png').convert('RGB')
+        return im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)
+    def frames(g):
+        if g > NPRE: return film_frames(g - NPRE)
+        a = pre(g)
+        if g > NPRE - 12: a = shift(a, first(), seg(g, NPRE - 11, NPRE))
+        img = grade(a, g).convert('RGBA'); img.alpha_composite(T.layer(g, plines)); return img.convert('RGB')
+    return frames, 1, NPRE + n_film

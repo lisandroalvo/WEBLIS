@@ -12,5 +12,9 @@
   {"id": "v1", "text": "From amount entry to a waiting state.", "size": 40, "weight": 300, "color": "#3A3D44"},
   {"id": "w1", "text": "Capture a check and", "size": 60, "weight": 300, "color": "#0E0F12", "tracking": -0.01},
   {"id": "w2", "text": "prepare the deposit.", "size": 60, "weight": 300, "color": "#0E0F12", "tracking": -0.01},
+  {"id": "p1", "text": "From an overview", "size": 60, "weight": 300, "color": "#F2F3F5", "tracking": -0.01},
+  {"id": "p2", "text": "to the next action.", "size": 60, "weight": 300, "color": "#F2F3F5", "tracking": -0.01},
+  {"id": "q1", "text": "Choose an amount", "size": 60, "weight": 300, "color": "#0E0F12", "tracking": -0.01},
+  {"id": "q2", "text": "Source and destination remain visible.", "size": 40, "weight": 300, "color": "#3A3D44"},
   {"id": "e1", "text": "Connected accounts. Clear next steps.", "size": 34, "weight": 400, "color": "#3A3D44"}
  ]}

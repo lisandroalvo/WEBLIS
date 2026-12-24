@@ -15,7 +15,10 @@ Masters: `~/Projects/.weblis-prod/masters/bank/`; review copies in `~/Desktop/Ba
   No year, no metrics. Balances and institution names in the UI are the design's own sample content.
 - The cheque in Film 02 is a generic sample prop (`layers_b.py`: "YOUR NAME / YOUR FINANCIAL INSTITUTION",
   placeholder numbers), not a real document.
-- No footage: both films are fully rendered.
+- Footage (added 2026-12-24 at the owner's request, "add some videos of people using it, a bank or a fintech environment";
+  download approved "Yes, download all 9"): Pexels clips, licences in `~/Projects/.weblis-prod/src/bankshift/footage/LICENSES.md`
+  and project.json. 7 are used; the advisor meeting (fashion sketches, not finance) and the payment terminal (tap-to-pay
+  is not in the design) are left out.
 
 ## Identity — "Monochrome precision"
 - A pale cool-grey seamless studio (the app's own white-to-grey gradients), one narrow collimated bar of cool
@@ -73,6 +76,18 @@ bcomp, still_b, type_b.json). Renders in `~/Projects/.weblis-prod/renders/bank/`
 - Type fixes made at full size: Film 01 "Move from / institution / to account." and Film 02 "Capture a check / and
   prepare / the deposit." are set in three rows (same word files) so they clear the phone; Film 02's line fades out
   (from frame 304) before the check lifts off.
+
+## Footage openings (2026-12-24)
+- `prologue_b.py <1|2> <footage> <screens> <work> <out>` builds 1600x1080 opening frames; the compositors take them with
+  `PRE=<out>` and leave on the film's own shift into frame 1 (film frame numbers unchanged).
+- Film 01 (26.6 s): towers → glass office → a woman checking her phone → first-person hands with the owner's Overview
+  screen on the phone ("From an overview / to the next action.", owner copy) → shift into the 3D overview.
+- Film 02 (25.8 s): a woman on her sofa → first-person hands at a desk, Transfer screen on the phone → close-up thumb
+  on it ("Choose an amount / Source and destination remain visible.", owner copy) → shift into the 3D transfer.
+- Screens on the stock phones: `common/screen_track.py` (edge-line tracking of the blank white screen, homography,
+  luminance key so thumbs, notch and case stay in front). Clips shot from across the table are turned 180° so they read
+  as the user's own view. The Android camera dot in the exports is painted out on copies used only for these iPhone
+  shots (the phones have their own notch). Stock people are shown as context, never as BankShift's actual users.
 
 ## Limitations / open
 - No Figma source, wireframes or research found; slides use only the shipped exports and verified copy.

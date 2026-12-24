@@ -72,7 +72,7 @@
   "label": "Back to the field"
  },
  "styles": [
-  "assets/showcase/bankshift/bank.css?v=2"
+  "assets/showcase/bankshift/bank.css?v=3"
  ],
  "scripts": [
   "assets/showcase/bankshift/bank.js?v=1"
@@ -81,14 +81,14 @@
   {
    "id": "film",
    "type": "video",
-   "poster": "assets/showcase/bankshift/media/bs-film01-poster.jpg?v=2",
+   "poster": "assets/showcase/bankshift/media/bs-film01-poster.jpg?v=3",
    "sources": [
     {
-     "src": "assets/showcase/bankshift/media/bs-film01.webm?v=2",
+     "src": "assets/showcase/bankshift/media/bs-film01.webm?v=3",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/bankshift/media/bs-film01.mp4?v=2",
+     "src": "assets/showcase/bankshift/media/bs-film01.mp4?v=3",
      "type": "video/mp4"
     }
    ],
@@ -105,14 +105,14 @@
   {
    "id": "film02",
    "type": "video",
-   "poster": "assets/showcase/bankshift/media/bs-film02-poster.jpg?v=2",
+   "poster": "assets/showcase/bankshift/media/bs-film02-poster.jpg?v=3",
    "sources": [
     {
-     "src": "assets/showcase/bankshift/media/bs-film02.webm?v=2",
+     "src": "assets/showcase/bankshift/media/bs-film02.webm?v=3",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/bankshift/media/bs-film02.mp4?v=2",
+     "src": "assets/showcase/bankshift/media/bs-film02.mp4?v=3",
      "type": "video/mp4"
     }
    ],
@@ -164,5 +164,55 @@
   "href": "travelers-case-study.html",
   "title": "Travelers"
  },
- "licenses": []
+ "licenses": [
+  {
+   "id": "pexels-3641672",
+   "asset": "Financial-district towers (film 01 opening)",
+   "creator": "Ricky Esquivel",
+   "source": "https://www.pexels.com/video/looking-at-the-buildings-3641672/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-7147624",
+   "asset": "Glass-walled office (film 01 opening)",
+   "creator": "Tiger Lily",
+   "source": "https://www.pexels.com/video/colleagues-talking-at-office-7147624/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-3044905",
+   "asset": "A woman checking her phone (film 01 opening)",
+   "creator": "fauxels",
+   "source": "https://www.pexels.com/video/a-woman-using-her-phone-and-approached-by-another-woman-3044905/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-7534330",
+   "asset": "Hands, phone and card; the owner's Overview screen composited on the phone (film 01)",
+   "creator": "Mikhail Nilov",
+   "source": "https://www.pexels.com/video/person-using-smartphone-while-holding-credit-card-7534330/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-5137354",
+   "asset": "A woman on her sofa with her phone (film 02 opening)",
+   "creator": "Artem Podrez",
+   "source": "https://www.pexels.com/video/person-woman-desk-laptop-5137354/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-7535102",
+   "asset": "Hands at a desk; the owner's Transfer screen composited on the phone (film 02)",
+   "creator": "Mikhail Nilov",
+   "source": "https://www.pexels.com/video/top-view-of-a-person-holding-a-smartphone-and-a-bank-card-7535102/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-7535094",
+   "asset": "Close-up thumb; the owner's Transfer screen composited on the phone (film 02)",
+   "creator": "Mikhail Nilov",
+   "source": "https://www.pexels.com/video/a-person-holding-a-credit-card-and-a-cellphone-7535094/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  }
+ ]
 }
