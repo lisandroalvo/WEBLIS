@@ -8,6 +8,11 @@ from phone import rr_points, rr_mesh, mat, image_mat, area
 
 P = dict(w=.0715, h=.1467, d=.00765, r=.0108, sw=.0642, sh=.1390, sr=.0091)
 
+def use_dims(dims):
+    """Switch the device proportions in place (e.g. bankset.ANDROID for 20:9 exports); P stays the same dict, so
+    scripts that imported P see the change. Call before build_phone."""
+    P.update(dims)
+
 def _rr_prism(name, w, h, r, z0, z1, n=36):
     """Closed rounded-rectangle prism between z0 and z1 (flat sides)."""
     me = bpy.data.meshes.new(name); bm = bmesh.new()

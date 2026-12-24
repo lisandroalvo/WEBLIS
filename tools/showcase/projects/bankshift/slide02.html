@@ -1,0 +1,26 @@
+    <section class="sc-scene bj" id="journey" aria-labelledby="bj-title">
+      <div class="bj-copy">
+        <p class="bs-eyebrow"><span>02</span> / The journey</p>
+        <h2 id="bj-title">Four stages. Your&nbsp;pace.</h2>
+        <p class="bs-lede">Original interface designs from the BankShift project, on the phone from the film. Choose a stage.</p>
+        <div class="bj-tabs" role="tablist" aria-label="Stages of the journey" aria-orientation="vertical" data-nodrag>
+          <button class="bj-tab" role="tab" id="bj-t-overview" data-f="overview" aria-controls="bj-panel" aria-selected="true"><b>01</b><span>Overview</span></button>
+          <button class="bj-tab" role="tab" id="bj-t-accounts" data-f="accounts" aria-controls="bj-panel" aria-selected="false" tabindex="-1"><b>02</b><span>Accounts</span></button>
+          <button class="bj-tab" role="tab" id="bj-t-transfer" data-f="transfer" aria-controls="bj-panel" aria-selected="false" tabindex="-1"><b>03</b><span>Transfer</span></button>
+          <button class="bj-tab" role="tab" id="bj-t-explore" data-f="explore" aria-controls="bj-panel" aria-selected="false" tabindex="-1"><b>04</b><span>Explore</span></button>
+        </div>
+        <div class="bj-panel" id="bj-panel" role="tabpanel" aria-labelledby="bj-t-overview" aria-live="polite"><h3 class="bj-h"></h3><p class="bj-desc"></p></div>
+        <template>
+          <span data-h="overview">See the bigger picture.</span><span data-desc="overview">The home view brings linked institutions and a total balance into one place. An expanded action menu groups Money, Bill Pay, and Deposit around the central navigation control.</span>
+          <span data-h="accounts">Move from institution to account.</span><span data-desc="accounts">Expanding BankShift reveals checking and savings accounts with their individual balances. Other institutions remain visible below, preserving the broader account context.</span>
+          <span data-h="transfer">Keep the transfer in context.</span><span data-desc="transfer">Source and destination accounts sit side by side with a directional arrow. Amount entry and a transfer action stay together above the numeric keyboard.</span>
+          <span data-h="explore">Find the next financial product.</span><span data-desc="explore">Category chips organize banking, credit cards, loans, and investing. Institution cards repeat a clear title and forward action for browsing the available options.</span>
+        </template>
+      </div>
+      <div class="bj-stagewrap" data-skew data-nodrag>
+        <div class="bj-stage">
+          <div class="bj-screen" aria-hidden="true"></div>
+          <img class="bj-plate" src="assets/showcase/bankshift/plate.webp" alt="A BankShift screen on a black phone floating over a pale grey studio sweep, a bar of cool light behind it" width="1400" height="1600" decoding="async">
+        </div>
+      </div>
+    </section>

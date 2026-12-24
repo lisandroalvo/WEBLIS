@@ -1,0 +1,168 @@
+{
+ "_doc": "BankShift gallery (prototype for approval). Build: python tools/showcase/common/build_gallery.py tools/showcase/projects/bankshift/project.json",
+ "id": "bankshift",
+ "title": "BankShift",
+ "page": "bankshift-v1.html",
+ "noindex": true,
+ "counter": "Case study · BankShift · Preview for approval",
+ "description": "A mobile banking experience connecting account overviews, money movement, and financial product discovery. Designer and front-end developer.",
+ "meta": [
+  [
+   "Role",
+   "Designer & Front-end Developer"
+  ],
+  [
+   "Product",
+   "BankShift, mobile banking"
+  ],
+  [
+   "Platform",
+   "Mobile"
+  ],
+  [
+   "Context",
+   "Credit union project"
+  ]
+ ],
+ "year": null,
+ "logo": null,
+ "brand": {
+  "palette": {
+   "sweep": "#D9DCE0",
+   "ink": "#0E0F12",
+   "graphite": "#3A3D44",
+   "send": "#7F9CF0"
+  },
+  "fonts": [
+   "Inter Tight 300/400/500 (OFL), a precise grotesk for a banking product"
+  ],
+  "identity": "Monochrome precision: a pale cool-grey seamless studio (the app's own white-to-grey gradients), one narrow bar of cool daylight, a graphite phone, and the black account cards of the UI as machined slabs that lift out of the screen and seat back; the shift (horizontal bands sliding like cards on a rail) is the signature transition."
+ },
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap",
+ "assetRoot": "assets/showcase/bankshift/",
+ "motion": {
+  "preset": "commerce",
+  "overrides": {}
+ },
+ "production": {
+  "device": "phone (phone2.py) with bankset.ANDROID 20:9 proportions, graphite anodised",
+  "lighting": "pale sweep, collimated slot light, overhead and wall fills (tools/showcase/blender/bankset.py)",
+  "scripts": [
+   "tools/showcase/blender/bankset.py",
+   "tools/showcase/bankshift/layers_b.py",
+   "tools/showcase/bankshift/bui.py",
+   "tools/showcase/bankshift/ui_b1.py",
+   "tools/showcase/bankshift/anim_b1.py",
+   "tools/showcase/bankshift/compose_b1.py",
+   "tools/showcase/bankshift/ui_b2.py",
+   "tools/showcase/bankshift/anim_b2.py",
+   "tools/showcase/bankshift/compose_b2.py",
+   "tools/showcase/bankshift/bcomp.py",
+   "tools/showcase/bankshift/still_b.py",
+   "tools/showcase/bankshift/type_b.json"
+  ],
+  "docs": "docs/showcase/bankshift/README.md"
+ },
+ "figma": {
+  "file": null,
+  "status": "no Figma link found; uses the owner's 12 HD exports in assets/bankshift/"
+ },
+ "back": {
+  "href": "index.html#work",
+  "label": "Back to the field"
+ },
+ "styles": [
+  "assets/showcase/bankshift/bank.css?v=2"
+ ],
+ "scripts": [
+  "assets/showcase/bankshift/bank.js?v=1"
+ ],
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": "assets/showcase/bankshift/media/bs-film01-poster.jpg",
+   "sources": [
+    {
+     "src": "assets/showcase/bankshift/media/bs-film01.webm",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/bankshift/media/bs-film01.mp4",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "BankShift film 01 preview: a phone on a pale grey studio floor shows the overview; the three account cards rise out of the screen as black machined slabs and seat back; the BankShift card expands and lifts out in four strips, the institution and each account; then the phone floats upright and an account's spend chart draws in; it ends on the phone beside the BankShift card and the logo.",
+   "caption": "Connected accounts · Film 01",
+   "credits": []
+  },
+  {
+   "id": "journey",
+   "type": "custom",
+   "html": "./slide02.html",
+   "_note": "phone plate with live screens (bank.js)"
+  },
+  {
+   "id": "film02",
+   "type": "video",
+   "poster": "assets/showcase/bankshift/media/bs-film02-poster.jpg",
+   "sources": [
+    {
+     "src": "assets/showcase/bankshift/media/bs-film02.webm",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/bankshift/media/bs-film02.mp4",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "BankShift film 02 preview: on the transfer screen the source and destination cards and the arrow stand out of the phone while 1,020 is typed on the keypad, Transfer is pressed and the verification screen waits; then, over a sample cheque on the studio floor, the phone takes the photo and the cheque flies into the deposit screen; it ends on the phone beside the two cards and the logo.",
+   "caption": "Move money, deposit a check · Film 02",
+   "credits": []
+  },
+  {
+   "id": "transfer",
+   "type": "custom",
+   "html": "./slide04.html",
+   "_note": "transfer states demo on the original screens"
+  },
+  {
+   "id": "details",
+   "type": "custom",
+   "html": "./slide05.html",
+   "_note": "the eight additional screens, labels from the case study"
+  },
+  {
+   "id": "role",
+   "type": "custom",
+   "html": "./slide06.html",
+   "_note": "verified role copy from bankshift-case-study.html"
+  },
+  {
+   "id": "strips-still",
+   "type": "image",
+   "src": "assets/showcase/bankshift/media/still-strips.webp",
+   "alt": "The expanded BankShift card lifted out of the accounts screen in four machined strips, stepped above a phone on a pale grey floor",
+   "caption": "Move from institution to account · Style frame"
+  },
+  {
+   "id": "transfer-still",
+   "type": "image",
+   "src": "assets/showcase/bankshift/media/still-transfer.webp",
+   "alt": "The two account cards and the arrow standing out of the transfer screen of a floating phone, above its keypad",
+   "caption": "Keep the transfer in context · Style frame"
+  },
+  {
+   "id": "deposit-still",
+   "type": "image",
+   "src": "assets/showcase/bankshift/media/still-deposit.webp",
+   "alt": "From above, a sample cheque on a pale grey floor and a phone showing the deposit screen, crossed by a bar of light",
+   "caption": "Capture a check and prepare the deposit · Style frame"
+  }
+ ],
+ "next": {
+  "href": "travelers-case-study.html",
+  "title": "Travelers"
+ },
+ "licenses": []
+}

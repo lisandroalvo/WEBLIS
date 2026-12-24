@@ -1,0 +1,16 @@
+{"fontsHref": "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400&display=swap", "family": "Inter Tight",
+ "_doc": "BankShift film type at 1600x1080, Inter Tight (OFL). Every line is the owner's own copy from bankshift-case-study.html.",
+ "lines": [
+  {"id": "a1", "text": "Connected accounts.", "size": 66, "weight": 300, "color": "#0E0F12", "tracking": -0.01},
+  {"id": "a2", "text": "See the bigger picture.", "size": 40, "weight": 300, "color": "#3A3D44"},
+  {"id": "b1", "text": "Move from institution", "size": 60, "weight": 300, "color": "#0E0F12", "tracking": -0.01},
+  {"id": "b2", "text": "to account.", "size": 60, "weight": 300, "color": "#0E0F12", "tracking": -0.01},
+  {"id": "c1", "text": "A closer look at", "size": 60, "weight": 300, "color": "#0E0F12", "tracking": -0.01},
+  {"id": "c2", "text": "everyday banking.", "size": 60, "weight": 300, "color": "#0E0F12", "tracking": -0.01},
+  {"id": "u1", "text": "Keep the transfer", "size": 60, "weight": 300, "color": "#0E0F12", "tracking": -0.01},
+  {"id": "u2", "text": "in context.", "size": 60, "weight": 300, "color": "#0E0F12", "tracking": -0.01},
+  {"id": "v1", "text": "From amount entry to a waiting state.", "size": 40, "weight": 300, "color": "#3A3D44"},
+  {"id": "w1", "text": "Capture a check and", "size": 60, "weight": 300, "color": "#0E0F12", "tracking": -0.01},
+  {"id": "w2", "text": "prepare the deposit.", "size": 60, "weight": 300, "color": "#0E0F12", "tracking": -0.01},
+  {"id": "e1", "text": "Connected accounts. Clear next steps.", "size": 34, "weight": 400, "color": "#3A3D44"}
+ ]}
