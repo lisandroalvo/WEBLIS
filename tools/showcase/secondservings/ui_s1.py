@@ -22,7 +22,7 @@ def bx(*ks): return [B[k][1] for k in ks]
 DASH = scr('home-6'); DASHL = fill(DASH, bx('share', 'pick', 'prod'))
 IDEA = scr('home-13'); IDEAL = fill(IDEA, bx('bulb', 'upload', 'camera'))
 CAP, CE, CA = scr('capture'), scr('category-empty'), scr('categorize')
-CAL = fill(CA, bx('dairy')); WHEN = scr('home-16'); WHENL = fill(WHEN, bx('pin', 'cal', 'clock'))
+CAL = fill(CA, [(30, 925, 880, 2100)]); WHEN = scr('home-16'); WHENL = fill(WHEN, bx('pin', 'cal', 'clock'))
 DONE = scr('home-26'); DONEL = fill(DONE, bx('check'), (214, 109, 70))
 D150, D151 = scr('home-31'), scr('home-32')
 ADD = (450, 2110, 720, 2380); CAMB = (622, 2161, 1122, 2333); SHUT = (417, 2133, 761, 2477); CONF = (339, 2319, 839, 2500)

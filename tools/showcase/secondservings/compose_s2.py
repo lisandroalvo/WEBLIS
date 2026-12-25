@@ -44,6 +44,6 @@ def frames(f):
         t = ease(seg(f, 466, 486)); lg = fade_in(LG, t)
         img.alpha_composite(lg, (int(48 * K), int(150 * K + (1 - t) * 10 * K)))
     return img.convert('RGB')
-PLINES = [(40, 140, 'q1', 56, 380), (46, 140, 'q2', 56, 436)]
+PLINES = [(40, 94, 'q1', 56, 380), (46, 94, 'q2', 56, 436)]
 if PRE: pf, a0, a1 = with_prologue(frames, lambda: render(1), T, PLINES, 500, (280, 387)); write(pf, OUT, a0, a1)
 else: write(frames, OUT, A0, A1)

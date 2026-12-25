@@ -22,6 +22,8 @@ def pedestal(r=.098, h=.014, name='Pedestal'):
     o['top'] = h
     return o
 
+EDGE = float(__import__('os').environ.get('EDGE', 7))
+
 def build_set(sun_elev=50., sun_azim=-38., energy=2.6, angle=7., fill=9., back_y=.42, ped=True):
     s = bpy.context.scene
     wt = s.world.node_tree; bg = wt.nodes['Background']; bg.inputs['Color'].default_value = (.70, .93, .96, 1)
@@ -32,13 +34,14 @@ def build_set(sun_elev=50., sun_azim=-38., energy=2.6, angle=7., fill=9., back_y
     TS = Vector((math.cos(R(sun_elev)) * math.sin(R(sun_azim)), math.cos(R(sun_elev)) * math.cos(R(sun_azim)), math.sin(R(sun_elev))))
     l = bpy.data.lights.new('Sun', 'SUN'); l.energy = energy; l.angle = R(angle); l.color = (1, .94, .84)
     sun = bpy.data.objects.new('Sun', l); bpy.context.collection.objects.link(sun)
+    if __import__('os').environ.get('SUNSPEC', '1') == '0': sun.visible_glossy = False   # films: the sun's glint on the glass blooms into a white blob in low close-ups
     sun.rotation_euler = (-TS).to_track_quat('-Z', 'Y').to_euler(); sun['dir'] = tuple(TS)
     area('Overhead', (0, -.2, 1.2), (0, 0, 0), 1.8, fill, (.96, 1, 1)).visible_glossy = False
     area('Bounce', (.9, -.7, .25), (0, 0, .05), 1.2, 5, (.75, .98, 1.0)).visible_glossy = False
     area('WallFill', (0, -1.3, .45), (0, back_y + .3, .45), 2.2, 13, (1, 1, 1)).visible_glossy = False
     card_light('TopCard', (0, -.1, .9), (0, 0, 0), 1.0, .25, 1.2)
-    card_light('EdgeL', (-.45, -.25, .22), (0, 0, .03), .05, .9, 7)
-    card_light('EdgeR', (.45, -.18, .25), (0, 0, .03), .05, .9, 6)
+    card_light('EdgeL', (-.45, -.25, .22), (0, 0, .03), .05, .9, EDGE)   # EDGE: the films use 2.2 (env); a full-strength card
+    card_light('EdgeR', (.45, -.18, .25), (0, 0, .03), .05, .9, EDGE * .86)   # reads as a white smudge on the glass in low close-ups
     return pedestal() if ped else None
 
 def diecut(name, path, width, thickness=.0011, layers=5, edge=(.92, .95, .95, 1)):

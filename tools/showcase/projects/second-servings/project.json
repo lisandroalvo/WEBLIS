@@ -78,14 +78,14 @@
   {
    "id": "film",
    "type": "video",
-   "poster": "assets/showcase/second-servings/media/ss-film01-poster.jpg?v=2",
+   "poster": "assets/showcase/second-servings/media/ss-film01-poster.jpg?v=3",
    "sources": [
     {
-     "src": "assets/showcase/second-servings/media/ss-film01.webm?v=2",
+     "src": "assets/showcase/second-servings/media/ss-film01.webm?v=3",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/second-servings/media/ss-film01.mp4?v=2",
+     "src": "assets/showcase/second-servings/media/ss-film01.mp4?v=3",
      "type": "video/mp4"
     }
    ],
@@ -102,14 +102,14 @@
   {
    "id": "film02",
    "type": "video",
-   "poster": "assets/showcase/second-servings/media/ss-film02-poster.jpg?v=2",
+   "poster": "assets/showcase/second-servings/media/ss-film02-poster.jpg?v=3",
    "sources": [
     {
-     "src": "assets/showcase/second-servings/media/ss-film02.webm?v=2",
+     "src": "assets/showcase/second-servings/media/ss-film02.webm?v=3",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/second-servings/media/ss-film02.mp4?v=2",
+     "src": "assets/showcase/second-servings/media/ss-film02.mp4?v=3",
      "type": "video/mp4"
     }
    ],

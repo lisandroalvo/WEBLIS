@@ -39,7 +39,7 @@ put('prod', 'home-6', keyed('home-6', (0, 1660, 1160, 2040)))
 put('bulb', 'home-13', keyed('home-13', (470, 460, 720, 800)))
 put('upload', 'home-13', keyed('home-13', (60, 1660, 540, 2100), 16, 34))   # its silver frame is close to the page aqua
 put('camera', 'home-13', keyed('home-13', (630, 1640, 1110, 2120)))
-put('dairy', 'categorize', keyed('categorize', (30, 925, 880, 2075)))
+put('dairy', 'categorize', rrect('categorize', (52, 948, 847, 2053), 40))   # the white card itself: a keyed cut left the pale milk half transparent
 put('pin', 'home-16', keyed('home-16', (40, 965, 225, 1200)))
 put('cal', 'home-16', keyed('home-16', (45, 1295, 285, 1550)))
 put('clock', 'home-16', keyed('home-16', (35, 1630, 255, 1860)))

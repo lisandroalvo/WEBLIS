@@ -20,9 +20,9 @@ A0 = int(sys.argv[5]) if len(sys.argv) > 5 else 1
 A1 = int(sys.argv[6]) if len(sys.argv) > 6 else 525
 T = Type(TD)
 LINES = [
-    (30, 116, 'a1', 48, 62), (36, 116, 'a2', 50, 114),
+    (50, 120, 'a1', 48, 62), (64, 120, 'a2', 50, 114),
     (160, 246, 'b1', 752, 66, 'r'), (164, 246, 'b2', 752, 116, 'r'), (176, 246, 'b3', 752, 176, 'r'), (178, 246, 'b4', 752, 200, 'r'),
-    (292, 378, 'c1', 48, 62), (296, 378, 'c2', 48, 112),
+    (284, 330, 'c1', 48, 62), (288, 330, 'c2', 48, 112),
     (414, 450, 'd1', 48, 62),
     (486, 540, 'e1a', 52, 330), (490, 540, 'e1b', 52, 362),
 ]
@@ -47,6 +47,6 @@ def frames(f):
         t = ease(seg(f, 476, 496)); lg = fade_in(LG, t)
         img.alpha_composite(lg, (int(48 * K), int(150 * K + (1 - t) * 10 * K)))
     return img.convert('RGB')
-PLINES = [(40, 140, 'p1', 56, 380), (46, 140, 'p2', 56, 436)]   # over the footage opening (PRE)
+PLINES = [(40, 84, 'p1', 56, 380), (46, 84, 'p2', 56, 436)]   # over the footage opening (PRE)
 if PRE: pf, a0, a1 = with_prologue(frames, lambda: render(1), T, PLINES, 525, (360, 374)); write(pf, OUT, a0, a1)
 else: write(frames, OUT, A0, A1)
