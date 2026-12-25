@@ -1,7 +1,7 @@
 # Master production status (showcase system)
 
 🟢 Completed · 🔵 In progress · 🟡 Pending review · 🟠 Requires assets · 🔴 Blocked · ⚪ Not started
-"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-24 (BankShift approved; Second Servings final films rendered, waiting for review).
+"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-24 (Second Servings approved).
 
 | Project | Industry | Platform | Figma source | Assets | Creative direction | Storyboard | Motion | Rendering | Interactive | Gallery | QA | Approval | Blockers | Effort left |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -13,7 +13,7 @@
 | Dek Noi Rewards | Loyalty | Mobile + admin | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
 | Volindo | Travel booking | Web | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Must look different from Travelers | ~3 |
 | BankShift | Mobile banking | Android (20:9 exports) | 🟠 no Figma found | 🟢 12 HD exports, logo raster | 🟢 | 🟢 | 🟢 2 films | 🟢 2 finals 1600×1080 + footage openings | 🟢 stage selector, transfer demo | 🟢 `bankshift-v1.html` (noindex) | 🟢 7 runs | 🟢 approved 2026-12-24 (tag `approved/bankshift-showcase-v1`) | Figma/wireframes if they exist; logo vector | integration into the live page (needs publish approval) |
-| Second Servings | Food sharing | Mobile | ⚪ none found; 29 HD exports | 🟢 29 exports + 8 licensed clips | 🟢 "A second helping" | 🟢 2 films | 🟢 animatics approved | 🟢 2 Cycles finals, 1600×1080 | 🟢 journey plate, listing demo | 🔵 `second-servings-v1.html` (noindex) | 🟢 Chrome/WebKit desktop + 390, reduced motion | 🟡 pending review | No Figma, wireframes or research | Owner's visual approval |
+| Second Servings | Food sharing | Mobile | ⚪ none found; 29 HD exports | 🟢 29 exports + 8 licensed clips | 🟢 "A second helping" | 🟢 2 films | 🟢 animatics approved | 🟢 2 Cycles finals, 1600×1080 | 🟢 journey plate, listing demo | 🔵 `second-servings-v1.html` (noindex) | 🟢 Chrome/WebKit desktop + 390, reduced motion | 🟢 approved 2026-12-24 (tag `approved/second-servings-showcase-v1`) | No Figma, wireframes or research | integration into the live page (needs publish approval) |
 | Captain | Skincare commerce | Web | ⚪ | 🟠 recovered images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Product photos / Figma | ~3 |
 | Kitchen Tune-Up | Home renovation | Responsive web | ⚪ | 🟠 recovered images | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Figma / higher-res screens | ~3 |
 | Waste Connections | Waste management | Web + mobile (home page redesign, mobile start-service flow) | 🟢 79 Page 1 frames exported 2x (locked file); mobile screens rebuilt in HTML from the Behance boards (owner asked 2026-12-22) | 🟢 Figma + 31 case boards + 6 Pexels clips | 🟡 "On the collection route" (rev 2) | 🟡 Film 01 + Film 02 storyboards | 🟢 Film 01 20 s + Film 02 23.6 s final | 🟢 both Cycles finals rendered 2026-12-22 | 🟡 home page states, research, usability, personas, components, mobile flow | 🔵 `waste-connections-v1.html` preview, not live | 🔵 suites green 2026-12-22 | 🟢 approved 2026-12-23 ("Approved, proceed to the next project") | — | integration into the live page (needs publish approval) |
@@ -33,3 +33,4 @@ Effort is a rough count of working sessions once source material is available; n
 - 2026-12-24 · BankShift finals: owner asked for "videos of people using it, a bank or a fintech environment" → 9 Pexels clips downloaded ("Yes, download all 9"), 7 cut in as openings, owner screens composited on the phones.
 - 2026-12-24 · BankShift finals with footage and preview gallery: "Approve, next project" → tag `approved/bankshift-showcase-v1`; next project Second Servings.
 - 2026-12-24 · Second Servings animatics: "Approve, render both" → both films rendered in Cycles (no motion blur, sun glint off).
+- 2026-12-24 · Second Servings finals and preview gallery: "Approve, next project" → tag `approved/second-servings-showcase-v1`.
