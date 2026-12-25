@@ -1,0 +1,204 @@
+{
+ "_doc": "Dek Noi Dashboard gallery (prototype for approval). Build: python tools/showcase/common/build_gallery.py tools/showcase/projects/dek-noi/project.json",
+ "id": "dek-noi",
+ "title": "Dek Noi Dashboard",
+ "page": "dek-noi-v1.html",
+ "noindex": true,
+ "counter": "Case study · Dek Noi Dashboard · Preview for approval",
+ "description": "A mobile-first dashboard that helps a neighbourhood minimart track profit, catch empty shelves, and turn low stock into the next order.",
+ "meta": [
+  [
+   "Role",
+   "Product Designer & Full-stack Developer"
+  ],
+  [
+   "Product",
+   "Retail dashboard"
+  ],
+  [
+   "Status",
+   "Live product"
+  ]
+ ],
+ "year": null,
+ "logo": null,
+ "brand": {
+  "palette": {
+   "black": "#0A0A0A",
+   "red": "#E2463C",
+   "grey": "#A9ABB1",
+   "white": "#F2F2F2"
+  },
+  "fonts": [
+   "Inter 500/600/700 (OFL), a plain UI sans like the dashboard's own"
+  ],
+  "identity": "After hours at the minimart: a charcoal speckled-laminate counter under one cool fluorescent tube, out-of-focus shop shelving with plain unlabelled packs, plain cartons, a low glow in the dashboard's red. Parts of the screens are 'stocked': they rise straight off a black phone and stop dead on their own level, each on a thin red ledge, like stock placed on a shelf. The roller shutter (corrugated steel with a red bottom rail rolling down over a shot and up off the next) is the signature transition. The owner's Dek Noi logo and the Dek Noi girl sign off each film."
+ },
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+ "assetRoot": "assets/showcase/dek-noi/",
+ "motion": {
+  "preset": "commerce",
+  "overrides": {}
+ },
+ "production": {
+  "device": "phone2 (black metal), the owner's 585 px live-dashboard captures upscaled onto the glass",
+  "lighting": "speckled laminate counter, cool fluorescent tube, red rim, shelf wall (tools/showcase/blender/minimartset.py)",
+  "scripts": [
+   "tools/showcase/blender/minimartset.py",
+   "tools/showcase/deknoi/dui.py",
+   "tools/showcase/deknoi/ui_d.py",
+   "tools/showcase/deknoi/anim_d.py",
+   "tools/showcase/deknoi/prologue_d.py",
+   "tools/showcase/deknoi/dcomp.py",
+   "tools/showcase/deknoi/compose_d.py",
+   "tools/showcase/deknoi/type_d.json"
+  ],
+  "docs": "docs/showcase/dek-noi/README.md"
+ },
+ "figma": {
+  "file": null,
+  "status": "no Figma file found; uses the owner's captures of the live dashboard in assets/dek-noi/"
+ },
+ "back": {
+  "href": "index.html#work",
+  "label": "Back to the field"
+ },
+ "styles": [
+  "assets/showcase/dek-noi/dn.css?v=1"
+ ],
+ "scripts": [
+  "assets/showcase/dek-noi/dn.js?v=1"
+ ],
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": "assets/showcase/dek-noi/media/dek-film01-poster.jpg?v=1",
+   "sources": [
+    {
+     "src": "assets/showcase/dek-noi/media/dek-film01.webm?v=1",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/dek-noi/media/dek-film01.mp4?v=1",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Dek Noi Dashboard film 01: empty shop shelves, a sale keyed in at a till and the Overview on a phone in someone's hands open the film; at night on a shop counter the Overview's revenue, cost, gross profit and operating cost cards rise off a black phone and stack on red ledges, the Inventory's search and missed-sales header come forward, and the Categories cards rise; it ends on the Dek Noi logo and the Dek Noi girl.",
+   "caption": "Know where the shop stands · Film 01",
+   "credits": []
+  },
+  {
+   "id": "journey",
+   "type": "custom",
+   "html": "./slide02.html",
+   "_note": "phone plate with live screens (dn.js)"
+  },
+  {
+   "id": "film02",
+   "type": "video",
+   "poster": "assets/showcase/dek-noi/media/dek-film02-poster.jpg?v=1",
+   "sources": [
+    {
+     "src": "assets/showcase/dek-noi/media/dek-film02.webm?v=1",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/dek-noi/media/dek-film02.mp4?v=1",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Dek Noi Dashboard film 02: a delivery being unloaded, boxes placed on a shelf, stock being scanned and a phone scanning a carton open the film; on the counter the Warehouse's receive bar and three stock counts come forward, Ordering's checklist steps stack up, and on the Flagged for reorder screen the Order button is pressed before returning to Ordering; it ends on the Dek Noi logo and the Dek Noi girl.",
+   "caption": "Turn low stock into an order · Film 02",
+   "credits": []
+  },
+  {
+   "id": "sections",
+   "type": "custom",
+   "html": "./slide04.html",
+   "_note": "tab bar, menu and flags through the captures' own controls"
+  },
+  {
+   "id": "role",
+   "type": "custom",
+   "html": "./slide05.html",
+   "_note": "verified role copy from dek-noi-case-study.html"
+  },
+  {
+   "id": "stack-still",
+   "type": "image",
+   "src": "assets/showcase/dek-noi/media/still-stack.webp",
+   "alt": "The Overview's revenue, cost, gross profit and operating cost cards stacked on red ledges above a black phone on a shop counter at night",
+   "caption": "Know where the shop stands · Style frame"
+  },
+  {
+   "id": "inventory-still",
+   "type": "image",
+   "src": "assets/showcase/dek-noi/media/still-inventory.webp",
+   "alt": "The Inventory search bar and missed-sales header coming forward from an upright black phone in front of shop shelves",
+   "caption": "Catch what is missing from the shelf · Style frame"
+  },
+  {
+   "id": "warehouse-still",
+   "type": "image",
+   "src": "assets/showcase/dek-noi/media/still-warehouse.webp",
+   "alt": "The Warehouse receive bar and three stock counts standing out of an upright black phone on a shop counter",
+   "caption": "Keep the back room in view · Style frame"
+  }
+ ],
+ "next": {
+  "href": "riddara-case-study.html",
+  "title": "Riddara"
+ },
+ "licenses": [
+  {
+   "id": "pexels-3929080",
+   "asset": "Empty shop shelves (film 01 opening)",
+   "creator": "CityXcape",
+   "source": "https://www.pexels.com/video/supermarket-empty-shelves-3929080/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-3970164",
+   "asset": "A sale keyed in at the till (film 01 opening)",
+   "creator": "Gustavo Fring",
+   "source": "https://www.pexels.com/video/a-cashier-using-cash-register-monitor-for-payment-transaction-3970164/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-6787191",
+   "asset": "Hands holding a phone, the Overview tracked onto its screen (film 01 opening)",
+   "creator": "Artem Podrez",
+   "source": "https://www.pexels.com/video/person-holding-a-blank-screen-smartphone-6787191/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-4295731",
+   "asset": "Unloading a delivery van (film 02 opening)",
+   "creator": "Tiger Lily",
+   "source": "https://www.pexels.com/video/men-unloading-boxed-from-a-delivery-van-4295731/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-6170331",
+   "asset": "Boxes placed on a stockroom shelf (film 02 opening)",
+   "creator": "Tima Miroshnichenko",
+   "source": "https://www.pexels.com/video/man-placing-a-cardboard-box-on-a-shelf-6170331/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-4292902",
+   "asset": "Scanning stock in a stockroom (film 02 opening)",
+   "creator": "Tiger Lily",
+   "source": "https://www.pexels.com/video/man-scanning-the-codes-of-the-stocks-in-the-warehouse-4292902/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-7287306",
+   "asset": "A phone scanning the code on a carton (film 02 opening)",
+   "creator": "Kampus Production",
+   "source": "https://www.pexels.com/video/man-taking-photo-of-the-qr-code-on-the-box-7287306/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  }
+ ]
+}

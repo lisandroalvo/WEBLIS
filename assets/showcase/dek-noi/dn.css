@@ -1,0 +1,81 @@
+/* page theme over the shared gallery engine: after hours at the minimart. Near-black, the dashboard's red, cool
+   fluorescent greys; type Inter (OFL), a plain UI sans like the dashboard's own. */
+html:has(body[data-project="dek-noi"]){background:radial-gradient(120% 100% at 70% 0%,#1d1e21 0,#111214 55%,#0a0a0b 100%) fixed #0e0e10;color-scheme:dark}
+body[data-project="dek-noi"]{--page:#0e0e10;--ink:#f2f2f2;--mute:#a9abb1;--line:#f2f2f222;font-family:Inter,Arial,sans-serif;background:transparent;color:#f2f2f2}
+body[data-project="dek-noi"] .sc-back i{border-color:#f2f2f233}
+body[data-project="dek-noi"] .sc-back:hover i{background:#f2f2f20d;border-color:#e2463c}
+body[data-project="dek-noi"] .sc-intro h1{font:700 clamp(40px,5vw,86px)/1 Inter,Arial,sans-serif;letter-spacing:-.03em;color:#f2f2f2}
+body[data-project="dek-noi"] .sc-intro p{color:#c3c5cb}
+body[data-project="dek-noi"] .sc-scene .sc-frame{background:#0a0a0b;box-shadow:0 34px 90px -34px #000c}
+body[data-project="dek-noi"] .sc-scene figcaption{color:#c3c5cb}
+body[data-project="dek-noi"] .sc-scene figcaption b,body[data-project="dek-noi"] .sc-count{color:#e2463c}
+body[data-project="dek-noi"] .sc-replay{background:#16171ac8;color:#f2f2f2;border-color:#f2f2f222}
+body[data-project="dek-noi"] .sc-next a{color:var(--ink)}
+
+.dn-eyebrow { font: 600 12px/1 Inter, system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #9a9ca3; margin: 0 0 18px; }
+.dn-eyebrow span { color: #e2463c; }
+.dn-lede { font: 400 16px/1.6 Inter, system-ui, sans-serif; color: #c3c5cb; max-width: 34em; margin: 0 0 26px; }
+.dj h2, .dd h2, .dr h2 { font: 700 clamp(28px, 3vw, 48px)/1.08 Inter, system-ui, sans-serif; letter-spacing: -.025em; color: #f2f2f2; margin: 0 0 18px; }
+
+/* 02 the routine: four screens on the rendered phone */
+.dj { display: grid; grid-template-columns: minmax(300px, 380px) auto; gap: clamp(24px, 3vw, 56px); align-items: center; padding: 0 0 0 5vw; background: radial-gradient(90% 90% at 70% 40%, #241718, #0e0e10 70%); min-height: 100%; box-sizing: border-box; }
+.dj-tabs { display: flex; flex-direction: column; gap: 2px; margin: 0 0 22px; border-top: 1px solid #f2f2f22e; }
+.dj-tab { all: unset; cursor: pointer; display: flex; gap: 16px; align-items: baseline; padding: 12px 4px; border-bottom: 1px solid #f2f2f22e; font: 500 17px/1.2 Inter, system-ui, sans-serif; color: #a9abb1; transition: color .25s, padding .4s cubic-bezier(.2, .8, .2, 1); }
+.dj-tab b { font-weight: 600; font-size: 11px; letter-spacing: .14em; color: #7d7f86; }
+.dj-tab[aria-selected="true"] { color: #f2f2f2; padding-left: 14px; box-shadow: inset 3px 0 0 #e2463c; }
+.dj-tab[aria-selected="true"] b { color: #e2463c; }
+.dj-tab:focus-visible { outline: 2px solid #e2463c; outline-offset: 2px; }
+.dj-h { font: 600 19px/1.3 Inter, system-ui, sans-serif; color: #f2f2f2; margin: 0 0 8px; }
+.dj-desc { font: 400 15px/1.6 Inter, system-ui, sans-serif; color: #c3c5cb; margin: 0; max-width: 32em; min-height: 6.4em; }
+.dj-stagewrap { width: min(56vw, calc(90vh * 1200 / 900));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent), linear-gradient(transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect; }
+.dj-stage { position: relative; width: 100%; aspect-ratio: 1200 / 900; }
+.dj-plate { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.dj-screen { position: absolute; left: 0; top: 0; width: 585px; height: 1266px; transform-origin: 0 0; overflow: hidden; z-index: 1; background: #0a0a0a; border-radius: 83px; }
+.dj-screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, #ffffff12, transparent 38%), linear-gradient(#0000 60%, #0004); pointer-events: none; }
+.dj-island, .dd-island { position: absolute; left: 34%; top: 1.3%; width: 32%; height: 4.4%; border-radius: 99px; background: #000; z-index: 2; }
+.dj-page { position: absolute; left: 0; top: 4.7%; right: 0; bottom: 0; overflow: hidden; }
+.dj-page img { position: absolute; left: 0; top: 0; width: 100%; height: auto; opacity: 0; transition: opacity .5s cubic-bezier(.2, .8, .2, 1); }
+.dj-page img.on { opacity: 1; }
+
+/* 04 every section within reach: the captures behave like the phone (tab bar, menu, flags) */
+.dd { display: grid; grid-template-columns: minmax(260px, 30vw) auto; gap: 5vw; align-items: center; justify-content: center; padding: 6vh 5vw; background: #141416; min-height: 100%; box-sizing: border-box; }
+.dd-status { min-height: 4.8em; font: 400 14px/1.6 Inter, system-ui, sans-serif; color: #c3c5cb; margin: 0 0 14px; max-width: 30em; }
+.dd-status b { color: #f2f2f2; font-weight: 600; }
+.dd-reset { font: 600 12px/1 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 13px 20px; border-radius: 6px; border: 1px solid #e2463c; background: transparent; color: #f07a70; cursor: pointer; }
+.dd-reset:hover, .dd-reset:focus-visible { background: #e2463c; color: #0e0e10; }
+.dd-phone { height: min(72vh, 700px); aspect-ratio: 585 / 1266; padding: 1.4%; border-radius: 13% / 6%; background: linear-gradient(140deg, #3a3b3f, #121214 40%, #1b1c1f 70%, #3d3e42); box-shadow: 0 0 0 1px #ffffff14, 0 60px 90px -40px #000, 0 14px 30px -16px #000; box-sizing: border-box; }
+.dd-screen { position: relative; width: 100%; height: 100%; border-radius: 12% / 5.6%; overflow: hidden; background: #0a0a0a; }
+.dd-scroll { position: absolute; left: 0; right: 0; top: 4.7%; bottom: 5.2%; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; }
+.dd-scroll::-webkit-scrollbar { display: none; }
+.dd-scroll:focus-visible { outline: 2px solid #e2463c; outline-offset: -2px; }
+.dd-page { position: relative; width: 100%; overflow: hidden; }
+.dd-img { display: block; width: 100%; height: auto; }
+.dd-tab { position: absolute; left: 0; right: 0; bottom: 0; height: 5.2%; background-repeat: no-repeat; background-size: 100% auto; background-position: 50% 100%; }
+.dd-hots { position: absolute; inset: 0; pointer-events: none; }
+.dd-hot { position: absolute; padding: 0; border: 0; background: transparent; border-radius: 10px; cursor: pointer; pointer-events: auto; }
+.dd-hot:hover { background: #ffffff12; }
+.dd-hot.hit { background: #ffffff30; }
+.dd-hot:focus-visible { outline: 2px solid #f2f2f2; outline-offset: 2px; }
+.dd-page .dd-hot { position: absolute; }
+.dd-screen.cue .dd-hot { box-shadow: 0 0 0 2px #e2463c99; }
+
+/* 05 role */
+.dr { display: flex; align-items: center; padding: 8vh 8vw; background: linear-gradient(120deg, #3a0d0b, #1d0807 55%, #120505); min-height: 100%; box-sizing: border-box; }
+.dr .dn-lede { color: #eadad8; font-size: 18px; max-width: 38em; }
+.dr .dn-eyebrow { color: #c99a95; }
+.dr-live { font: 600 14px/1 Inter, system-ui, sans-serif; color: #ff8b80; text-decoration: none; border-bottom: 1px solid #ff8b8066; padding-bottom: 3px; }
+.dr-live:hover, .dr-live:focus-visible { color: #fff; border-color: #fff; }
+.dr-note { font: 400 12.5px/1.6 Inter, system-ui, sans-serif; color: #b99490; max-width: 46em; margin-top: 26px; }
+
+@media (prefers-reduced-motion: reduce) { .dj-tab, .dj-page img { transition: none; } }
+@media (max-width: 899px) {
+  .dj, .dd { grid-template-columns: 1fr; gap: 28px; }
+  .dj { padding: 6vh 5vw; } .dj-stagewrap { width: min(100%, 620px); margin: 0 auto; }
+  .dd-phone { height: auto; width: min(78vw, 340px); margin: 0 auto; }
+  .dj, .dd, .dr { overflow-x: clip; }
+  body[data-project="dek-noi"] .sc-top { background: #0e0e10e8; border-bottom: 1px solid #f2f2f214; }
+}

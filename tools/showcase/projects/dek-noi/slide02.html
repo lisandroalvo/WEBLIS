@@ -1,0 +1,26 @@
+    <section class="sc-scene dj" id="journey" aria-labelledby="dj-title">
+      <div class="dj-copy">
+        <p class="dn-eyebrow"><span>02</span> / The routine</p>
+        <h2 id="dj-title">Four stages. Your&nbsp;pace.</h2>
+        <p class="dn-lede">Screens from the live Dek Noi Dashboard, on the phone from the films. Choose a stage.</p>
+        <div class="dj-tabs" role="tablist" aria-label="Stages of the routine" aria-orientation="vertical" data-nodrag>
+          <button class="dj-tab" role="tab" id="dj-t-overview" data-f="overview-cover" data-k="overview" aria-controls="dj-panel" aria-selected="true"><b>01</b><span>Overview</span></button>
+          <button class="dj-tab" role="tab" id="dj-t-inventory" data-f="inventory" data-k="inventory" aria-controls="dj-panel" aria-selected="false" tabindex="-1"><b>02</b><span>Inventory</span></button>
+          <button class="dj-tab" role="tab" id="dj-t-warehouse" data-f="warehouse" data-k="warehouse" aria-controls="dj-panel" aria-selected="false" tabindex="-1"><b>03</b><span>Warehouse</span></button>
+          <button class="dj-tab" role="tab" id="dj-t-ordering" data-f="ordering" data-k="ordering" aria-controls="dj-panel" aria-selected="false" tabindex="-1"><b>04</b><span>Ordering</span></button>
+        </div>
+        <div class="dj-panel" id="dj-panel" role="tabpanel" aria-labelledby="dj-t-overview" aria-live="polite"><h3 class="dj-h"></h3><p class="dj-desc"></p></div>
+        <template>
+          <span data-h="overview">Know where the shop stands.</span><span data-desc="overview">Revenue, cost of goods, gross profit, operating costs, losses and net profit sit in one stack of cards. A period switcher moves between 7, 30 and 90 days, and every figure is compared with the previous period.</span>
+          <span data-h="inventory">Catch what is missing from the shelf.</span><span data-desc="inventory">Top sellers that are out or running low rise to the top, with an estimate of the sales lost each day. Each row suggests the next step: move stock from the warehouse, or wait for an order already placed.</span>
+          <span data-h="warehouse">Keep the back room in view.</span><span data-desc="warehouse">Tracked products, items that need reordering and items that are out of stock are counted at a glance. Search or scan a barcode to find a product, then receive new stock straight from its card.</span>
+          <span data-h="ordering">Turn low stock into an order.</span><span data-desc="ordering">Ordering is a numbered checklist: build the wholesale cart from the low-stock list, review what staff flagged, then run today's order. Vendor assignment and the supplier link close out the routine.</span>
+        </template>
+      </div>
+      <div class="dj-stagewrap" data-skew data-nodrag>
+        <div class="dj-stage">
+          <img class="dj-plate" src="assets/showcase/dek-noi/plate.webp" alt="A Dek Noi Dashboard screen on a dark phone standing on a shop counter at night" width="1200" height="900" decoding="async">
+          <div class="dj-screen" aria-hidden="true"><div class="dj-page"></div><i class="dj-island"></i></div>
+        </div>
+      </div>
+    </section>

@@ -1,0 +1,223 @@
+{
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap",
+ "family": "Inter",
+ "_doc": "Dek Noi Dashboard film type at 1600x1080, Inter (OFL), a plain UI sans like the dashboard's own. Every line is the owner's own copy from dek-noi-case-study.html (hero, steps, section heads, ordering description, closing). The logo and character on the end cards are the owner's brand files.",
+ "lines": [
+  {
+   "id": "p1",
+   "text": "Sales, stock, and ordering.",
+   "size": 64,
+   "weight": 700,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "p2",
+   "text": "In one pocket dashboard.",
+   "size": 64,
+   "weight": 700,
+   "color": "#B9B9BE",
+   "tracking": -0.01
+  },
+  {
+   "id": "a0",
+   "text": "01 / OVERVIEW",
+   "size": 19,
+   "weight": 600,
+   "color": "#E2463C",
+   "tracking": 0.22
+  },
+  {
+   "id": "a1",
+   "text": "Know where",
+   "size": 54,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "a2",
+   "text": "the shop stands.",
+   "size": 54,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "b0",
+   "text": "02 / INVENTORY",
+   "size": 19,
+   "weight": 600,
+   "color": "#E2463C",
+   "tracking": 0.22
+  },
+  {
+   "id": "b1",
+   "text": "Catch what is missing",
+   "size": 46,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "b2",
+   "text": "from the shelf.",
+   "size": 46,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "c0",
+   "text": "SALES AND CATALOG",
+   "size": 19,
+   "weight": 600,
+   "color": "#E2463C",
+   "tracking": 0.22
+  },
+  {
+   "id": "c1",
+   "text": "From the whole shop down",
+   "size": 54,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "c2",
+   "text": "to a single product.",
+   "size": 54,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "e1",
+   "text": "Track profit, catch empty shelves,",
+   "size": 30,
+   "weight": 500,
+   "color": "#F2F2F2",
+   "tracking": 0
+  },
+  {
+   "id": "e2",
+   "text": "and turn low stock into the next order.",
+   "size": 30,
+   "weight": 500,
+   "color": "#F2F2F2",
+   "tracking": 0
+  },
+  {
+   "id": "q1",
+   "text": "From the day's numbers",
+   "size": 64,
+   "weight": 700,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "q2",
+   "text": "to the next order.",
+   "size": 64,
+   "weight": 700,
+   "color": "#B9B9BE",
+   "tracking": -0.01
+  },
+  {
+   "id": "f0",
+   "text": "03 / WAREHOUSE",
+   "size": 19,
+   "weight": 600,
+   "color": "#E2463C",
+   "tracking": 0.22
+  },
+  {
+   "id": "f1",
+   "text": "Keep the back room",
+   "size": 54,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "f2",
+   "text": "in view.",
+   "size": 54,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "g0",
+   "text": "04 / ORDERING",
+   "size": 19,
+   "weight": 600,
+   "color": "#E2463C",
+   "tracking": 0.22
+  },
+  {
+   "id": "g1",
+   "text": "Turn low stock",
+   "size": 54,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "g2",
+   "text": "into an order.",
+   "size": 54,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "h0",
+   "text": "STOCK AND SUPPLIERS",
+   "size": 19,
+   "weight": 600,
+   "color": "#E2463C",
+   "tracking": 0.22
+  },
+  {
+   "id": "h1",
+   "text": "Review what staff",
+   "size": 54,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "h2",
+   "text": "flagged, then run",
+   "size": 54,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "h3",
+   "text": "today's order.",
+   "size": 54,
+   "weight": 600,
+   "color": "#F2F2F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "k1",
+   "text": "The dashboard links what sold, what it earned,",
+   "size": 30,
+   "weight": 500,
+   "color": "#F2F2F2",
+   "tracking": 0
+  },
+  {
+   "id": "k2",
+   "text": "and what needs restocking.",
+   "size": 30,
+   "weight": 500,
+   "color": "#F2F2F2",
+   "tracking": 0
+  }
+ ]
+}

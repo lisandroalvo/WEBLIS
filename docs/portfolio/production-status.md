@@ -1,13 +1,13 @@
 # Master production status (showcase system)
 
 🟢 Completed · 🔵 In progress · 🟡 Pending review · 🟠 Requires assets · 🔴 Blocked · ⚪ Not started
-"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-25 (Volindo approved).
+"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-25 (Dek Noi Dashboard pending review).
 
 | Project | Industry | Platform | Figma source | Assets | Creative direction | Storyboard | Motion | Rendering | Interactive | Gallery | QA | Approval | Blockers | Effort left |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Travelers | Travel social | iPhone | 🟠 connector can't read the file; using Travelers.zip | 🟢 98 exports | 🟢 approved (V3, 2026-12-21) | 🔵 product films done/planned; UX slides 🟠 | 🟢 V02 · 🟡 V04 animatic approved 2026-12-21 | 🟢 V02 final · 🟢 V04 final (2026-12-22) | 🟢 Slide 02 feature selector | 🔵 `travelers-v3.html` preview (3 slides), not live | 🔵 suite green 2026-12-21 | 🟢 approved 2026-12-22 (benchmark, tag `approved/travelers-showcase-v1`) | Wireframes, research, original logo vector (traced proposal awaits approval) | 4 more films/graphics, UX slides if material arrives, integration: ~3–5 sessions |
 | Gifts for Good | Gifting platform | Web (desktop + mobile) | 🟡 view only; 2x export not practical, existing 2x/3x exports used | 🟢 49 screens + 7 HD | 🟢 "The gift, unwrapped" | 🟢 2 films | 🟢 animatics approved 2026-12-23 | 🟢 both Cycles finals rendered 2026-12-23 | 🟢 platform plate, campaign flows, recipient phones | 🟢 `gifts-for-good-v1.html` (noindex) | 🟢 Chrome/WebKit desktop + 390 | 🟢 approved 2026-12-23 (tag `approved/gifts-for-good-showcase-v1`) | 2x flow/mobile exports would sharpen phone close-ups | integration into the live page (needs publish approval) |
-| Dek Noi Dashboard | Retail operations | Mobile web | ⚪ not checked | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
+| Dek Noi Dashboard | Retail operations | Mobile web | ⚪ none found; 585 px live captures | 🟢 19 captures + logo and character + 8 licensed clips (7 used) | 🟢 "After hours at the minimart" | 🟢 2 films | 🟡 animatics for review | 🟡 3 Cycles style frames | 🟢 phone journey plate, tab-bar walk-through | 🔵 `dek-noi-v1.html` (noindex) | 🟢 Chrome/WebKit desktop + 390, reduced motion | 🟡 pending review | No Figma, wireframes or research; 585 px captures soft in close-ups | full-quality render after approval (~6 h) |
 | Riddara | Electric vehicles | Website (Thai) | ⚪ | 🟠 recovered images only | ⚪ | ⚪ | ⚪ | ⚪ | 🔴 site embed needs address/files | ⚪ | ⚪ | ⚪ | Site address or files | ~3 |
 | Mediary | Healthcare technology | Desktop + mobile | ⚪ no Figma link; owner exports in repo | 🟢 135 screens + 46 source files (restricted items excluded) | 🟢 "clinic daylight" approved 2026-12-22 | 🔵 Film 01 done; more films to plan | 🟢 Film 01 | 🟢 Film 01 final approved 2026-12-22 | 🟡 Slide 02 laptop+phone selector · Slide 03 wireframe comparison | 🟡 `mediary-v1.html` preview (5 slides, final film), not live | 🟢 suite green 2026-12-22 | 🟢 approved 2026-12-22 (tag `approved/mediary-showcase-v1`) | Wireframe text garbled in source; patient names differ by device; role/year unverified | 1–2 more films/graphics, integration: ~2–3 sessions |
 | Dek Noi Rewards | Loyalty | Mobile + admin | ⚪ | 🔵 live page assets | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | Source audit | ~3 |
@@ -39,3 +39,5 @@ Effort is a rough count of working sessions once source material is available; n
 - 2026-12-25 · Volindo animatics and preview gallery: "Approve, render both" → both films rendered in Cycles.
 - 2026-12-25 · Volindo finals rendered (Cycles, no motion blur) and on the preview page; waiting for review.
 - 2026-12-25 · Volindo finals and preview gallery: "Approve, next project" → tag `approved/volindo-showcase-v1`.
+- 2026-12-25 · Dek Noi Dashboard footage: "Yes, download all 8"; brand files: "Logo and character".
+- 2026-12-25 · Dek Noi Dashboard animatics, style frames and preview gallery built; waiting for review.
