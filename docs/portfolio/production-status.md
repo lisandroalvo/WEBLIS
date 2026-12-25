@@ -36,3 +36,4 @@ Effort is a rough count of working sessions once source material is available; n
 - 2026-12-24 · Second Servings finals and preview gallery: "Approve, next project" → tag `approved/second-servings-showcase-v1`.
 - 2026-12-24 · Volindo footage: "Yes, download all 9" (Pexels).
 - 2026-12-25 · Volindo animatics, style frames and preview gallery built; waiting for review.
+- 2026-12-25 · Volindo animatics and preview gallery: "Approve, render both" → both films rendered in Cycles.
