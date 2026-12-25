@@ -1,0 +1,223 @@
+{
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap",
+ "family": "Montserrat",
+ "_doc": "Volindo film type at 1600x1080, Montserrat (OFL), the typeface of the owner's Volindo screens. Every line is the owner's own copy from volindo-case-study.html (hero, steps, section heads, closing). \"Volindo\" is the project name set in type, not a logo.",
+ "lines": [
+  {
+   "id": "p1",
+   "text": "From finding a stay",
+   "size": 64,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "p2",
+   "text": "to managing the journey.",
+   "size": 64,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "a0",
+   "text": "01 / DISCOVERY",
+   "size": 19,
+   "weight": 600,
+   "color": "#C9A45C",
+   "tracking": 0.24
+  },
+  {
+   "id": "a1",
+   "text": "Start with",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "a2",
+   "text": "the destination.",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "b1",
+   "text": "Turn options",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "b2",
+   "text": "into a decision.",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "c0",
+   "text": "02 / HOTEL & ROOM SELECTION",
+   "size": 19,
+   "weight": 600,
+   "color": "#C9A45C",
+   "tracking": 0.24
+  },
+  {
+   "id": "c1",
+   "text": "Bring the details",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "c2",
+   "text": "into the decision.",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "d0",
+   "text": "03 / BOOKING DETAILS",
+   "size": 19,
+   "weight": 600,
+   "color": "#C9A45C",
+   "tracking": 0.24
+  },
+  {
+   "id": "d1",
+   "text": "Keep the booking",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "d2",
+   "text": "in context.",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "e0",
+   "text": "VOLINDO · TRAVEL TECHNOLOGY",
+   "size": 19,
+   "weight": 600,
+   "color": "#C9A45C",
+   "tracking": 0.24
+  },
+  {
+   "id": "e1",
+   "text": "Volindo",
+   "size": 84,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": 0.02
+  },
+  {
+   "id": "e2",
+   "text": "From finding the right stay to keeping",
+   "size": 26,
+   "weight": 500,
+   "color": "#CFC8BA",
+   "tracking": 0
+  },
+  {
+   "id": "e3",
+   "text": "every reservation in view.",
+   "size": 26,
+   "weight": 500,
+   "color": "#CFC8BA",
+   "tracking": 0
+  },
+  {
+   "id": "q1",
+   "text": "Keep the journey",
+   "size": 64,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "q2",
+   "text": "in view.",
+   "size": 64,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "f0",
+   "text": "04 / RESERVATION MANAGEMENT",
+   "size": 19,
+   "weight": 600,
+   "color": "#C9A45C",
+   "tracking": 0.24
+  },
+  {
+   "id": "f1",
+   "text": "An overview with",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "f2",
+   "text": "room for detail.",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "g0",
+   "text": "A CONNECTED TRAVEL WORKFLOW",
+   "size": 19,
+   "weight": 600,
+   "color": "#C9A45C",
+   "tracking": 0.24
+  },
+  {
+   "id": "g1",
+   "text": "Discovery meets",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "g2",
+   "text": "day-to-day management.",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "p1s",
+   "text": "From finding a stay",
+   "size": 26,
+   "weight": 500,
+   "color": "#CFC8BA",
+   "tracking": 0
+  },
+  {
+   "id": "p2s",
+   "text": "to managing the journey.",
+   "size": 26,
+   "weight": 500,
+   "color": "#CFC8BA",
+   "tracking": 0
+  }
+ ]
+}

@@ -1,0 +1,203 @@
+{
+ "_doc": "Volindo gallery (prototype for approval). Build: python tools/showcase/common/build_gallery.py tools/showcase/projects/volindo/project.json",
+ "id": "volindo",
+ "title": "Volindo",
+ "page": "volindo-v1.html",
+ "noindex": true,
+ "counter": "Case study · Volindo · Preview for approval",
+ "description": "A travel workspace that connects hotel discovery, booking details, and reservation management in one experience. UX/UI design and development.",
+ "meta": [
+  [
+   "Role",
+   "UX/UI Designer & Developer"
+  ],
+  [
+   "Product",
+   "Volindo, travel platform"
+  ],
+  [
+   "Platform",
+   "Desktop experience"
+  ]
+ ],
+ "year": null,
+ "logo": null,
+ "brand": {
+  "palette": {
+   "charcoal": "#2E2E2E",
+   "brass": "#C9A45C",
+   "teal": "#1F4A4C",
+   "ivory": "#F4F1EA"
+  },
+  "fonts": [
+   "Montserrat 500/600 (OFL), the typeface of the Volindo screens"
+  ],
+  "identity": "Evening at the concierge desk: an oiled walnut desk under one warm lamp, a charcoal wall with a teal rim light (the app's sidebar), brass details (a desk bell, a key on its tag, a leather wallet); parts of the page lift out of a dark laptop as charcoal slabs with fine brass edges and are presented like cards dealt across a desk; the 'brass sweep' (a band of lamp light with a brass line revealing the next shot) is the signature transition."
+ },
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap",
+ "assetRoot": "assets/showcase/volindo/",
+ "motion": {
+  "preset": "commerce",
+  "overrides": {}
+ },
+ "production": {
+  "device": "laptop (laptop.py), dark metal, 16:9 display with a neutral browser bar",
+  "lighting": "walnut desk, warm lamp, teal rim, brass reflection cards (tools/showcase/blender/conciergeset.py)",
+  "scripts": [
+   "tools/showcase/blender/conciergeset.py",
+   "tools/showcase/volindo/ui_v.py",
+   "tools/showcase/volindo/anim_v.py",
+   "tools/showcase/volindo/prologue_v.py",
+   "tools/showcase/volindo/vcomp.py",
+   "tools/showcase/volindo/compose_v.py",
+   "tools/showcase/volindo/type_v.json"
+  ],
+  "docs": "docs/showcase/volindo/README.md"
+ },
+ "figma": {
+  "file": null,
+  "status": "no Figma link found; uses the owner's four 2x desktop exports in assets/volindo/"
+ },
+ "back": {
+  "href": "index.html#work",
+  "label": "Back to the field"
+ },
+ "styles": [
+  "assets/showcase/volindo/vol.css?v=2"
+ ],
+ "scripts": [
+  "assets/showcase/volindo/vol.js?v=2"
+ ],
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": "assets/showcase/volindo/media/vol-film01-poster.jpg?v=1",
+   "sources": [
+    {
+     "src": "assets/showcase/volindo/media/vol-film01.webm?v=1",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/volindo/media/vol-film01.mp4?v=1",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Volindo film 01 preview: aerials of Cancún and a travel agent at work open the film; on a walnut desk at night the search panel lifts out of a dark laptop, three hotel cards are dealt out of the results, a room card lifts from the hotel page, and the booking's sales summary stands out of the screen; it ends on the project name beside the laptop.",
+   "caption": "Find a stay · Film 01",
+   "credits": []
+  },
+  {
+   "id": "journey",
+   "type": "custom",
+   "html": "./slide02.html",
+   "_note": "laptop plate with live screens (vol.js)"
+  },
+  {
+   "id": "film02",
+   "type": "video",
+   "poster": "assets/showcase/volindo/media/vol-film02-poster.jpg?v=1",
+   "sources": [
+    {
+     "src": "assets/showcase/volindo/media/vol-film02.webm?v=1",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/volindo/media/vol-film02.mp4?v=1",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Volindo film 02 preview: a hotel desk bell, a lobby chandelier and a room with a water view open the film; on the laptop the reservation filters lift, five reservation rows cascade out and back, then the client card and travel history stand out of the page; it ends on the project name beside the laptop.",
+   "caption": "Keep the journey in view · Film 02",
+   "credits": []
+  },
+  {
+   "id": "booking",
+   "type": "custom",
+   "html": "./slide04.html",
+   "_note": "booking flow through the visible controls of the original screens"
+  },
+  {
+   "id": "role",
+   "type": "custom",
+   "html": "./slide05.html",
+   "_note": "verified role copy from volindo-case-study.html"
+  },
+  {
+   "id": "cards-still",
+   "type": "image",
+   "src": "assets/showcase/volindo/media/still-cards.webp",
+   "alt": "Three hotel cards from the Volindo search results dealt out in front of a dark laptop on a walnut desk",
+   "caption": "Turn options into a decision · Style frame"
+  },
+  {
+   "id": "summary-still",
+   "type": "image",
+   "src": "assets/showcase/volindo/media/still-summary.webp",
+   "alt": "The sales summary from the Volindo booking screen standing out of a laptop",
+   "caption": "Keep the booking in context · Style frame"
+  },
+  {
+   "id": "history-still",
+   "type": "image",
+   "src": "assets/showcase/volindo/media/still-history.webp",
+   "alt": "The client card and travel history lifted out of the Volindo reservations page above a laptop",
+   "caption": "An overview with room for detail · Style frame"
+  }
+ ],
+ "next": {
+  "href": "bankshift-case-study.html",
+  "title": "BankShift"
+ },
+ "licenses": [
+  {
+   "id": "pexels-38456740",
+   "asset": "Cancún beach and resorts, aerial (film 01 opening)",
+   "creator": "Abbat Studio",
+   "source": "https://www.pexels.com/video/aerial-view-of-cancun-beach-and-resorts-38456740/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-36133897",
+   "asset": "Cancún hotel zone, aerial (film 01 opening)",
+   "creator": "Amar Preciado",
+   "source": "https://www.pexels.com/video/aerial-view-of-cancun-s-pristine-coastline-36133897/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-8682322",
+   "asset": "A travel agent typing (film 01 opening)",
+   "creator": "Ron Lach",
+   "source": "https://www.pexels.com/video/woman-typing-on-a-laptop-8682322/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-5378937",
+   "asset": "Hotel desk bell (film 02 opening)",
+   "creator": "cottonbro studio",
+   "source": "https://www.pexels.com/video/close-up-video-of-a-hotel-desk-bell-5378937/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-7820475",
+   "asset": "Ringing the reception bell (film 02 opening)",
+   "creator": "Mikhail Nilov",
+   "source": "https://www.pexels.com/video/woman-at-a-hotel-talking-to-the-receptionist-7820475/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-34555902",
+   "asset": "Lobby chandelier (film 02 opening)",
+   "creator": "Caleb Oquendo",
+   "source": "https://www.pexels.com/video/elegant-chandelier-in-luxurious-hotel-lobby-34555902/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-39024331",
+   "asset": "Hotel room with a water view (film 02 opening)",
+   "creator": "Alef Morais",
+   "source": "https://www.pexels.com/video/luxurious-modern-bedroom-with-natural-light-39024331/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  }
+ ]
+}
