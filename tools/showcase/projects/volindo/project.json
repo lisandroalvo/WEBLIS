@@ -72,18 +72,18 @@
   {
    "id": "film",
    "type": "video",
-   "poster": "assets/showcase/volindo/media/vol-film01-poster.jpg?v=1",
+   "poster": "assets/showcase/volindo/media/vol-film01-poster.jpg?v=2",
    "sources": [
     {
-     "src": "assets/showcase/volindo/media/vol-film01.webm?v=1",
+     "src": "assets/showcase/volindo/media/vol-film01.webm?v=2",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/volindo/media/vol-film01.mp4?v=1",
+     "src": "assets/showcase/volindo/media/vol-film01.mp4?v=2",
      "type": "video/mp4"
     }
    ],
-   "label": "Volindo film 01 preview: aerials of Cancún and a travel agent at work open the film; on a walnut desk at night the search panel lifts out of a dark laptop, three hotel cards are dealt out of the results, a room card lifts from the hotel page, and the booking's sales summary stands out of the screen; it ends on the project name beside the laptop.",
+   "label": "Volindo film 01: aerials of Cancún and a travel agent at work open the film; on a walnut desk at night the search panel lifts out of a dark laptop, three hotel cards are dealt out of the results, a room card lifts from the hotel page, and the booking's sales summary stands out of the screen; it ends on the project name beside the laptop.",
    "caption": "Find a stay · Film 01",
    "credits": []
   },
@@ -96,18 +96,18 @@
   {
    "id": "film02",
    "type": "video",
-   "poster": "assets/showcase/volindo/media/vol-film02-poster.jpg?v=1",
+   "poster": "assets/showcase/volindo/media/vol-film02-poster.jpg?v=2",
    "sources": [
     {
-     "src": "assets/showcase/volindo/media/vol-film02.webm?v=1",
+     "src": "assets/showcase/volindo/media/vol-film02.webm?v=2",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/volindo/media/vol-film02.mp4?v=1",
+     "src": "assets/showcase/volindo/media/vol-film02.mp4?v=2",
      "type": "video/mp4"
     }
    ],
-   "label": "Volindo film 02 preview: a hotel desk bell, a lobby chandelier and a room with a water view open the film; on the laptop the reservation filters lift, five reservation rows cascade out and back, then the client card and travel history stand out of the page; it ends on the project name beside the laptop.",
+   "label": "Volindo film 02: a hotel desk bell, a lobby chandelier and a room with a water view open the film; on the laptop the reservation filters lift, five reservation rows cascade out and back, then the client card and travel history stand out of the page; it ends on the project name beside the laptop.",
    "caption": "Keep the journey in view · Film 02",
    "credits": []
   },

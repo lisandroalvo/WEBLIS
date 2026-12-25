@@ -100,6 +100,22 @@
    "tracking": -0.01
   },
   {
+   "id": "d1a",
+   "text": "Keep the",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
+   "id": "d1b",
+   "text": "booking",
+   "size": 54,
+   "weight": 600,
+   "color": "#F4F1EA",
+   "tracking": -0.01
+  },
+  {
    "id": "d2",
    "text": "in context.",
    "size": 54,

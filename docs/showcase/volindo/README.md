@@ -1,7 +1,8 @@
 # Volindo showcase — production notes
 
 Preview for approval: `volindo-v1.html` (noindex), branch `feature/volindo-showcase`.
-Built 2026-12-24/25 with the shared engine. Final Cycles renders wait for the owner's approval.
+Built 2026-12-24/25 with the shared engine. Animatics approved 2026-12-25 ("Approve, render both"); both films rendered
+in Cycles the same day and now on the page.
 
 ## Sources
 - The owner's four 2x desktop exports in `assets/volindo/` (search 2880×4464, hotel 2852×4974, booking 2880×4974,
@@ -66,6 +67,18 @@ contribution · three Cycles style frames. Theme `assets/showcase/volindo/vol.cs
 - Commands: `ui_v.py assets/volindo $O/ui 1600`; `anim_v.py -- <1|2> $O/ui <out>` (FINAL=1 SPP=64 NOMB=1 for finals,
   FRAMES=a,b for stills, PLATE=f for the page plate); `prologue_v.py <1|2> <footage> <work> $O/pre<n>`;
   `PRE=$O/pre<n> [SCALE=2] compose_v.py <1|2> <frames> $O/type <out.mp4>`; type via `common/type_layers.mjs type_v.json`.
+
+## Final render (2026-12-25)
+- 13 risky frames tested first at final settings (both cuts, cards, summary, rows, client, history, end shots): clean.
+- `render_frames.py --script volindo/anim_v.py --args "<1|2> $O/ui $O/f<n>F" --range 1-525|1-500 --chunk 15 --spf 90
+  --pattern 'v_{:04d}.png' --env FINAL=1 SPP=64 NOMB=1`, chained in `run_finals.sh` under `caffeinate -i`.
+  Film 01: 525 frames in 2 h 52 min; Film 02: 500 frames in 2 h 37 min; no GPU faults, no retries, none missing.
+- Composite: `SCALE=2 PRE=$O/pre<n> compose_v.py <n> $O/f<n>F $O/type <master.mp4>` (about 1.5 min each).
+- Full-size check moved two titles (no re-render): Film 01 "Keep the booking in context." is now three rows
+  (d1a/d1b/d2) so it clears the sales summary; Film 02 "Discovery meets day-to-day management." moved to the top left,
+  off the travel history card.
+- Masters (1600×1080, 29.6 s and 28.6 s, about 144 MB and 135 MB) in `~/Projects/.weblis-prod/masters/vol/`; web mp4
+  5.4 MB / 4.4 MB, webm 6.7 MB / 4.8 MB.
 
 ## Limitations
 - No Figma, wireframes, research or logo. The 2x exports are sharp enough for every close-up used.
