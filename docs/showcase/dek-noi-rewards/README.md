@@ -93,3 +93,10 @@ See `docs/portfolio/production-status.md`.
 - No Figma file, wireframes or research; 585 px captures are soft in close-ups.
 - Modal openings are cross-fades between the captured states; the panel's own animation was not captured.
 - Redemptions are shown scrolled under a fixed tab bar; the header scrolls with the page as in the full-page capture.
+
+## Finals (2026-12-26)
+Approved "Approve, render both". `~/Projects/.weblis-prod/renders/dnr/run_finals.sh`: `render_frames.py` with
+`FINAL=1 SPP=64 NOMB=1 DEVICES=GPU`, 15-frame chunks, 1600×1080, about 14 s a frame on the M2 Pro (Film 01 7275 s,
+Film 02 7084 s); no watchdog kills or retries. Composited with `SCALE=2 PRE=<O>/pre<n> compose_r.py`; masters in
+`~/Projects/.weblis-prod/masters/dnr/` (107 and 114 MB, 28.6 s each). Web: Film 01 mp4 3.3 MB / webm 3.4 MB, poster
+frame 325; Film 02 mp4 4.0 MB / webm 4.0 MB, poster frame 447. No motion blur (Metal motion-blur crash, as before).
