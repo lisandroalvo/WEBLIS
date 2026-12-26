@@ -47,3 +47,10 @@ python tools/showcase/common/render_frames.py --script travelers/anim_v4.py \
   touched); render passes (separate shadow/reflection) for graphics that need them.
 
 - Metal hang (Waste Connections, 2026-12-22): image planes with dithered alpha moving under motion blur hang Cycles Metal. Pass their frame ranges to `render_frames.py --nomb` up front instead of waiting for the watchdog.
+- Metal wrong shadows, silently (DEK NOI Rewards, 2026-12-26): a window "gobo" built from overlapping thin boxes
+  (four 4 m frame bars plus mullions, coplanar and overlapping) made the GPU lose the sun's shadow through it in
+  horizontal bands, with no error in the log; at 16 spp it looked right, at 64–96 spp most of the frame was
+  unshadowed. Enabling every device in `prefs.devices` also mixed the CPU in, splitting frames into CPU and GPU
+  bands. Fixes: build such blockers as one flat mesh on a shared grid (no overlaps), and use the GPU only
+  (`anim_r.py` `DEVICES=GPU`, the default; `DEVICES=CPU` renders correctly at ~50 s a frame). Always look at one
+  full-quality frame before a long render: a matching Eevee preview does not prove the Cycles result.

@@ -1,0 +1,215 @@
+{
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap",
+ "family": "Bricolage Grotesque",
+ "_doc": "Dek Noi Rewards film type at 1600x1080, Bricolage Grotesque (OFL), the portfolio's display face. Every line is the owner's own copy from dek-noi-rewards-case-study.html (hero, step titles, section heads, closing). The logo and character on the end cards are the owner's brand files.",
+ "lines": [
+  {
+   "id": "p1",
+   "text": "Receipts in, rewards out.",
+   "size": 64,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "p2",
+   "text": "A loyalty programme for the corner shop.",
+   "size": 44,
+   "weight": 600,
+   "color": "#7A6E64",
+   "tracking": -0.015
+  },
+  {
+   "id": "a0",
+   "text": "01 / DASHBOARD",
+   "size": 19,
+   "weight": 700,
+   "color": "#C8261E",
+   "tracking": 0.2
+  },
+  {
+   "id": "a1",
+   "text": "See the programme",
+   "size": 54,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "a2",
+   "text": "at a glance.",
+   "size": 54,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "b0",
+   "text": "02 / BILL REVIEW",
+   "size": 19,
+   "weight": 700,
+   "color": "#C8261E",
+   "tracking": 0.2
+  },
+  {
+   "id": "b1",
+   "text": "Turn receipts",
+   "size": 54,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "b2",
+   "text": "into points.",
+   "size": 54,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "c0",
+   "text": "REVIEWING A BILL",
+   "size": 19,
+   "weight": 700,
+   "color": "#C8261E",
+   "tracking": 0.2
+  },
+  {
+   "id": "c1",
+   "text": "From the receipt photo",
+   "size": 50,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "c2",
+   "text": "to the points.",
+   "size": 50,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "e1",
+   "text": "From a receipt",
+   "size": 40,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "e2",
+   "text": "to a reward.",
+   "size": 40,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "q1",
+   "text": "Members photograph their receipts to earn points",
+   "size": 40,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "q2",
+   "text": "and swap them for snacks and drinks.",
+   "size": 40,
+   "weight": 700,
+   "color": "#7A6E64",
+   "tracking": -0.015
+  },
+  {
+   "id": "f0",
+   "text": "03 / CUSTOMERS",
+   "size": 19,
+   "weight": 700,
+   "color": "#C8261E",
+   "tracking": 0.2
+  },
+  {
+   "id": "f1",
+   "text": "Know every member.",
+   "size": 54,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "g0",
+   "text": "04 / REWARDS",
+   "size": 19,
+   "weight": 700,
+   "color": "#C8261E",
+   "tracking": 0.2
+  },
+  {
+   "id": "g1",
+   "text": "A catalogue the shop",
+   "size": 54,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "g2",
+   "text": "can afford.",
+   "size": 54,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "h0",
+   "text": "REWARDS AND RECORDS",
+   "size": 19,
+   "weight": 700,
+   "color": "#C8261E",
+   "tracking": 0.2
+  },
+  {
+   "id": "h1",
+   "text": "What members redeem",
+   "size": 48,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "h2",
+   "text": "and how every point",
+   "size": 48,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "h3",
+   "text": "is traced.",
+   "size": 48,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "k1",
+   "text": "Receipts in,",
+   "size": 40,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  },
+  {
+   "id": "k2",
+   "text": "rewards out.",
+   "size": 40,
+   "weight": 700,
+   "color": "#211B17",
+   "tracking": -0.015
+  }
+ ]
+}

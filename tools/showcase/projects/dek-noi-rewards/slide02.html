@@ -1,0 +1,26 @@
+    <section class="sc-scene rj" id="journey" aria-labelledby="rj-title">
+      <div class="rj-copy">
+        <p class="rw-eyebrow"><span>02</span> / The programme</p>
+        <h2 id="rj-title">Four stages. Your&nbsp;pace.</h2>
+        <p class="rw-lede">Screens from the live DEK NOI Rewards admin panel, on the phone from the films. Member names and contact details are demo data. Choose a stage.</p>
+        <div class="rj-tabs" role="tablist" aria-label="Stages of the programme" aria-orientation="vertical" data-nodrag>
+          <button class="rj-tab" role="tab" id="rj-t-dashboard" data-f="dashboard-cover" data-k="dashboard" aria-controls="rj-panel" aria-selected="true"><b>01</b><span>Dashboard</span></button>
+          <button class="rj-tab" role="tab" id="rj-t-bills" data-f="bills-cover" data-k="bills" aria-controls="rj-panel" aria-selected="false" tabindex="-1"><b>02</b><span>Bill review</span></button>
+          <button class="rj-tab" role="tab" id="rj-t-customers" data-f="customers-cover" data-k="customers" aria-controls="rj-panel" aria-selected="false" tabindex="-1"><b>03</b><span>Customers</span></button>
+          <button class="rj-tab" role="tab" id="rj-t-rewards" data-f="rewards-cover" data-k="rewards" aria-controls="rj-panel" aria-selected="false" tabindex="-1"><b>04</b><span>Rewards</span></button>
+        </div>
+        <div class="rj-panel" id="rj-panel" role="tabpanel" aria-labelledby="rj-t-dashboard" aria-live="polite"><h3 class="rj-h"></h3><p class="rj-desc"></p></div>
+        <template>
+          <span data-h="dashboard">See the programme at a glance.</span><span data-desc="dashboard">Total members, active rewards, redemptions that need attention and points given out lead the dashboard. Below them, the latest redemptions and point activity show what changed today.</span>
+          <span data-h="bills">Turn receipts into points.</span><span data-desc="bills">Members earn points by photographing their DEK NOI receipt. Each bill waits in a review queue with the photo, the scanned amount and the points it would earn, and bills that may come from another shop are flagged.</span>
+          <span data-h="customers">Know every member.</span><span data-desc="customers">Members are ranked by points with their total spend. Search by name, email or phone, and add or deduct points by hand with a reason that lands in the activity log.</span>
+          <span data-h="rewards">A catalogue the shop can afford.</span><span data-desc="rewards">Every reward has a points cost and a value ceiling, written in Thai and English. Redemptions check the scanned item against that ceiling, so a reward can never cost the shop more than planned.</span>
+        </template>
+      </div>
+      <div class="rj-stagewrap" data-skew data-nodrag>
+        <div class="rj-stage">
+          <img class="rj-plate" src="assets/showcase/dek-noi-rewards/plate.webp" alt="A DEK NOI Rewards screen on a silver phone standing on a shop counter in a patch of midday sun" width="1200" height="900" decoding="async">
+          <div class="rj-screen" aria-hidden="true"><div class="rj-page"></div><i class="rj-island"></i></div>
+        </div>
+      </div>
+    </section>

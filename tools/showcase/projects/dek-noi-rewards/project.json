@@ -1,0 +1,199 @@
+{
+ "_doc": "DEK NOI Rewards gallery (prototype for approval). Build: python tools/showcase/common/build_gallery.py tools/showcase/projects/dek-noi-rewards/project.json",
+ "id": "dek-noi-rewards",
+ "title": "DEK NOI Rewards",
+ "page": "dek-noi-rewards-v1.html",
+ "noindex": true,
+ "counter": "Case study · DEK NOI Rewards · Preview for approval",
+ "description": "Receipts in, rewards out. A loyalty programme for the corner shop: members photograph their receipts to earn points and swap them for snacks and drinks, and the admin panel reviews every bill, manages members and keeps the rewards affordable.",
+ "meta": [
+  [
+   "Role",
+   "Product Designer & Full-stack Developer"
+  ],
+  [
+   "Product",
+   "Loyalty programme"
+  ],
+  [
+   "Status",
+   "Live product"
+  ]
+ ],
+ "year": null,
+ "logo": null,
+ "brand": {
+  "palette": {
+   "ink": "#211B17",
+   "red": "#C8261E",
+   "yellow": "#F7D63A",
+   "cream": "#F6EFE3",
+   "white": "#FFFFFF"
+  },
+  "fonts": [
+   "Bricolage Grotesque 600/700 (OFL), the portfolio display face",
+   "Inter 400/600/700 (OFL) for text"
+  ],
+  "identity": "Noon at the corner shop: a warm-white laminate counter in hard midday sun that falls through a shop window as a framed patch of light, a cream wall, a roll of till receipt unspooling across the counter (blank print rows only), a glass jar of plain wrapped sweets in red and yellow, a silver phone. Parts of the screens 'peel': they hinge up off the glass like a receipt torn off the roll, with a small springy overshoot. The receipt feed (a strip of receipt printing down over a shot, zigzag edge leading, then torn off and falling away) is the signature transition. The owner's DEK NOI logo and the Dek Noi girl sign off each film."
+ },
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap",
+ "assetRoot": "assets/showcase/dek-noi-rewards/",
+ "motion": {
+  "preset": "commerce",
+  "overrides": {}
+ },
+ "production": {
+  "device": "phone2 (silver metal), the owner's 585 px live admin-panel captures upscaled onto the glass",
+  "lighting": "warm laminate counter, sun through an invisible shop window (framed patch), sky fill, bounce, receipt roll, sweets jar (tools/showcase/blender/cornershopset.py)",
+  "scripts": [
+   "tools/showcase/blender/cornershopset.py",
+   "tools/showcase/deknoirewards/rui.py",
+   "tools/showcase/deknoirewards/ui_r.py",
+   "tools/showcase/deknoirewards/anim_r.py",
+   "tools/showcase/deknoirewards/prologue_r.py",
+   "tools/showcase/deknoirewards/rcomp.py",
+   "tools/showcase/deknoirewards/compose_r.py",
+   "tools/showcase/deknoirewards/type_r.json"
+  ],
+  "docs": "docs/showcase/dek-noi-rewards/README.md"
+ },
+ "figma": {
+  "file": null,
+  "status": "no Figma file found; uses the owner's captures of the live admin panel in assets/dek-noi-rewards/"
+ },
+ "back": {
+  "href": "index.html#work",
+  "label": "Back to the field"
+ },
+ "styles": [
+  "assets/showcase/dek-noi-rewards/rw.css?v=1"
+ ],
+ "scripts": [
+  "assets/showcase/dek-noi-rewards/rw.js?v=1"
+ ],
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": "assets/showcase/dek-noi-rewards/media/dnr-film01-poster.jpg?v=1",
+   "sources": [
+    {
+     "src": "assets/showcase/dek-noi-rewards/media/dnr-film01.webm?v=1",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/dek-noi-rewards/media/dnr-film01.mp4?v=1",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "DEK NOI Rewards film 01: a card terminal printing a receipt and the Bill Review screen on a phone in someone's hand open the film; on a shop counter in a patch of midday sun the Dashboard's four counts peel up off a silver phone, Review is pressed on a bill and its receipt photo peels up, then the amount and points peel up and Approve is pressed; it ends on the DEK NOI logo and the Dek Noi girl.",
+   "caption": "Turn receipts into points · Film 01",
+   "credits": []
+  },
+  {
+   "id": "journey",
+   "type": "custom",
+   "html": "./slide02.html",
+   "_note": "phone plate with live screens (rw.js)"
+  },
+  {
+   "id": "film02",
+   "type": "video",
+   "poster": "assets/showcase/dek-noi-rewards/media/dnr-film02-poster.jpg?v=1",
+   "sources": [
+    {
+     "src": "assets/showcase/dek-noi-rewards/media/dnr-film02.webm?v=1",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/dek-noi-rewards/media/dnr-film02.mp4?v=1",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "DEK NOI Rewards film 02: a bottle of water taken from an ice cooler, wrapped sweets scooped into a bag, jelly sweets and hands full of sweets open the film; on the sunny counter two members peel up off the Customers screen and Add Points opens, the Bottled Water and Sweet Treat rewards peel up and the New Reward form opens, then Redemptions scrolls to the rejected redemptions and their reasons; it ends on the DEK NOI logo and the Dek Noi girl.",
+   "caption": "A catalogue the shop can afford · Film 02",
+   "credits": []
+  },
+  {
+   "id": "details",
+   "type": "custom",
+   "html": "./slide04.html",
+   "_note": "tab bar, menu, review, add points and new reward through the captures' own controls"
+  },
+  {
+   "id": "role",
+   "type": "custom",
+   "html": "./slide05.html",
+   "_note": "verified role copy from dek-noi-rewards-case-study.html"
+  },
+  {
+   "id": "counts-still",
+   "type": "image",
+   "src": "assets/showcase/dek-noi-rewards/media/still-counts.webp",
+   "alt": "The Dashboard's four counts peeling up off a silver phone lying in a patch of midday sun on a shop counter",
+   "caption": "See the programme at a glance · Style frame"
+  },
+  {
+   "id": "receipt-still",
+   "type": "image",
+   "src": "assets/showcase/dek-noi-rewards/media/still-receipt.webp",
+   "alt": "The receipt photo from a bill peeling up off an upright silver phone on a sunlit shop counter",
+   "caption": "Turn receipts into points · Style frame"
+  },
+  {
+   "id": "rewards-still",
+   "type": "image",
+   "src": "assets/showcase/dek-noi-rewards/media/still-rewards.webp",
+   "alt": "The Bottled Water and Sweet Treat rewards peeling up off a silver phone on a sunlit counter",
+   "caption": "A catalogue the shop can afford · Style frame"
+  }
+ ],
+ "next": {
+  "href": "volindo-case-study.html",
+  "title": "Volindo"
+ },
+ "licenses": [
+  {
+   "id": "pexels-5240825",
+   "asset": "Hands with a card terminal printing a receipt (film 01 opening)",
+   "creator": "Kaboompics",
+   "source": "https://www.pexels.com/video/person-holding-a-payment-terminal-5240825/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-6177770",
+   "asset": "A hand holding a phone, Bill Review tracked onto its screen (film 01 opening)",
+   "creator": "Cup of Couple",
+   "source": "https://www.pexels.com/video/person-holding-an-iphone-with-a-blank-screen-6177770/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-8979646",
+   "asset": "A bottle of water from an ice cooler (film 02 opening)",
+   "creator": "PNW Production",
+   "source": "https://www.pexels.com/video/a-person-getting-a-bottled-water-inside-an-ice-cooler-8979646/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-27604363",
+   "asset": "Wrapped sweets scooped into a bag (film 02 opening)",
+   "creator": "Pamela Monterde",
+   "source": "https://www.pexels.com/video/vendor-27604363/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-8670648",
+   "asset": "Jelly sweets on white (film 02 opening)",
+   "creator": "Mikhail Nilov",
+   "source": "https://www.pexels.com/video/a-person-picking-a-jelly-candy-on-a-surface-8670648/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-8670786",
+   "asset": "Hands holding sweets (film 02 opening)",
+   "creator": "Mikhail Nilov",
+   "source": "https://www.pexels.com/video/people-holding-candies-8670786/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  }
+ ]
+}
