@@ -67,6 +67,22 @@ for stills, PLATE=1 for the page plate) · `prologue_d.py <1|2> <footage> assets
 `PRE=$O/pre<n> [SCALE=2] compose_d.py <1|2> <frames> $O/type <out.mp4>` · type via `common/type_layers.mjs type_d.json`.
 For finals build the screens at full size (`ui_d.py ... 1179`) into a new folder.
 
+## Final render (2026-12-26)
+- 12 risky frames tested first at final settings (overhead Overview, card stack, Inventory cut, Categories, Warehouse
+  tiles, Ordering steps, Order press, both end shots): clean, about 20 s per frame. The shelf light showed as a faint
+  band in the Inventory background; `ShelfTube` and `Tube` are now `visible_camera = False`.
+- Screens rebuilt full size: `ui_d.py assets/dek-noi $O/uiF 1179`.
+- `render_frames.py --script deknoi/anim_d.py --args "<1|2> $O/uiF $O/f<n>F" --range 1-500 --chunk 15 --spf 90
+  --pattern 'd_{:04d}.png' --env FINAL=1 SPP=64 NOMB=1`, chained in `$O/run_finals.sh` under `caffeinate -i`.
+  Both films: 500/500 frames, no GPU faults, no retries, none missing (Film 02: 9059 s).
+- Film 01 opening rebuilt with the corrected crop (`cx .49`) before the composite.
+- Composite: `SCALE=2 PRE=$O/pre<n> compose_d.py <n> $O/f<n>F $O/type <master.mp4>`; checked frame by frame at full
+  size: no title collisions, no lifted card carrying a third-party name, shutter and end cards clean.
+- Masters (1600×1080, 28.6 s each, 142 MB / 136 MB) in `~/Projects/.weblis-prod/masters/dek/`; web mp4 3.9 MB / 3.5 MB,
+  webm 4.1 MB / 3.8 MB (media `?v=2`).
+- Browser tests re-run on the final page: Chrome 1920/1440/1280, WebKit 1440, reduced motion, Chrome and WebKit 390:
+  all pass, no errors, no sideways scroll on phones.
+
 ## Limitations
 - No Figma, wireframes or research. 585 px captures: softer in close-ups.
 - The screens are static captures: scrolling, lifting parts and one button press are the only added motion; no states

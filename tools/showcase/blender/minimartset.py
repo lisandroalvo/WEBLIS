@@ -73,10 +73,10 @@ def build_set(tube=16., red=12., fill=2.5):
     bv = c.modifiers.new('bev', 'BEVEL'); bv.width = .004; bv.segments = 4; c.data.materials.append(laminate())
     shelves()
     # the fluorescent tube: a long, thin, cool area light over the counter, plus the tube itself seen in the glass
-    t = area('Tube', (.05, .10, .62), (.05, .10, 0), 1.3, tube, (.86, .93, 1.0), size_y=.035); t.visible_glossy = False
+    t = area('Tube', (.05, .10, .62), (.05, .10, 0), 1.3, tube, (.86, .93, 1.0), size_y=.035); t.visible_glossy = False; t.visible_camera = False
     card_light('TubeCard', (.05, .02, .55), (0, 0, 0), 1.2, .05, .7, (.90, .96, 1.0))   # the tube's stripe in the glass, soft enough to read the screen through
     # a second tube over the shelves (lights the packs, reads as a bokeh line high in frame)
-    sh = area('ShelfTube', (0, .95, 1.55), (0, 1.25, .7), 2.4, 160, (.85, .93, 1.0), size_y=.05); sh.visible_glossy = False
+    sh = area('ShelfTube', (0, .95, 1.55), (0, 1.25, .7), 2.4, 160, (.85, .93, 1.0), size_y=.05); sh.visible_glossy = False; sh.visible_camera = False
     # red glow from behind-right: the dashboard's red, grazing the phone edges and the cartons
     r = area('RedRim', (.85, .95, .16), (0, .05, .03), .35, red, (1.0, .10, .06)); r.visible_glossy = True   # small and low behind: a rim on the edges, not a pool on the counter
     area('Fill', (-.6, -.8, .35), (0, 0, .02), 1.0, fill, (1.0, .86, .72)).visible_glossy = False

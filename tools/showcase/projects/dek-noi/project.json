@@ -64,23 +64,23 @@
   "label": "Back to the field"
  },
  "styles": [
-  "assets/showcase/dek-noi/dn.css?v=1"
+  "assets/showcase/dek-noi/dn.css?v=2"
  ],
  "scripts": [
-  "assets/showcase/dek-noi/dn.js?v=1"
+  "assets/showcase/dek-noi/dn.js?v=2"
  ],
  "slides": [
   {
    "id": "film",
    "type": "video",
-   "poster": "assets/showcase/dek-noi/media/dek-film01-poster.jpg?v=1",
+   "poster": "assets/showcase/dek-noi/media/dek-film01-poster.jpg?v=2",
    "sources": [
     {
-     "src": "assets/showcase/dek-noi/media/dek-film01.webm?v=1",
+     "src": "assets/showcase/dek-noi/media/dek-film01.webm?v=2",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/dek-noi/media/dek-film01.mp4?v=1",
+     "src": "assets/showcase/dek-noi/media/dek-film01.mp4?v=2",
      "type": "video/mp4"
     }
    ],
@@ -97,14 +97,14 @@
   {
    "id": "film02",
    "type": "video",
-   "poster": "assets/showcase/dek-noi/media/dek-film02-poster.jpg?v=1",
+   "poster": "assets/showcase/dek-noi/media/dek-film02-poster.jpg?v=2",
    "sources": [
     {
-     "src": "assets/showcase/dek-noi/media/dek-film02.webm?v=1",
+     "src": "assets/showcase/dek-noi/media/dek-film02.webm?v=2",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/dek-noi/media/dek-film02.mp4?v=1",
+     "src": "assets/showcase/dek-noi/media/dek-film02.mp4?v=2",
      "type": "video/mp4"
     }
    ],
