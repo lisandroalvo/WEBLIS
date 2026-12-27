@@ -32,6 +32,8 @@ Timing on this Mac: animatic ≈ 4 min for 22 s; Cycles final ≈ 7–15 s a fra
   scale 0; render those frame ranges with `NOMB=1` (`render_frames.py --nomb`). Found on Travelers Video 04.
 - 16 GB RAM: one Blender render at a time; persistent data on; avoid browser test runs during long renders when
   timing matters (they share the GPU).
+- Sleep: the Mac sleeps overnight and a render then crawls (one frame took 30 min on Kitchen Tune-Up). Start
+  finals with `caffeinate -i -m -s -w <run_finals pid>` on mains power; it ends with the render.
 - Disk: keep ≥ 5 GB free (driver stops below `--min-free-gb`). A 1600×1080 RGBA frame ≈ 3–4 MB.
 
 ## Example

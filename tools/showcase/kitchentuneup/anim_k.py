@@ -79,6 +79,11 @@ def vis(o, a, b):
 
 # ---------- set and devices ----------
 build_set()
+if FINAL:                                 # Cycles carries far more of the pendant light into the quartz than Eevee: match the approved previews
+    for o in bpy.data.objects:
+        if o.type != 'LIGHT': continue
+        if o.data.type == 'SPOT': o.data.energy *= float(os.environ.get('SPOTK', '.25'))
+        elif o.name.startswith('Window'): o.data.energy *= float(os.environ.get('WINK', '.8'))
 SEQ = lambda d: os.path.join(UI, 'f%d' % FILM, d, 's_0001.png')
 lap = build_laptop('Laptop', screen=SEQ('laptop'), sequence=(1, N), metal=(.74, .74, .75, 1), rough=.3)
 lap.location = (-.24, .10, 0); lap.rotation_euler = (0, 0, R(12))

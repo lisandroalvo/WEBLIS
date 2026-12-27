@@ -80,3 +80,13 @@ node common/type_layers.mjs type_k.json <type_dir>                 # film type
 PRE=<opening> compose_k.py <1|2> <render_dir> <type_dir> <out>     # SCALE=2 for the final
 ```
 Render dirs: `~/Projects/.weblis-prod/renders/ktu/`.
+
+## Finals (2026-12-27)
+Approved "Approve, render both". `~/Projects/.weblis-prod/renders/ktu/run_finals.sh`: `render_frames.py` with
+`FINAL=1 SPP=64 NOMB=1 DEVICES=GPU`, 15-frame chunks, 1600×1080, about 17 s a frame on the M2 Pro (Film 01 8889 s).
+Film 02 took 42855 s because the Mac slept overnight; frames are unaffected. Keep the Mac awake for long renders
+(`caffeinate -i -m -s -w <pid>`, on mains power). No watchdog kills or retries. In Cycles the pendant spots are ×0.25
+and the window ×0.8 (`SPOTK`, `WINK`) so the quartz matches the approved Eevee look. Composited with
+`SCALE=2 PRE=<O>/pre<n> compose_k.py`; masters in `~/Projects/.weblis-prod/masters/ktu/` (96 and 97 MB, 28.6 s each).
+Web: Film 01 mp4 3.7 MB / webm 3.4 MB, poster frame 295; Film 02 mp4 3.3 MB / webm 2.9 MB, poster frame 285.
+No motion blur (Metal motion-blur crash, as before).
