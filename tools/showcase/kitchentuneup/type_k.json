@@ -1,0 +1,215 @@
+{
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Figtree:wght@500..800&display=swap",
+ "family": "Figtree",
+ "_doc": "Kitchen Tune-Up film type at 1600x1080, Figtree (OFL), a geometric sans close in spirit to the Avenir-style type of the owner's designs. Every line is the owner's own copy: the case study's title, stage names and headlines (kitchen-tune-up-case-study.html via assets/recovered/case-study.js), and the portfolio list's 'Responsive website', 'UX/UI · Development' and 'From renovation inspiration to the first conversation.'. The wordmark on the end cards is keyed from the owner's desktop design.",
+ "lines": [
+  {
+   "id": "p1",
+   "text": "From kitchen inspiration.",
+   "size": 64,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "p2",
+   "text": "To the first conversation.",
+   "size": 64,
+   "weight": 700,
+   "color": "#7B6F68",
+   "tracking": -0.012
+  },
+  {
+   "id": "a0",
+   "text": "01 / DISCOVERY",
+   "size": 19,
+   "weight": 700,
+   "color": "#C8711F",
+   "tracking": 0.2
+  },
+  {
+   "id": "a1",
+   "text": "Make the next step",
+   "size": 54,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "a2",
+   "text": "easy to find.",
+   "size": 54,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "b0",
+   "text": "02 / INSPIRATION",
+   "size": 19,
+   "weight": 700,
+   "color": "#C8711F",
+   "tracking": 0.2
+  },
+  {
+   "id": "b1",
+   "text": "Show what a transformation",
+   "size": 52,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "b2",
+   "text": "can look like.",
+   "size": 52,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "c0",
+   "text": "03 / TRUST",
+   "size": 19,
+   "weight": 700,
+   "color": "#C8711F",
+   "tracking": 0.2
+  },
+  {
+   "id": "c1",
+   "text": "Bring homeowner voices",
+   "size": 52,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "c2",
+   "text": "into the journey.",
+   "size": 52,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "e1",
+   "text": "Responsive website",
+   "size": 36,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "e2",
+   "text": "UX/UI · Development",
+   "size": 30,
+   "weight": 600,
+   "color": "#7B6F68",
+   "tracking": -0.012
+  },
+  {
+   "id": "q1",
+   "text": "A visible process helps",
+   "size": 60,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "q2",
+   "text": "set expectations.",
+   "size": 60,
+   "weight": 700,
+   "color": "#7B6F68",
+   "tracking": -0.012
+  },
+  {
+   "id": "f0",
+   "text": "04 / PROCESS",
+   "size": 19,
+   "weight": 700,
+   "color": "#C8711F",
+   "tracking": 0.2
+  },
+  {
+   "id": "f1",
+   "text": "Explain what happens",
+   "size": 54,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "f2",
+   "text": "after the first call.",
+   "size": 54,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "g0",
+   "text": "05 / ENQUIRY",
+   "size": 19,
+   "weight": 700,
+   "color": "#C8711F",
+   "tracking": 0.2
+  },
+  {
+   "id": "g1",
+   "text": "Turn interest into",
+   "size": 54,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "g2",
+   "text": "a clear next action.",
+   "size": 54,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "h0",
+   "text": "RESPONSIVE WEBSITE",
+   "size": 19,
+   "weight": 700,
+   "color": "#C8711F",
+   "tracking": 0.2
+  },
+  {
+   "id": "h1",
+   "text": "Responsive layouts keep the form readable",
+   "size": 44,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "h2",
+   "text": "and the action easy to locate.",
+   "size": 44,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "k1",
+   "text": "From renovation inspiration",
+   "size": 36,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  },
+  {
+   "id": "k2",
+   "text": "to the first conversation.",
+   "size": 36,
+   "weight": 700,
+   "color": "#2B2522",
+   "tracking": -0.012
+  }
+ ]
+}

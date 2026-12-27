@@ -1,0 +1,206 @@
+{
+ "_doc": "Kitchen Tune-Up gallery (prototype for approval). Build: python tools/showcase/common/build_gallery.py tools/showcase/projects/kitchen-tune-up/project.json",
+ "id": "kitchen-tune-up",
+ "title": "Kitchen Tune-Up",
+ "page": "kitchen-tune-up-v1.html",
+ "noindex": true,
+ "counter": "Case study · Kitchen Tune-Up · Preview for approval",
+ "description": "From kitchen inspiration. To the first conversation. A responsive website journey that brings renovation ideas, homeowner confidence, and a clear enquiry path together.",
+ "meta": [
+  [
+   "Role",
+   "UX/UI Designer & Developer"
+  ],
+  [
+   "Product",
+   "Responsive website"
+  ],
+  [
+   "Focus",
+   "Home renovation · Lead enquiry"
+  ]
+ ],
+ "year": null,
+ "logo": null,
+ "brand": {
+  "palette": {
+   "ink": "#2B2522",
+   "orange": "#F7922A",
+   "orange_design": "#E9973E",
+   "grey": "#8A827A",
+   "cream": "#FFFDFA",
+   "white": "#FFFFFF"
+  },
+  "fonts": [
+   "Figtree 500-800 (OFL), close in spirit to the designs' geometric sans"
+  ],
+  "identity": "Under the pendants: a white quartz kitchen island lit by three warm dome pendants, a cool window from the left, warm-grey shaker cabinets out of focus behind, door samples, a brass pull and countertop chips. One responsive page on three devices: a laptop (the 1440 design), a tablet on an oak stand (768) and a phone on a small stand (430). Parts of the page 'swing' open out of the glass like cabinet doors on their hinges, with a small springy overshoot. The signature transition is a pair of warm-grey shaker doors with brass pulls that swing shut over a shot and open on the next. The owner's 'kitchen tune·up' wordmark, keyed from the desktop design, signs off each film."
+ },
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap",
+ "assetRoot": "assets/showcase/kitchen-tune-up/",
+ "motion": {
+  "preset": "commerce",
+  "overrides": {}
+ },
+ "production": {
+  "device": "laptop.py (1440 design), tablet.py on an oak stand (768 design, 2x), phone2 on a stand (430 design, 1x)",
+  "lighting": "white quartz island, three warm pendants, cool window, shaker cabinets behind (tools/showcase/blender/islandset.py)",
+  "scripts": [
+   "tools/showcase/blender/islandset.py",
+   "tools/showcase/blender/tablet.py",
+   "tools/showcase/kitchentuneup/ui_k.py",
+   "tools/showcase/kitchentuneup/anim_k.py",
+   "tools/showcase/kitchentuneup/prologue_k.py",
+   "tools/showcase/kitchentuneup/kcomp.py",
+   "tools/showcase/kitchentuneup/compose_k.py",
+   "tools/showcase/kitchentuneup/type_k.json"
+  ],
+  "docs": "docs/showcase/kitchen-tune-up/README.md"
+ },
+ "figma": {
+  "file": null,
+  "status": "no Figma file found; the desktop page is the owner's vector PDF export (~/Downloads/icon/Quick Benefits Section/Large Desktop - 1440PX.pdf), the tablet and phone pages are the owner's PNG exports in assets/recovered/"
+ },
+ "back": {
+  "href": "index.html#work",
+  "label": "Back to the field"
+ },
+ "styles": [
+  "assets/showcase/kitchen-tune-up/kt.css?v=2"
+ ],
+ "scripts": [
+  "assets/showcase/kitchen-tune-up/kt.js?v=5"
+ ],
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": "assets/showcase/kitchen-tune-up/media/ktu-film01-poster.jpg?v=1",
+   "sources": [
+    {
+     "src": "assets/showcase/kitchen-tune-up/media/ktu-film01.webm?v=1",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/kitchen-tune-up/media/ktu-film01.mp4?v=1",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Kitchen Tune-Up film 01: a couple talking over their kitchen cabinets and a designer choosing door samples open the film; on a white quartz island under warm pendants the hero photo swings open on a laptop like a cabinet door and the estimate button comes forward and is pressed, the four gallery photos swing open on a tablet, then a homeowner review swings out on a phone; it ends on the kitchen tune·up wordmark.",
+   "caption": "Make the next step easy to find · Film 01",
+   "credits": []
+  },
+  {
+   "id": "journey",
+   "type": "custom",
+   "html": "./slide02.html",
+   "_note": "three-device plate with the three designs (kt.js)"
+  },
+  {
+   "id": "film02",
+   "type": "video",
+   "poster": "assets/showcase/kitchen-tune-up/media/ktu-film02-poster.jpg?v=1",
+   "sources": [
+    {
+     "src": "assets/showcase/kitchen-tune-up/media/ktu-film02.webm?v=1",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/kitchen-tune-up/media/ktu-film02.mp4?v=1",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Kitchen Tune-Up film 02: a cabinet door being sanded, a hinge screwed on, a kitchen drawer opened and a bright kitchen open the film; on the quartz island the four process steps swing out of the tablet one after another, the phone scrolls to the enquiry form, the form swings out and the estimate button is pressed, then the camera tracks across all three devices at the enquiry section; it ends on the kitchen tune·up wordmark.",
+   "caption": "Turn interest into a clear next action · Film 02",
+   "credits": []
+  },
+  {
+   "id": "widths",
+   "type": "custom",
+   "html": "./slide04.html",
+   "_note": "the full page at 1440, 768 and 430, keeping the place by section"
+  },
+  {
+   "id": "role",
+   "type": "custom",
+   "html": "./slide05.html",
+   "_note": "verified role copy from the case study"
+  },
+  {
+   "id": "hero-still",
+   "type": "image",
+   "src": "assets/showcase/kitchen-tune-up/media/still-hero.webp",
+   "alt": "The hero photo swinging open out of a laptop screen like a cabinet door, on a white quartz island under warm pendant lights",
+   "caption": "Make the next step easy to find · Style frame"
+  },
+  {
+   "id": "gallery-still",
+   "type": "image",
+   "src": "assets/showcase/kitchen-tune-up/media/still-gallery.webp",
+   "alt": "Four gallery photos swinging open out of a tablet on an oak stand like a row of cabinet doors",
+   "caption": "Show what a transformation can look like · Style frame"
+  },
+  {
+   "id": "process-still",
+   "type": "image",
+   "src": "assets/showcase/kitchen-tune-up/media/still-process.webp",
+   "alt": "The four process steps swinging out of a tablet screen on a quartz island",
+   "caption": "Explain what happens after the first call · Style frame"
+  }
+ ],
+ "next": {
+  "href": "captain-case-study.html",
+  "title": "Captain"
+ },
+ "licenses": [
+  {
+   "id": "pexels-4824593",
+   "asset": "A couple talking over their kitchen cabinets (film 01 opening)",
+   "creator": "Gustavo Fring",
+   "source": "https://www.pexels.com/video/a-couple-checking-out-kitchen-cabinet-designs-4824593/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-41120481",
+   "asset": "A designer choosing between door samples (film 01 opening)",
+   "creator": "Erik Mclean",
+   "source": "https://www.pexels.com/video/designer-selecting-materials-in-modern-studio-41120481/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-41120483",
+   "asset": "Material samples laid out on a table (film 01 opening)",
+   "creator": "Erik Mclean",
+   "source": "https://www.pexels.com/video/interior-designer-choosing-material-samples-41120483/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-41120463",
+   "asset": "A woodworker sanding a cabinet door (film 02 opening)",
+   "creator": "Erik Mclean",
+   "source": "https://www.pexels.com/video/woodworker-sanding-wooden-cabinet-door-41120463/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-7314250",
+   "asset": "A hinge screwed onto a door (film 02 opening)",
+   "creator": "Tima Miroshnichenko",
+   "source": "https://www.pexels.com/video/person-installing-a-door-hinge-7314250/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-41120467",
+   "asset": "A hand opening a kitchen drawer (film 02 opening)",
+   "creator": "Erik Mclean",
+   "source": "https://www.pexels.com/video/man-opening-kitchen-drawer-smoothly-in-modern-home-41120467/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-19227875",
+   "asset": "A bright white kitchen with an island (film 02 opening)",
+   "creator": "Curtis Adams",
+   "source": "https://www.pexels.com/video/a-kitchen-with-white-cabinets-and-a-center-island-19227875/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  }
+ ]
+}

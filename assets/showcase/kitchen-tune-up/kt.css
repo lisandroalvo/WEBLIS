@@ -1,0 +1,86 @@
+/* page theme over the shared gallery engine: under the pendants. Warm white quartz, the brand's orange and warm grey,
+   soft pendant light; display and text type Figtree (OFL), close in spirit to the designs' geometric sans. */
+html:has(body[data-project="kitchen-tune-up"]){background:radial-gradient(120% 100% at 50% 0%,#fffaf3 0,#f4efe8 55%,#ebe4da 100%) fixed #f4efe8;color-scheme:light}
+body[data-project="kitchen-tune-up"]{--page:#f4efe8;--ink:#2b2522;--mute:#7b6f68;--line:#2b252222;font-family:Figtree,Arial,sans-serif;background:transparent;color:#2b2522}
+body[data-project="kitchen-tune-up"] .sc-back i{border-color:#2b252233}
+body[data-project="kitchen-tune-up"] .sc-back:hover i{background:#e9973e14;border-color:#e9973e}
+body[data-project="kitchen-tune-up"] .sc-intro h1{font:700 clamp(40px,5vw,86px)/1 Figtree,Arial,sans-serif;letter-spacing:-.03em;color:#2b2522}
+body[data-project="kitchen-tune-up"] .sc-intro p{color:#62574f}
+body[data-project="kitchen-tune-up"] .sc-scene .sc-frame{background:#ece5db;box-shadow:0 34px 90px -40px #4a321a66}
+body[data-project="kitchen-tune-up"] .sc-scene figcaption{color:#62574f}
+body[data-project="kitchen-tune-up"] .sc-scene figcaption b{color:#c8711f}
+body[data-project="kitchen-tune-up"] .sc-count{color:#2b2522}
+body[data-project="kitchen-tune-up"] .sc-replay{background:#fffaf3d8;color:#2b2522;border-color:#2b252222}
+body[data-project="kitchen-tune-up"] .sc-next a{color:var(--ink)}
+
+.kt-eyebrow { font: 700 12px/1 Figtree, system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #8a7e76; margin: 0 0 18px; }
+.kt-eyebrow span { color: #c8711f; }
+.kt-lede { font: 400 16px/1.6 Figtree, system-ui, sans-serif; color: #62574f; max-width: 34em; margin: 0 0 26px; }
+.kj h2, .kw h2, .kr h2 { font: 700 clamp(28px, 3vw, 48px)/1.06 Figtree, system-ui, sans-serif; letter-spacing: -.025em; color: #2b2522; margin: 0 0 18px; }
+
+/* 02 one page, three screens */
+.kj { display: grid; grid-template-columns: minmax(290px, 360px) auto; gap: clamp(20px, 2.6vw, 48px); align-items: center; padding: 0 0 0 5vw; background: radial-gradient(90% 90% at 70% 35%, #fff6e8, #f4efe8 72%); min-height: 100%; box-sizing: border-box; }
+.kj-tabs { display: flex; flex-direction: column; gap: 2px; margin: 0 0 22px; border-top: 1px solid #2b25222a; }
+.kj-tab { all: unset; cursor: pointer; display: flex; gap: 16px; align-items: baseline; padding: 11px 4px; border-bottom: 1px solid #2b25222a; font: 600 17px/1.2 Figtree, system-ui, sans-serif; color: #8a7e76; transition: color .25s, padding .45s cubic-bezier(.34, 1.56, .64, 1); }
+.kj-tab b { font: 700 11px/1 Figtree, system-ui, sans-serif; letter-spacing: .14em; color: #aa9e95; }
+.kj-tab[aria-selected="true"] { color: #2b2522; padding-left: 14px; box-shadow: inset 3px 0 0 #e9973e; }
+.kj-tab[aria-selected="true"] b { color: #c8711f; }
+.kj-tab:focus-visible { outline: 2px solid #c8711f; outline-offset: 2px; }
+.kj-h { font: 700 20px/1.3 Figtree, system-ui, sans-serif; color: #2b2522; margin: 0 0 8px; }
+.kj-desc { font: 400 15px/1.6 Figtree, system-ui, sans-serif; color: #62574f; margin: 0; max-width: 32em; min-height: 8em; }
+.kj-stagewrap { width: min(calc(95vw - 440px), calc(88vh * 1600 / 900));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 94%, transparent), linear-gradient(transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 94%, transparent), linear-gradient(transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect; }
+.kj-stage { position: relative; width: 100%; aspect-ratio: 1600 / 900; }
+.kj-plate { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.kj-screen { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; z-index: 1; background: #f7922a; }
+.kj-laptop { background: #eceef1; }
+.kj-tablet { border-radius: 18px; background: #fff; }
+.kj-phone { border-radius: 62px; }
+.kj-screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, #ffffff1c, transparent 40%), linear-gradient(#0000 70%, #0000000c); pointer-events: none; z-index: 3; }
+.kj-bar { position: absolute; left: 0; right: 0; top: 0; height: 31px; background: #eceef1; border-bottom: 1px solid #dcdfe3; z-index: 2; }
+.kj-bar::before { content: ''; position: absolute; left: 30%; right: 30%; top: 6px; bottom: 6px; border-radius: 9px; background: #fff; }
+.kj-page { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.kj-page img { display: block; width: 100%; height: auto; transform: translateY(0); transition: transform 1.1s cubic-bezier(.65, 0, .25, 1); will-change: transform; }
+.kj-island { position: absolute; left: 34%; top: 2.8%; width: 32%; height: 4%; border-radius: 99px; background: #000; z-index: 2; }
+
+/* 04 try every width */
+.kw { display: grid; grid-template-columns: minmax(270px, 30vw) auto; gap: 4vw; align-items: center; padding: 6vh 5vw; background: linear-gradient(160deg, #fff8ee, #efe7dc); min-height: 100%; box-sizing: border-box; }
+.kw-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: #2b25220d; margin: 0 0 16px; }
+.kw-opt { all: unset; cursor: pointer; padding: 10px 16px; border-radius: 999px; font: 600 14px/1 Figtree, system-ui, sans-serif; color: #62574f; display: flex; gap: 6px; align-items: baseline; transition: background .3s, color .3s; }
+.kw-opt small { font-size: 11px; color: #aa9e95; }
+.kw-opt[aria-checked="true"] { background: #f7922a; color: #fff; box-shadow: 0 6px 16px -8px #c8711f; }
+.kw-opt[aria-checked="true"] small { color: #ffe3c4; }
+.kw-opt:focus-visible { outline: 2px solid #c8711f; outline-offset: 2px; }
+.kw-status { min-height: 3.4em; font: 400 14px/1.6 Figtree, system-ui, sans-serif; color: #62574f; margin: 0; max-width: 30em; }
+.kw-status b { color: #2b2522; font-weight: 600; }
+.kw-frame { justify-self: center; position: relative; height: min(76vh, 760px); width: min(calc(95vw - 30vw - 160px), calc(min(76vh, 760px) * 1.6)); border-radius: 14px; background: #fff; overflow: hidden;
+  box-shadow: 0 0 0 1px #2b252214, 0 60px 90px -40px #4a321a77, 0 14px 30px -16px #4a321a55; transition: width .45s cubic-bezier(.65, 0, .25, 1), border-radius .45s; }
+.kw-frame[data-w="tablet"] { width: calc(min(76vh, 760px) * .75); border-radius: 22px; }
+.kw-frame[data-w="phone"] { width: calc(min(76vh, 760px) * .46); border-radius: 34px; }
+.kw-chrome { height: 30px; background: #eceef1; border-bottom: 1px solid #dcdfe3; display: flex; align-items: center; gap: 6px; padding: 0 12px; }
+.kw-chrome i { width: 9px; height: 9px; border-radius: 50%; background: #c4c7cc; }
+.kw-chrome span { flex: 1; height: 16px; margin: 0 18%; border-radius: 8px; background: #fff; }
+.kw-scroll { position: absolute; left: 0; right: 0; top: 31px; bottom: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; }
+.kw-scroll:focus-visible { outline: 2px solid #c8711f; outline-offset: -2px; }
+.kw-img { display: block; width: 100%; height: auto; }
+
+/* 05 role */
+.kr { display: flex; align-items: center; padding: 8vh 8vw; background: linear-gradient(120deg, #f7922a, #e9973e 45%, #c8711f); min-height: 100%; box-sizing: border-box; }
+.kr h2 { color: #fff; max-width: 15em; }
+.kr .kt-lede { color: #fff3e4; font-size: 18px; max-width: 38em; }
+.kr .kt-eyebrow { color: #ffe3c4; } .kr .kt-eyebrow span { color: #fff; }
+.kr-tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 8px; }
+.kr-tags li { font: 600 13px/1 Figtree, system-ui, sans-serif; color: #fff; padding: 9px 14px; border-radius: 999px; background: #ffffff26; border: 1px solid #ffffff4d; }
+.kr-note { font: 400 12.5px/1.6 Figtree, system-ui, sans-serif; color: #ffe9d2; max-width: 46em; margin-top: 26px; }
+
+@media (prefers-reduced-motion: reduce) { .kj-tab, .kj-page img, .kw-frame, .kw-opt { transition: none; } }
+@media (max-width: 899px) {
+  .kj, .kw { grid-template-columns: 1fr; gap: 28px; }
+  .kj { padding: 6vh 5vw; } .kj-stagewrap { width: 100%; margin: 0 auto; }
+  .kw-frame { height: 62vh; width: 90vw; } .kw-frame[data-w="tablet"] { width: min(90vw, calc(62vh * .75)); } .kw-frame[data-w="phone"] { width: min(90vw, calc(62vh * .46)); }
+  .kj, .kw, .kr { overflow-x: clip; }
+  body[data-project="kitchen-tune-up"] .sc-top { background: #f4efe8ec; border-bottom: 1px solid #2b252214; }
+}
