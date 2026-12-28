@@ -8,7 +8,7 @@ site through `assets/recovered/case-study.js`. Device = the `data-plate` the fie
 |---|---|---|---|---|---|---|---|
 | 01 | Gifts for Good (GIFTforward) | gifts-for-good-case-study.html | Gifting platform | desk | new | `assets/gifts-for-good/` (49 Figma screens at 1x, notebook + phone mockups) | Figma file readable through the Figma desktop app at 1x only |
 | 02 | Dek Noi Dashboard | dek-noi-case-study.html | Retail operations | phones | new | `assets/dek-noi/` | not checked |
-| 03 | Riddara (Pinpat Auto Chonburi) | riddara-case-study.html | Electric vehicles | desk | recovered | ~23 recovered images | Owner wants the live site embedded; needs its address or files |
+| 03 | Riddara (Pinpat Auto Chonburi) | riddara-case-study.html | Electric vehicles | desk | recovered | ~23 recovered images + live-site captures + the site's hero film | Live site embedded in the case study (2026-12-27); showcase preview `riddara-v1.html` awaiting approval (2026-12-28) |
 | 04 | Mediary | mediary-case-study.html | Healthcare AI | devices | new | `assets/mediary/` (61 images) | Restricted: some metrics and images were removed at the owner's request and an NDA document must not be opened; the exact list is in Claude's private memory, ask the owner if unsure |
 | 05 | Dek Noi Rewards | dek-noi-rewards-case-study.html | Loyalty programme | phones | new | `assets/dek-noi-rewards/` | not checked |
 | 06 | Volindo | volindo-case-study.html | Travel platform | stack | new | `assets/volindo/` | Site link: trivto.com |

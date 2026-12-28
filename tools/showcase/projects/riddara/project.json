@@ -1,0 +1,216 @@
+{
+ "_doc": "Riddara gallery (prototype for approval). Build: python tools/showcase/common/build_gallery.py tools/showcase/projects/riddara/project.json",
+ "id": "riddara",
+ "title": "Riddara",
+ "page": "riddara-v1.html",
+ "noindex": true,
+ "counter": "Case study · Riddara",
+ "description": "An electric pickup. In every colour. A Thai-language website for Pinpat Auto Chonburi, the dealership presenting the Riddara RD6 electric pickup, from first look to enquiry.",
+ "meta": [
+  [
+   "Role",
+   "Website development"
+  ],
+  [
+   "Product",
+   "Dealership website"
+  ],
+  [
+   "Focus",
+   "Electric vehicles · Thai and English"
+  ]
+ ],
+ "year": null,
+ "logo": null,
+ "brand": {
+  "palette": {
+   "ink": "#0C0D0C",
+   "graphite": "#141614",
+   "bone": "#F4F5F2",
+   "sage": "#AEB7AA",
+   "brand_green": "#4A613C",
+   "green_light": "#A5C48E",
+   "rd6_ink": "#171D18"
+  },
+  "fonts": [
+   "Archivo 300-600 (OFL) for headlines and text",
+   "Orbitron 500-600 (OFL), the face the site uses for RD6, for eyebrows"
+  ],
+  "identity": "In every colour: a showroom after hours. A dark honed-concrete plinth on polished concrete, a graphite wall, and the site's own slanted RD6 blade (skewX(-25deg)) as a wall of light whose colour follows the paint chosen on the screen. A fan of seven painted chips and a phone on a stand share the plinth. The owner's live site on a slim display, its opening film playing on the screen. Parts of the page leave the glass on the site's own curve, cubic-bezier(.4,0,.2,1), turned 5 degrees like the pickup leaving the screen. The signature transition is the paint blade: the slanted blade sweeps across the frame in the next paint colour. Neutral grade; the paint is the only colour."
+ },
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600&family=Orbitron:wght@500;600&display=swap",
+ "assetRoot": "assets/showcase/riddara/",
+ "motion": {
+  "preset": "commerce",
+  "overrides": {}
+ },
+ "production": {
+  "device": "display.py (the live site captured at 1440x776 css, 2x, mapped to 2560x1440) and phone2 (the site at 390 css, 3x)",
+  "lighting": "dark showroom: honed-concrete plinth, graphite wall, the slanted wall of light in the paint colour, cool softbox and rim (tools/showcase/blender/showroomset.py)",
+  "scripts": [
+   "tools/showcase/blender/display.py",
+   "tools/showcase/blender/phone2.py",
+   "tools/showcase/blender/showroomset.py",
+   "tools/showcase/riddara/ui_rd.py",
+   "tools/showcase/riddara/anim_rd.py",
+   "tools/showcase/riddara/prologue_rd.py",
+   "tools/showcase/riddara/rcomp.py",
+   "tools/showcase/riddara/compose_rd.py",
+   "tools/showcase/riddara/type_rd.json"
+  ],
+  "docs": "docs/showcase/riddara/README.md"
+ },
+ "figma": {
+  "file": null,
+  "status": "no Figma file; the screens are the live site (ChatGPT-hosted, open to anyone with the link), captured in a browser with the dealership contact details left out"
+ },
+ "back": {
+  "href": "riddara-case-study.html",
+  "label": "Back to the case study"
+ },
+ "styles": [
+  "assets/showcase/riddara/rd.css?v=1"
+ ],
+ "scripts": [
+  "assets/showcase/riddara/rd.js?v=1"
+ ],
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": "assets/showcase/riddara/media/rid-film01-poster.jpg?v=1",
+   "sources": [
+    {
+     "src": "assets/showcase/riddara/media/rid-film01.webm?v=1",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/riddara/media/rid-film01.mp4?v=1",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Riddara film 01: a Thai highway, a pickup on an empty road, a spray gun laying paint and a painter in the booth open the film; in a dark showroom the Riddara site plays its opening film on a slim display and 'ติดต่อเรา' lifts off the glass and is pressed; the RD6 section changes from white to black, blue, green and yellow and the slanted wall of light behind the display changes with it; the three feature cards lift; display and phone end on 'An electric pickup. In every colour.'",
+   "caption": "An electric pickup. In every colour. · Film 01",
+   "credits": []
+  },
+  {
+   "id": "colour",
+   "type": "custom",
+   "html": "./slide02.html",
+   "_note": "the seven paints: a swatch sweeps the slanted blade across the showroom still (rd.js)"
+  },
+  {
+   "id": "film02",
+   "type": "video",
+   "poster": "assets/showcase/riddara/media/rid-film02-poster.jpg?v=1",
+   "sources": [
+    {
+     "src": "assets/showcase/riddara/media/rid-film02.webm?v=1",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/riddara/media/rid-film02.mp4?v=1",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Riddara film 02: a charger, a hand holding the plug, a mechanic and a handshake with car keys open the film; on the display the services section scrolls in and the four service cards lift, the three news cards lift, and the contact form lifts; it ends on 'Pinpat Auto Chonburi. From first look to enquiry.'",
+   "caption": "Explain what comes after the sale. · Film 02",
+   "credits": []
+  },
+  {
+   "id": "page",
+   "type": "custom",
+   "html": "./slide04.html",
+   "_note": "the desktop page on the rendered display, scrollable, with section buttons; it stops above the contact details"
+  },
+  {
+   "id": "role",
+   "type": "custom",
+   "html": "./slide05.html",
+   "_note": "role copy from the case study"
+  },
+  {
+   "id": "cta-still",
+   "type": "image",
+   "src": "assets/showcase/riddara/media/still-cta.webp",
+   "alt": "The Riddara site's opening on a slim display in a dark showroom, the contact button lifted off the glass",
+   "caption": "Open on the vehicle. · Style frame"
+  },
+  {
+   "id": "features-still",
+   "type": "image",
+   "src": "assets/showcase/riddara/media/still-features.webp",
+   "alt": "The three feature cards lifted off the display and turned a few degrees",
+   "caption": "Show it at the showroom. · Style frame"
+  },
+  {
+   "id": "services-still",
+   "type": "image",
+   "src": "assets/showcase/riddara/media/still-services.webp",
+   "alt": "The four service cards lifted off the display",
+   "caption": "Explain what comes after the sale. · Style frame"
+  }
+ ],
+ "next": {
+  "href": "mediary-case-study.html",
+  "title": "Mediary"
+ },
+ "licenses": [
+  {
+   "id": "pexels-5359848",
+   "asset": "A Thai highway with Thai road signs (film 01 opening)",
+   "creator": "Bim Bim",
+   "source": "https://www.pexels.com/video/time-wrap-video-of-a-road-travel-at-thailand-5359848/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-4904748",
+   "asset": "Drone, a pickup on an empty road (film 01 opening)",
+   "creator": "ArtHouse Studio",
+   "source": "https://www.pexels.com/video/drone-footagee-of-a-pickup-on-an-empty-road-4904748/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-8469673",
+   "asset": "A spray gun laying paint on a car part (film 01 opening)",
+   "creator": "Anastasia Shuraeva",
+   "source": "https://www.pexels.com/video/person-painting-a-car-8469673/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-8469678",
+   "asset": "A painter in a spray booth (film 01 opening)",
+   "creator": "Anastasia Shuraeva",
+   "source": "https://www.pexels.com/video/person-painting-a-car-8469678/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-13919859",
+   "asset": "A charger taken out of a car's port (film 02 opening)",
+   "creator": "Daniel Andraski",
+   "source": "https://www.pexels.com/video/taking-out-charger-from-electric-car-13919859/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-9790002",
+   "asset": "A hand holding a charging plug (film 02 opening)",
+   "creator": "Kindel Media",
+   "source": "https://www.pexels.com/video/close-up-footage-of-a-person-holding-an-electric-car-charger-9790002/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-6870348",
+   "asset": "A mechanic checking a spray gun (film 02 opening)",
+   "creator": "Gustavo Fring",
+   "source": "https://www.pexels.com/video/an-auto-mechanic-checking-a-spray-gun-6870348/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-7154208",
+   "asset": "A handshake and car keys in a showroom (film 02 opening)",
+   "creator": "Antoni Shkraba",
+   "source": "https://www.pexels.com/video/a-man-buying-car-7154208/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  }
+ ]
+}

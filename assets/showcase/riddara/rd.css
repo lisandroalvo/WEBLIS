@@ -1,0 +1,79 @@
+/* page theme over the shared gallery engine: in every colour. A dark showroom after hours: graphite and honed
+   concrete, the site's slanted RD6 blade as the one shape, the brand green as the accent; headlines Archivo (OFL),
+   eyebrows Orbitron (OFL), the face the site uses for 'RD6'. */
+html:has(body[data-project="riddara"]){background:radial-gradient(90% 80% at 24% 16%,#262a27 0,#121413 55%,#0a0b0a 100%) fixed #0c0d0c;color-scheme:dark}
+body[data-project="riddara"]{--page:#0c0d0c;--ink:#f4f5f2;--mute:#9aa197;--line:#f4f5f222;font-family:Archivo,Arial,sans-serif;background:transparent;color:#f4f5f2}
+body[data-project="riddara"] .sc-back i{border-color:#f4f5f233}
+body[data-project="riddara"] .sc-back:hover i{background:#4a613c33;border-color:#a5c48e}
+body[data-project="riddara"] .sc-intro h1{font:400 clamp(40px,5.2vw,88px)/1.02 Archivo,Arial,sans-serif;letter-spacing:-.02em;color:#f4f5f2}
+body[data-project="riddara"] .sc-intro p{color:#aeb7aa}
+body[data-project="riddara"] .sc-scene .sc-frame{background:#141614;box-shadow:0 34px 90px -40px #000}
+body[data-project="riddara"] .sc-scene figcaption{color:#9aa197}
+body[data-project="riddara"] .sc-scene figcaption b{color:#a5c48e}
+body[data-project="riddara"] .sc-count{color:#f4f5f2}
+body[data-project="riddara"] .sc-replay{background:#141614d8;color:#f4f5f2;border-color:#f4f5f222}
+body[data-project="riddara"] .sc-next a{color:var(--ink)}
+
+.rd-eyebrow { font: 600 11px/1 Orbitron, system-ui, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: #7f877c; margin: 0 0 18px; }
+.rd-eyebrow span { color: #a5c48e; }
+.rd-lede { font: 400 16px/1.6 Archivo, system-ui, sans-serif; color: #aeb7aa; max-width: 34em; margin: 0 0 26px; }
+.rc h2, .rg h2, .rr h2 { font: 400 clamp(30px, 3.2vw, 52px)/1.06 Archivo, Arial, sans-serif; letter-spacing: -.02em; color: #f4f5f2; margin: 0 0 18px; }
+
+/* 02 colour */
+.rc { display: grid; grid-template-columns: minmax(280px, 360px) auto; gap: clamp(20px, 3vw, 56px); align-items: center; padding: 0 0 0 5vw; min-height: 100%; box-sizing: border-box; background: #0b0c0b; }
+.rc-swatches { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; }
+.rc-sw { all: unset; cursor: pointer; width: 34px; height: 34px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px #ffffff2e, 0 0 0 0 #a5c48e; transition: box-shadow .3s, transform .3s cubic-bezier(.4, 0, .2, 1); }
+.rc-sw:hover { transform: scale(1.1); }
+.rc-sw[aria-checked="true"] { box-shadow: inset 0 0 0 1px #ffffff2e, 0 0 0 3px #0b0c0b, 0 0 0 5px #f4f5f2; }
+.rc-sw:focus-visible, .rg-tab:focus-visible { outline: 2px solid #a5c48e; outline-offset: 4px; }
+.rc-status { min-height: 1.6em; font: 400 14px/1.6 Archivo, system-ui, sans-serif; color: #7f877c; margin: 0; }
+.rc-status b { color: #f4f5f2; font-weight: 600; }
+.rc-stage { position: relative; width: min(calc(95vw - 380px), calc(88vh * 1.6)); aspect-ratio: 1600 / 1000; overflow: hidden; border-radius: 4px 0 0 4px; }
+.rc-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+/* the site's slanted blade (skewX(-25deg)) in the next paint colour sweeps from right to left on the site's curve */
+.rc-blade { position: absolute; top: -2%; bottom: -2%; left: 100%; width: 46%; background: var(--c, #4a613c); transform: skewX(-25deg); transform-origin: 0 100%; pointer-events: none; }
+.rc-blade.go { animation: rc-sweep .9s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes rc-sweep { from { left: 104%; } to { left: -96%; } }
+
+/* 04 walk the page */
+.rg { display: grid; grid-template-columns: minmax(270px, 340px) auto; gap: clamp(20px, 2.6vw, 48px); align-items: center; padding: 0 0 0 5vw; min-height: 100%; box-sizing: border-box; background: #0a0b0a; }
+.rg-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.rg-tab { all: unset; cursor: pointer; padding: 8px 13px; border-radius: 999px; border: 1px solid #f4f5f226; font: 500 13px/1 Archivo, system-ui, sans-serif; color: #aeb7aa; transition: background .3s, color .3s, border-color .3s; }
+.rg-tab:hover { border-color: #f4f5f255; color: #f4f5f2; }
+.rg-tab[aria-current="true"] { background: #4a613c; color: #fff; border-color: #4a613c; }
+.rg-status { min-height: 1.6em; font: 400 14px/1.6 Archivo, system-ui, sans-serif; color: #7f877c; margin: 0 0 18px; }
+.rg-status b { color: #f4f5f2; font-weight: 600; }
+.rg-live a, .rr-site a { font: 600 14px/1 Archivo, system-ui, sans-serif; color: #a5c48e; text-decoration: none; border-bottom: 1px solid #a5c48e66; padding-bottom: 3px; }
+.rg-live a:hover, .rr-site a:hover { color: #c4dfae; border-color: #c4dfae; }
+.rg-stagewrap { width: min(calc(95vw - 400px), calc(90vh * 1600 / 900)); }
+.rg-stage { position: relative; width: 100%; aspect-ratio: 1600 / 900; }
+.rg-plate { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rg-screen { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #171d18; z-index: 1; }
+.rg-screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, #ffffff12, transparent 38%), linear-gradient(90deg, #0000 55%, #00000030); pointer-events: none; z-index: 3; }
+.rg-bar { position: absolute; left: 0; right: 0; top: 0; background: #161817; z-index: 2; }
+.rg-bar::before { content: ''; position: absolute; left: 30%; right: 30%; top: 22%; bottom: 22%; border-radius: 9px; background: #282b29; }
+.rg-scroll { position: absolute; left: 0; right: 0; bottom: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; }
+.rg-scroll::-webkit-scrollbar { display: none; }
+.rg-scroll:focus-visible { outline: 3px solid #a5c48e; outline-offset: -3px; }
+.rg-img { display: block; width: 100%; height: auto; }
+
+/* 05 role */
+.rr { position: relative; display: flex; align-items: center; padding: 8vh 8vw; min-height: 100%; box-sizing: border-box; overflow: hidden; background: #0c0d0c; }
+.rr-copy { position: relative; z-index: 1; }
+.rr h2 { max-width: 13em; }
+.rr .rd-lede { color: #d5dbd1; font-size: 18px; max-width: 36em; }
+.rr-tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 18px; }
+.rr-tags li { font: 500 13px/1 Archivo, system-ui, sans-serif; color: #f4f5f2; padding: 9px 14px; border-radius: 999px; border: 1px solid #f4f5f233; }
+.rr-note { font: 400 12.5px/1.6 Archivo, system-ui, sans-serif; color: #7f877c; max-width: 46em; margin-top: 26px; }
+.rr-blade { position: absolute; top: 0; bottom: 0; right: -14%; width: 44%; background: linear-gradient(90deg, #4a613c, #33452a); transform: skewX(-25deg); opacity: .5; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) { .rc-sw, .rg-tab { transition: none; } .rc-blade.go { animation: none; } }
+@media (max-width: 899px) {
+  .rc, .rg { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 6vh 5vw; }
+  .rc-stage { width: 100%; border-radius: 6px; }
+  .rg-stagewrap { width: 100%; margin: 0 auto; aspect-ratio: 16 / 11; overflow: hidden; border-radius: 10px; }
+  .rg-stage { width: 175%; margin: -16% 0 0 -26%; }   /* crop in on the display so the page is readable on a phone */
+  .rc, .rg, .rr { overflow-x: clip; }
+  .rr-blade { width: 70%; right: -40%; opacity: .3; }
+  body[data-project="riddara"] .sc-top { background: #0c0d0cec; border-bottom: 1px solid #f4f5f214; }
+}
