@@ -1,7 +1,7 @@
 # Master production status (showcase system)
 
 🟢 Completed · 🔵 In progress · 🟡 Pending review · 🟠 Requires assets · 🔴 Blocked · ⚪ Not started
-"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-27 (Captain approved).
+"Approved" only with the owner's explicit words in chat (dated below). Updated 2026-12-27 (11 showcases live).
 
 | Project | Industry | Platform | Figma source | Assets | Creative direction | Storyboard | Motion | Rendering | Interactive | Gallery | QA | Approval | Blockers | Effort left |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -56,3 +56,4 @@ Effort is a rough count of working sessions once source material is available; n
 - 2026-12-27 · Captain previews and page approved ("Approve, render both"): Cycles finals at 1600×1080, SPP 64, GPU only, no motion blur, Mac kept awake.
 - 2026-12-27 · Captain finals rendered (1,000 frames, no faults or retries), composited and encoded; Shop title in Film 02 now fades before the product rows scroll under it; browser tests pass. Awaiting visual approval of the finals.
 - 2026-12-27 · Captain approved ("Approve Captain"); tagged `approved/captain-showcase-v1`. Riddara remains blocked on its site address or files.
+- 2026-12-27 · Published on the owner's request ("All 11 to the live site"): release/immersive-portfolio and preview/immersive-sections at aeba734. Each case study has a "Watch the presentation" button; each presentation links back to its case study; preview labels removed; `.vercelignore` keeps docs/ and tools/ off the site. Riddara still waits for its ChatGPT site to be opened to anyone with the link.
