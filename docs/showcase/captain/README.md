@@ -98,6 +98,9 @@ Change from the previews: Film 02's `s` lines (Commerce) now end at 408, not 420
 Shop rows scroll under it. Web: Film 01 mp4 5.2 MB / webm 5.7 MB, poster frame 300; Film 02 mp4 3.3 MB / webm
 3.5 MB, poster frame 260 (`?v=2`). No motion blur (Metal motion-blur crash, as before).
 
+## Approval
+Approved by the owner on 2026-12-27 ("Approve Captain"); tag `approved/captain-showcase-v1`.
+
 ## Review
 `~/Desktop/Captain showcase review/`: style frames, animatics with timecode sheets, browser tests and walkthroughs,
 sources and licences.
