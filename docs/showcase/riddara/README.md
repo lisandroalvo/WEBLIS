@@ -71,6 +71,14 @@ the new colour); Film 02; "Walk the page" (the desktop page on the display plate
 - Eevee: the camera's near clip must stay at .04 m; at .005 m the screen and its glass z-fight in wide shots and a
   dark slanted band crosses the display.
 
+## Finals (2026-12-28)
+Cycles 1600×1080, SPP 64, GPU, no motion blur (the GPU faults with it on this Mac); `run_finals.sh` and
+`resume_loop.sh` in `renders/rid/` (the loop waits for 7 GB free between attempts; `render_frames.py` stops below 5 GB).
+`stillsF/` holds the Cycles plate (tex 2560×1440, bar 61, same quad as the preview) and colour stills (1600×1000).
+`SCALE=2 PRE=renders/rid/pre<n> compose_rd.py` → `masters/rid/rid_film0<n>_master.mp4` (123 and 104 MB, 28.1 s each).
+- `anim_rd.py corner_r()`: each lifted part's lacquer body takes its corner radius from the part's own transparent
+  corners; with the fixed 10 px radius the pill-shaped button showed a dark square behind it in Cycles.
+
 ## Limitations
 - The site is the owner's live build; if it changes, the films keep the captured state.
 - Thai text is the site's own and is never re-set.

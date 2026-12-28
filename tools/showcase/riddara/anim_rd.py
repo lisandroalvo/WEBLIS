@@ -103,12 +103,23 @@ TW, TH = META['tex']
 def lp(px, py, z=0.): return Vector(((px / TW - .5) * D['sw'], (.5 - py / TH) * D['sh'], D['d'] / 2 + .0002 + z))
 def dpt(u, v, z=0.): return panel.matrix_world @ lp(u * TW, v * TH, z)
 
+def corner_r(path):
+    """Corner radius of a lifted part, read from its own transparent corners, so the lacquer body behind it follows
+    the part's real shape (the pill-shaped button would otherwise show a dark square around it)."""
+    import numpy as np
+    img = bpy.data.images.load(path, check_existing=True); w, h = img.size
+    a = np.empty(w * h * 4, np.float32); img.pixels.foreach_get(a); a = a.reshape(h, w, 4)[:, :, 3]
+    d = 0
+    while d < min(w, h) // 2 and a[d, d] < .5: d += 1
+    return min(max(2., d * 3.414), min(w, h) / 2 * .98)
+
 def lift(k, a, b, out=.026, turn=14., roll=5., settle=22, back=16):
     """A part leaves the glass with the site's curve: out by `out` metres, turned `turn` degrees towards the softbox
     (left) and `roll` degrees in its own plane (the pickup's 5 degrees); holds; returns with the curve reversed."""
     x0, y0, x1, y1 = META['parts'][k]['box']; wm = (x1 - x0) / TW * D['sw']
     M = panel.matrix_world.copy(); q0 = M.to_quaternion()
-    o = tile(k, os.path.join(LY, k + '.png'), wm); o.rotation_mode = 'QUATERNION'
+    o = tile(k, os.path.join(LY, k + '.png'), wm, radius_px=corner_r(os.path.join(LY, k + '.png')))
+    o.rotation_mode = 'QUATERNION'
     out = out + wm / 2 * math.sin(R(turn)) + .002
     c0 = lp((x0 + x1) / 2, (y0 + y1) / 2)
     def put(f, u):

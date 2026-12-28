@@ -2,7 +2,7 @@
 // colour and the still underneath changes behind it; (04) the desktop page mapped onto the display from the films
 // (anim_rd.py PLATE -> plate.json) with a perspective-correct matrix3d; it scrolls on the screen, and a section
 // button scrolls it there.
-const RIDDARA_PLATE = {"size": [1600, 900], "quad": [[262.29, 204.45], [1088.29, 219.07], [1100.56, 662.71], [276.95, 723.68]], "tex": [1280, 720], "bar": 31};   // anim_rd.py PLATE -> plate.json (Eevee preview; replaced by the Cycles plate with the finals)
+const RIDDARA_PLATE = {"size": [1600, 900], "quad": [[262.29, 204.45], [1088.29, 219.07], [1100.56, 662.71], [276.95, 723.68]], "tex": [2560, 1440], "bar": 61};   // anim_rd.py PLATE -> plate.json (Cycles final)
 const NAMES = ['White', 'Black', 'Blue', 'Green', 'Grey', 'Silver', 'Yellow'];
 const SECTIONS = ['Arrival', 'News', 'Colour', 'Features', 'Services', 'Enquiry'];
 const ALT = (n) => `The Riddara RD6 section in ${n.toLowerCase()} on a slim display on a concrete plinth, the slanted wall of light behind it in the same colour`;
