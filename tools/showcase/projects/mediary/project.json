@@ -29,7 +29,7 @@
   "docs": "docs/showcase/mediary/README.md"
  },
  "figma": {"file": null, "status": "no Figma link supplied; sources are the owner's exports in mediary/ and assets/mediary/"},
- "back": {"href": "index.html#work", "label": "Back to the field"},
+ "back": {"href": "mediary-case-study.html", "label": "Back to the case study"},
  "styles": ["assets/showcase/mediary/mediary.css?v=3"],
  "scripts": ["assets/showcase/mediary/mediary.js?v=2"],
  "slides": [

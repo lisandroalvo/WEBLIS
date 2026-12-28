@@ -75,8 +75,8 @@
   "status": "view only; 2x export not practical (screens nested deep in wide rows); uses the existing 3x/2x exports in assets/gifts-for-good/"
  },
  "back": {
-  "href": "index.html#work",
-  "label": "Back to the field"
+  "href": "gifts-for-good-case-study.html",
+  "label": "Back to the case study"
  },
  "styles": [
   "assets/showcase/gifts-for-good/gifts.css?v=4"

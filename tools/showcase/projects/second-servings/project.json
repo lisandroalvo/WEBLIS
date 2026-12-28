@@ -65,8 +65,8 @@
   "status": "no Figma link found; uses the owner's 29 HD exports in assets/second-servings/"
  },
  "back": {
-  "href": "index.html#work",
-  "label": "Back to the field"
+  "href": "second-servings-case-study.html",
+  "label": "Back to the case study"
  },
  "styles": [
   "assets/showcase/second-servings/ss.css?v=3"

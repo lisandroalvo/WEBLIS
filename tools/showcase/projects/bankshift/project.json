@@ -68,8 +68,8 @@
   "status": "no Figma link found; uses the owner's 12 HD exports in assets/bankshift/"
  },
  "back": {
-  "href": "index.html#work",
-  "label": "Back to the field"
+  "href": "bankshift-case-study.html",
+  "label": "Back to the case study"
  },
  "styles": [
   "assets/showcase/bankshift/bank.css?v=3"

@@ -62,8 +62,8 @@
   "status": "no Figma file found; uses the owner's captures of the live admin panel in assets/dek-noi-rewards/"
  },
  "back": {
-  "href": "index.html#work",
-  "label": "Back to the field"
+  "href": "dek-noi-rewards-case-study.html",
+  "label": "Back to the case study"
  },
  "styles": [
   "assets/showcase/dek-noi-rewards/rw.css?v=1"
