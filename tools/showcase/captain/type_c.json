@@ -1,0 +1,32 @@
+{
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300..500&family=Figtree:wght@500..700&display=swap",
+ "family": "Crimson Pro",
+ "_doc": "Captain film type at 1600x1080. Headlines in Crimson Pro (OFL), a light book serif close to the serif of the owner's design; eyebrows in letterspaced Figtree (OFL) in the design's orange #B0601C (sampled from the STEP labels). Every line is the owner's own copy: the case study's title, stage numbers, names and headlines and notes (captain-case-study.html via assets/recovered/case-study.js), the page's own section titles ('How it works', 'What clients are saying', 'FAQ', 'Questions? We're here to help.'), the cover's 'Revolutionizing E-commerce For Men' and 'UX Researcher - UI Designer', and the portfolio list's 'Skincare commerce'. The logo on the end cards is keyed from the owner's cover.",
+ "lines": [
+  {"id": "p1", "text": "A confident brand.", "size": 78, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "p2", "text": "A clearer skincare journey.", "size": 78, "weight": 300, "color": "#B9B3AB", "tracking": -0.005},
+  {"id": "q1", "text": "Give the experience", "size": 78, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "q2", "text": "a clear personality.", "size": 78, "weight": 300, "color": "#B9B3AB", "tracking": -0.005},
+  {"id": "a0", "text": "03 / STRUCTURE", "size": 18, "weight": 600, "color": "#C2702A", "tracking": 0.28, "family": "Figtree"},
+  {"id": "a1", "text": "Make the first", "size": 60, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "a2", "text": "interaction simple.", "size": 60, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "b0", "text": "04 / EXPERIENCE", "size": 18, "weight": 600, "color": "#C2702A", "tracking": 0.28, "family": "Figtree"},
+  {"id": "b1", "text": "Turn skincare into", "size": 60, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "b2", "text": "a guided routine.", "size": 60, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "c0", "text": "HOW IT WORKS", "size": 18, "weight": 600, "color": "#C2702A", "tracking": 0.28, "family": "Figtree"},
+  {"id": "c1", "text": "Each section helps visitors", "size": 52, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "c2", "text": "understand what to do next.", "size": 52, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "r0", "text": "WHAT CLIENTS ARE SAYING", "size": 18, "weight": 600, "color": "#C2702A", "tracking": 0.28, "family": "Figtree"},
+  {"id": "r1", "text": "A journey from discovery", "size": 52, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "r2", "text": "to a routine that feels understandable.", "size": 52, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "f0", "text": "FAQ", "size": 18, "weight": 600, "color": "#C2702A", "tracking": 0.28, "family": "Figtree"},
+  {"id": "f1", "text": "Questions? We're here to help.", "size": 60, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "s0", "text": "05 / COMMERCE", "size": 18, "weight": 600, "color": "#C2702A", "tracking": 0.28, "family": "Figtree"},
+  {"id": "s1", "text": "Connect the story", "size": 60, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "s2", "text": "to the products.", "size": 60, "weight": 300, "color": "#F2EFEA", "tracking": -0.005},
+  {"id": "e1", "text": "Revolutionizing E-commerce For Men", "size": 30, "weight": 300, "color": "#F2EFEA", "tracking": 0.0},
+  {"id": "e2", "text": "SKINCARE COMMERCE  ·  UX/UI DESIGN", "size": 16, "weight": 600, "color": "#C2702A", "tracking": 0.3, "family": "Figtree", "spaced": true},
+  {"id": "k1", "text": "A confident brand.", "size": 30, "weight": 300, "color": "#F2EFEA", "tracking": 0.0},
+  {"id": "k2", "text": "A clearer skincare journey.", "size": 30, "weight": 300, "color": "#B9B3AB", "tracking": 0.0}
+ ]
+}

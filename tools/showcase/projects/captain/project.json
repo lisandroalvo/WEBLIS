@@ -1,0 +1,214 @@
+{
+ "_doc": "Captain gallery (prototype for approval). Build: python tools/showcase/common/build_gallery.py tools/showcase/projects/captain/project.json",
+ "id": "captain",
+ "title": "Captain",
+ "page": "captain-v1.html",
+ "noindex": true,
+ "counter": "Case study · Captain · Preview for approval",
+ "description": "A confident brand. A clearer skincare journey. Exploring how a distinctive visual identity and a personalized shopping experience can make skincare feel more approachable.",
+ "meta": [
+  [
+   "Role",
+   "UX Researcher · UI Designer"
+  ],
+  [
+   "Product",
+   "Skincare commerce"
+  ],
+  [
+   "Focus",
+   "Brand identity · Responsive web"
+  ]
+ ],
+ "year": null,
+ "logo": null,
+ "brand": {
+  "palette": {
+   "ink": "#0D0C0B",
+   "charcoal": "#151413",
+   "bone": "#F2EFEA",
+   "stone": "#B9B3AB",
+   "orange_design": "#B0601C",
+   "orange": "#C2702A"
+  },
+  "fonts": [
+   "Crimson Pro 300-500 (OFL), close to the design's book serif",
+   "Figtree 500-700 (OFL) for eyebrows and text"
+  ],
+  "identity": "The morning mirror: a black slate vanity against a dark limewash wall, a large round mirror that the display half covers so it reads as the half-moon of Captain's 'C', one hard window light from the left and almost no fill; unbranded black and white bottles, a jar, a tube, a folded towel. The owner's desktop page on a slim 27-inch-class display. Parts of the page lift off the glass and turn towards the window like a product turned in the hand ('turn to the light'). The signature transition is the eclipse: two discs sweep across and the black crescent between them is the half-moon 'C'. Monochrome grade with the design's orange as the only colour. The logo, cut from the owner's cover, signs off each film."
+ },
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;500&family=Figtree:wght@400;500;600;700&display=swap",
+ "assetRoot": "assets/showcase/captain/",
+ "motion": {
+  "preset": "commerce",
+  "overrides": {}
+ },
+ "production": {
+  "device": "display.py (the 1389 px desktop design, 1x, upsampled to 2560x1440 for the finals)",
+  "lighting": "black slate vanity, round mirror, one hard window light with bars, cool rim (tools/showcase/blender/vanityset.py)",
+  "scripts": [
+   "tools/showcase/blender/display.py",
+   "tools/showcase/blender/vanityset.py",
+   "tools/showcase/captain/ui_c.py",
+   "tools/showcase/captain/anim_c.py",
+   "tools/showcase/captain/prologue_c.py",
+   "tools/showcase/captain/ccomp.py",
+   "tools/showcase/captain/compose_c.py",
+   "tools/showcase/captain/type_c.json"
+  ],
+  "docs": "docs/showcase/captain/README.md"
+ },
+ "figma": {
+  "file": null,
+  "status": "no Figma file found; the desktop page and the logo come from the owner's case board (assets/recovered/Mask group (2).png)"
+ },
+ "back": {
+  "href": "index.html#work",
+  "label": "Back to the field"
+ },
+ "styles": [
+  "assets/showcase/captain/cp.css?v=3"
+ ],
+ "scripts": [
+  "assets/showcase/captain/cp.js?v=2"
+ ],
+ "slides": [
+  {
+   "id": "film",
+   "type": "video",
+   "poster": "assets/showcase/captain/media/cap-film01-poster.jpg?v=1",
+   "sources": [
+    {
+     "src": "assets/showcase/captain/media/cap-film01.webm?v=1",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/captain/media/cap-film01.mp4?v=1",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Captain film 01: water over a face, a towel, cream and a man at an arched mirror open the film in black and white; on a black slate vanity in front of a round mirror, the Captain home page on a slim display; 'Get a Personalized Routine' lifts off the glass and is pressed, the four benefits lift and turn towards the window, then the three How it works steps; it ends on the Captain logo.",
+   "caption": "A confident brand. A clearer skincare journey. · Film 01",
+   "credits": []
+  },
+  {
+   "id": "board",
+   "type": "custom",
+   "html": "./slide02.html",
+   "_note": "the five case-board stages in one scrollable frame (cp.js)"
+  },
+  {
+   "id": "film02",
+   "type": "video",
+   "poster": "assets/showcase/captain/media/cap-film02-poster.jpg?v=1",
+   "sources": [
+    {
+     "src": "assets/showcase/captain/media/cap-film02.webm?v=1",
+     "type": "video/webm"
+    },
+    {
+     "src": "assets/showcase/captain/media/cap-film02.mp4?v=1",
+     "type": "video/mp4"
+    }
+   ],
+   "label": "Captain film 02: plain black jars by a basin, water on a glass bottle and two faces open the film; on the vanity the three client reviews lift and turn, the six FAQ questions lift one after another, the page scrolls through Shop all to Ready when you are and 'Get started' lifts; it ends on the Captain logo.",
+   "caption": "Give the experience a clear personality. · Film 02",
+   "credits": []
+  },
+  {
+   "id": "page",
+   "type": "custom",
+   "html": "./slide04.html",
+   "_note": "the desktop page on the rendered display, scrollable, with section buttons"
+  },
+  {
+   "id": "role",
+   "type": "custom",
+   "html": "./slide05.html",
+   "_note": "verified role copy from the case study and the cover"
+  },
+  {
+   "id": "cta-still",
+   "type": "image",
+   "src": "assets/showcase/captain/media/still-cta.webp",
+   "alt": "The Captain home page on a slim display on a black slate vanity, the Get a Personalized Routine button lifted off the glass in a hard window light",
+   "caption": "Make the first interaction simple · Style frame"
+  },
+  {
+   "id": "steps-still",
+   "type": "image",
+   "src": "assets/showcase/captain/media/still-steps.webp",
+   "alt": "The three How it works steps lifted off the display and turned towards the window light",
+   "caption": "Turn skincare into a guided routine · Style frame"
+  },
+  {
+   "id": "reviews-still",
+   "type": "image",
+   "src": "assets/showcase/captain/media/still-reviews.webp",
+   "alt": "Three client reviews lifted off the display and turned towards the light",
+   "caption": "A journey from discovery to a routine that feels understandable · Style frame"
+  }
+ ],
+ "next": {
+  "href": "kitchen-tune-up-case-study.html",
+  "title": "Kitchen Tune-Up"
+ },
+ "licenses": [
+  {
+   "id": "pexels-4249232",
+   "asset": "Water running over a man's face, slow motion (film 01 opening)",
+   "creator": "Kelly",
+   "source": "https://www.pexels.com/video/slow-motion-of-a-man-s-face-getting-wet-in-a-shower-4249232/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-4249229",
+   "asset": "A man drying his face with a towel (film 01 opening)",
+   "creator": "Kelly",
+   "source": "https://www.pexels.com/video/man-wiping-face-with-a-towel-4249229/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-5891043",
+   "asset": "A man applying cream to his face (film 01 opening)",
+   "creator": "cottonbro studio",
+   "source": "https://www.pexels.com/video/a-man-applying-a-cream-on-his-face-5891043/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-7614370",
+   "asset": "A man in a robe at an arched mirror (film 01 opening)",
+   "creator": "Tima Miroshnichenko",
+   "source": "https://www.pexels.com/video/man-with-bathrobe-doing-skincare-7614370/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-5891051",
+   "asset": "Hands with plain black jars and bottles by a basin (film 02 opening)",
+   "creator": "cottonbro studio",
+   "source": "https://www.pexels.com/video/a-man-applying-cream-on-his-face-5891051/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-7815723",
+   "asset": "Water falling on a glass bottle (film 02 opening)",
+   "creator": "Mikhail Nilov",
+   "source": "https://www.pexels.com/video/water-showering-a-bottle-7815723/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-9710161",
+   "asset": "An extreme close-up of a man's face (film 02 opening)",
+   "creator": "SHVETS production",
+   "source": "https://www.pexels.com/video/extreme-close-up-of-a-man-9710161/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  },
+  {
+   "id": "pexels-6415878",
+   "asset": "A bearded man against black (film 02 opening)",
+   "creator": "Engin Akyurt",
+   "source": "https://www.pexels.com/video/close-up-of-a-man-doing-deep-breathing-6415878/",
+   "license": "Pexels License (https://www.pexels.com/license/)"
+  }
+ ]
+}

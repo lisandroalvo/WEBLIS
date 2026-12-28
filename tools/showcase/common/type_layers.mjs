@@ -1,7 +1,7 @@
 // Render film type as transparent PNGs, one per word, with a web font (no font file needed on disk).
 //   node type_layers.mjs <spec.json> <out_dir>
 // spec: {"fontsHref": "https://fonts.googleapis.com/css2?family=...", "family": "Roboto",
-//        "lines": [{"id": "l1", "text": "Words here", "size": 52, "weight": 500, "color": "#fff", "tracking": 0}]}
+//        "lines": [{"id": "l1", "text": "Words here", "size": 52, "weight": 500, "color": "#fff", "tracking": 0, "family": optional per-line font}]}
 // Writes <out_dir>/<id>_<n>.png per word (cropped to the glyph box with padding) and <out_dir>/index.json with each
 // word's advance (x offset from the line start, in px) so a compositor can animate words independently.
 // Needs PW_EXE (the Chromium binary) and PW_MODULE (path to playwright's index.mjs, e.g. ~/Projects/.weblis-qa/node_modules/playwright/index.mjs).
@@ -20,7 +20,7 @@ for (const ln of spec.lines) {
   const words = ln.spaced ? [ln.text] : ln.text.split(' ');
   const html = `<!doctype html><html><head><link rel="stylesheet" href="${spec.fontsHref}">
   <style>html,body{margin:0;background:transparent}
-  #l{position:absolute;left:40px;top:60px;white-space:pre;font-family:'${spec.family}';font-size:${ln.size}px;
+  #l{position:absolute;left:40px;top:60px;white-space:pre;font-family:'${ln.family || spec.family}';font-size:${ln.size}px;
      font-weight:${ln.weight};color:${ln.color};letter-spacing:${ln.tracking || 0}em;line-height:1.3}
   #l span{display:inline-block;padding:.12em .04em .18em}</style></head>
   <body><div id="l">${words.map((w) => `<span>${esc(w)}</span>`).join(' ')}</div></body></html>`;
