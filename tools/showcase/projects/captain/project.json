@@ -76,14 +76,14 @@
   {
    "id": "film",
    "type": "video",
-   "poster": "assets/showcase/captain/media/cap-film01-poster.jpg?v=1",
+   "poster": "assets/showcase/captain/media/cap-film01-poster.jpg?v=2",
    "sources": [
     {
-     "src": "assets/showcase/captain/media/cap-film01.webm?v=1",
+     "src": "assets/showcase/captain/media/cap-film01.webm?v=2",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/captain/media/cap-film01.mp4?v=1",
+     "src": "assets/showcase/captain/media/cap-film01.mp4?v=2",
      "type": "video/mp4"
     }
    ],
@@ -100,14 +100,14 @@
   {
    "id": "film02",
    "type": "video",
-   "poster": "assets/showcase/captain/media/cap-film02-poster.jpg?v=1",
+   "poster": "assets/showcase/captain/media/cap-film02-poster.jpg?v=2",
    "sources": [
     {
-     "src": "assets/showcase/captain/media/cap-film02.webm?v=1",
+     "src": "assets/showcase/captain/media/cap-film02.webm?v=2",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/captain/media/cap-film02.mp4?v=1",
+     "src": "assets/showcase/captain/media/cap-film02.mp4?v=2",
      "type": "video/mp4"
     }
    ],

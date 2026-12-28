@@ -88,6 +88,16 @@ reviews 3060, FAQ 3700, shop 4330, ready 4763.
 6. `encode_web.py`, then `build_gallery.py tools/showcase/projects/captain/project.json`; test with
    `~/Projects/.weblis-qa/captest.mjs`.
 
+## Finals (2026-12-27)
+Approved "Approve, render both". Six Cycles test frames first (f1 1/260/470, f2 260/380/438), all clean, so no
+`SPOTK` scaling. `~/Projects/.weblis-prod/renders/cap/run_finals.sh`: `render_frames.py` with
+`FINAL=1 SPP=64 NOMB=1 DEVICES=GPU`, 15-frame chunks, 1600×1080, about 11 s a frame on the M2 Pro (Film 01 5417 s,
+Film 02 5486 s), Mac kept awake with `caffeinate -i -m -s -w <pid>`. No watchdog kills or retries. Composited with
+`SCALE=2 PRE=<O>/p<n> compose_c.py`; masters in `~/Projects/.weblis-prod/masters/cap/` (119 and 110 MB, 28.6 s each).
+Change from the previews: Film 02's `s` lines (Commerce) now end at 408, not 420, so the title is gone before the
+Shop rows scroll under it. Web: Film 01 mp4 5.2 MB / webm 5.7 MB, poster frame 300; Film 02 mp4 3.3 MB / webm
+3.5 MB, poster frame 260 (`?v=2`). No motion blur (Metal motion-blur crash, as before).
+
 ## Review
 `~/Desktop/Captain showcase review/`: style frames, animatics with timecode sheets, browser tests and walkthroughs,
 sources and licences.
