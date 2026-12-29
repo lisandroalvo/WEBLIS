@@ -242,7 +242,7 @@ if (world) {
   }, { passive: true });
   surface.addEventListener('pointerleave', () => { P.in = false; ground = null;  });
   surface.addEventListener('pointerdown', (e) => {
-    if (e.button) return;
+    if (e.button || root.classList.contains('l-diving')) return;
     if (indexOpen) { setIndex(false); return; }
     if (selecting) return;
     P.down = true; P.moved = 0; P.x = e.clientX; P.y = e.clientY; P.t = performance.now(); P.touch = e.pointerType !== 'mouse'; P.in = true; P.kind = null;
@@ -267,9 +267,8 @@ if (world) {
     if (!P.down) return;
     P.down = false; root.classList.remove('l-dragging');
     if (P.kind === 'body' && P.moved <= 8) {
-      // on touch, the first tap names a body; a second tap on the same body approaches it
-      if (P.touch && shown !== hover) showLabel(hover);
-      else go(hover);
+      // a click or tap on a body goes straight into it
+      open(hover);
     }
     if (P.kind === 'unselect' && P.moved <= 8 && e.type === 'pointerup') unselect();
     if (P.kind === 'pod') { world.releasePod(); sound.play('release', { x: P.x }); }
@@ -297,7 +296,7 @@ function showLabel(i) {
   $('.l-label-num', label).textContent = p.num;
   $('.l-label-name', label).textContent = p.name;
   $('.l-label-field', label).textContent = p.field;
-  $('.l-label-cta', label).textContent = P.touch ? 'Tap again to approach' : 'Select to approach';
+  $('.l-label-cta', label).textContent = P.touch ? 'Tap to open' : 'Click to open';
   label.classList.remove('is-on'); void label.offsetWidth;
   plate(lfig, p).then(() => { if (shown === i) label.classList.add('is-on'); });
   setTimeout(() => { if (shown === i) label.classList.add('is-on'); }, 260);
@@ -355,7 +354,7 @@ links.forEach((a, i) => {
     e.preventDefault();
     setIndex(false, { quiet: true });
     if (!inWork()) await goTo('work', { cut: true });
-    go(i);
+    open(i);
   });
 });
 
@@ -428,37 +427,58 @@ async function prepareDive(i) {
   if (!$(`link[rel=prefetch][href="${projects[i].href}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: projects[i].href }));
   return slug;
 }
-aOpen.addEventListener('click', async (e) => {
+aOpen.addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
+  enter(chosen >= 0 ? chosen : st.sel, aOpen.getAttribute('href'));
+});
+/* a click on an asteroid goes straight in: the camera turns to it and dives through it into its presentation */
+function open(i) {
+  if (selecting || i < 0 || root.classList.contains('l-diving')) return;
+  const p = projects[i];
+  if (!world) { location.href = p.href; return; }
+  selecting = true; chosen = i;
+  showLabel(-1); setHover(-1); setIndex(false, { quiet: true });
+  st.sel = i; look.vy = look.vp = 0;
+  status.textContent = `Opening ${p.name}.`;
+  tween(st, 'approach', 1, 1.3, inOut);
+  enter(i, p.href);
+}
+async function enter(i, href) {
   if (root.classList.contains('l-diving')) return;
-  const i = chosen >= 0 ? chosen : st.sel;
   try { sessionStorage.setItem(RET, JSON.stringify({ i })); } catch { /* storage unavailable */ }
-  if (reduced || !world) { root.classList.add('l-leaving', 'l-veil-on'); setTimeout(() => { location.href = aOpen.href; }, 300); return; }
+  if (reduced || !world) { root.classList.add('l-leaving', 'l-veil-on'); setTimeout(() => { location.href = href; }, 300); return; }
+  root.classList.add('l-diving');
   const slug = await prepareDive(i);
-  if (!slug) { location.href = aOpen.href; return; }
+  if (!slug) { location.href = href; return; }
   // a work opens on its presentation: the dive goes into the rock and its lit space, and the presentation takes over
   // there; the case study's opening (which the case study would pick up in place) is not shown
-  const toShow = !/case-study/.test(aOpen.getAttribute('href'));
+  const toShow = !/case-study/.test(href);
   diveEl.classList.toggle('is-show', toShow);
   try { if (toShow) { sessionStorage.removeItem('lunar:dive'); sessionStorage.setItem('lunar:to', 'show'); } else { sessionStorage.setItem('lunar:dive', slug); sessionStorage.removeItem('lunar:to'); } } catch { /* storage unavailable */ }
-  root.classList.add('l-diving');
   sound.play('descend');
-  tween(st, 'dive', 1, 1.8, (t) => t);
   if (toShow) {
-    setTimeout(() => { diveRock?.set({ light: 0 }); diveRock?.start(); root.classList.add('l-dive-open'); }, 1650);
-    setTimeout(() => { sound.play('reveal'); rockLight(1, 1.1); }, 2000);
-    setTimeout(() => { root.classList.add('l-leaving'); }, 2700);
-    setTimeout(() => { location.href = aOpen.href; }, 3000);
+    tween(st, 'dive', 1, 1.6, (t) => t);
+    setTimeout(() => { diveRock?.set({ light: 0 }); diveRock?.start(); root.classList.add('l-dive-open'); }, 1450);
+    setTimeout(() => { sound.play('reveal'); rockLight(1, .9); }, 1700);
+    setTimeout(() => { root.classList.add('l-leaving'); }, 2300);
+    setTimeout(() => { location.href = href; }, 2600);
     return;
   }
+  tween(st, 'dive', 1, 1.8, (t) => t);
   // into the rock, through its shell, into the dark; there the space inside takes over, its light comes up and the
   // project's opening emerges in it
   setTimeout(() => { diveRock?.set({ light: 0 }); diveRock?.start(); root.classList.add('l-dive-open'); }, 1650);
   setTimeout(() => { sound.play('reveal'); rockLight(1, 1.1); }, 2000);
   setTimeout(() => diveEl.querySelector('.lc-arrive').classList.add('is-ready'), 2150);
-  setTimeout(() => { location.href = aOpen.href; }, 3550);
-});
+  setTimeout(() => { location.href = href; }, 3550);
+}
+/* after coming back out of a rock, the view withdraws to the field with that asteroid named */
+function withdraw(i) {
+  chosen = -1; selecting = false; focusIdx = i;
+  tween(st, 'approach', 0, 2, inOut).then(() => { if (chosen < 0) st.sel = -1; setTimeout(() => { if (focusIdx === i) { focusIdx = -1; if (hover < 0) showLabel(-1); } }, 1800); });
+  setTimeout(() => showLabel(i), 900);
+}
 /* and back out: from inside the rock, the opening closes into it and the view withdraws to where it was */
 async function surface(i) {
   if (!world || reduced) return false;
@@ -497,8 +517,8 @@ async function surface(i) {
 addEventListener('pageshow', (e) => {
   if (!e.persisted || !root.classList.contains('l-diving')) return;
   const i = st.sel;
-  root.classList.remove('l-diving', 'l-dive-open');
-  if (i >= 0) surface(i);
+  root.classList.remove('l-diving', 'l-dive-open', 'l-leaving');
+  if (i >= 0) surface(i).then(() => withdraw(i));
 });
 
 /* ------------------------------------------------------------ lab: the spring */
@@ -928,11 +948,9 @@ if (world) {
   root.classList.remove('l-veil-on');
   if (ret) {
     // back from the case study: out through the rock, to the same asteroid, as it was when it was chosen
-    if (await surface(ret.i)) setTimeout(() => go(ret.i), 300);
-    else {
-      tween(st, 'approach', 0, 2, inOut).then(() => { st.sel = -1; setTimeout(() => { if (focusIdx === ret.i) { focusIdx = -1; if (hover < 0) showLabel(-1); } }, 1800); });
-      setTimeout(() => showLabel(ret.i), 900);
-    }
+    // back from a work: out through the rock, then the view withdraws to the field with that asteroid named
+    if (await surface(ret.i)) setTimeout(() => withdraw(ret.i), 300);
+    else withdraw(ret.i);
   }
   // the encounter is the heaviest place: fetch it once the surface is calm
   (window.requestIdleCallback || ((f) => setTimeout(f, 3000)))(() => world.ensure('astro'), { timeout: 6000 });
