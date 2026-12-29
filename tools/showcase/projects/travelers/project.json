@@ -67,10 +67,6 @@
   "file": "https://www.figma.com/design/qP9dBXhTGhRxRPinppFBlf/Travelers?node-id=6-258",
   "status": "not readable through the Figma connector; source is the owner's Travelers.zip export (98 files)"
  },
- "back": {
-  "href": "travelers-case-study.html",
-  "label": "Back to the case study"
- },
  "styles": [
   "assets/showcase/c/slide02.css?v=7"
  ],
@@ -127,7 +123,7 @@
   }
  ],
  "next": {
-  "href": "waste-connections-case-study.html",
+  "href": "waste-connections-v1.html",
   "title": "Waste Connections"
  },
  "licenses": [

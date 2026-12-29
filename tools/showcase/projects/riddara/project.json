@@ -64,10 +64,6 @@
   "file": null,
   "status": "no Figma file; the screens are the live site (ChatGPT-hosted, open to anyone with the link), captured in a browser with the dealership contact details left out"
  },
- "back": {
-  "href": "riddara-case-study.html",
-  "label": "Back to the case study"
- },
  "styles": [
   "assets/showcase/riddara/rd.css?v=1"
  ],
@@ -152,7 +148,7 @@
   }
  ],
  "next": {
-  "href": "mediary-case-study.html",
+  "href": "mediary-v1.html",
   "title": "Mediary"
  },
  "licenses": [

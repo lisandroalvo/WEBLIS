@@ -61,10 +61,6 @@
   "file": null,
   "status": "no Figma file found; the desktop page is the owner's vector PDF export (~/Downloads/icon/Quick Benefits Section/Large Desktop - 1440PX.pdf), the tablet and phone pages are the owner's PNG exports in assets/recovered/"
  },
- "back": {
-  "href": "kitchen-tune-up-case-study.html",
-  "label": "Back to the case study"
- },
  "styles": [
   "assets/showcase/kitchen-tune-up/kt.css?v=2"
  ],
@@ -149,8 +145,8 @@
   }
  ],
  "next": {
-  "href": "captain-case-study.html",
-  "title": "Captain"
+  "href": "travelers-v3.html",
+  "title": "Travelers"
  },
  "licenses": [
   {

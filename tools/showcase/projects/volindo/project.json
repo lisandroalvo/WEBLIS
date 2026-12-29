@@ -58,10 +58,6 @@
   "file": null,
   "status": "no Figma link found; uses the owner's four 2x desktop exports in assets/volindo/"
  },
- "back": {
-  "href": "volindo-case-study.html",
-  "label": "Back to the case study"
- },
  "styles": [
   "assets/showcase/volindo/vol.css?v=2"
  ],
@@ -146,7 +142,7 @@
   }
  ],
  "next": {
-  "href": "bankshift-case-study.html",
+  "href": "bankshift-v1.html",
   "title": "BankShift"
  },
  "licenses": [

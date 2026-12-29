@@ -274,6 +274,9 @@ html.l-dive-open .l-dive { visibility: visible; opacity: 1; transition: opacity 
 html.l-dive-open .l-dive.is-cut { transition: none; }
 .l-dive-rock { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .l-dive-in { position: absolute; inset: 0; }
+/* into a presentation: only the rock's lit space, no case-study opening; it goes dark as the presentation loads */
+.l-dive.is-show .l-dive-in { visibility: hidden; }
+html.l-leaving .l-dive.is-show .l-dive-rock { opacity: 0; transition: opacity .3s linear; }
 .l-dive .lc-top { position: absolute; background: none; }
 .l-dive .lc-arrive { margin: 0; height: 100%; min-height: 0; }
 .l-dive .lc-arrive::before { background: radial-gradient(50% 50% at 70% 50%, color-mix(in srgb, var(--acc, #d9b48a) 7%, transparent), transparent 70%); }

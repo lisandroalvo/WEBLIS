@@ -74,10 +74,6 @@
   "file": "JdyxcHfbviDGPAlcIBEC0M",
   "status": "view only; 2x export not practical (screens nested deep in wide rows); uses the existing 3x/2x exports in assets/gifts-for-good/"
  },
- "back": {
-  "href": "gifts-for-good-case-study.html",
-  "label": "Back to the case study"
- },
  "styles": [
   "assets/showcase/gifts-for-good/gifts.css?v=4"
  ],
@@ -175,8 +171,8 @@
   }
  ],
  "next": {
-  "href": "travelers-case-study.html",
-  "title": "Travelers"
+  "href": "dek-noi-v1.html",
+  "title": "Dek Noi Dashboard"
  },
  "licenses": [
   {

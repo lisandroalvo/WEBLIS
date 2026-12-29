@@ -56,6 +56,18 @@ a{color:inherit;text-decoration:none}
 .sc-next span{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
 .sc-next a{font-weight:300;font-size:clamp(40px,4.6vw,72px);letter-spacing:-.03em;line-height:1;display:inline-flex;gap:18px;align-items:center;transition:color .3s}
 .sc-next a:hover{color:#ffcf6a}
+/* the way on from the presentation to the case study: top right, and as the presentation's last word */
+.sc-top-r{display:flex;align-items:center;gap:24px}
+.sc-journey{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);font-size:14px;letter-spacing:.01em;color:var(--ink);white-space:nowrap;transition:background .25s,border-color .25s}
+.sc-journey i{font-style:normal;transition:transform .25s}
+.sc-journey:hover,.sc-journey:focus-visible{background:color-mix(in srgb,var(--ink) 9%,transparent);border-color:color-mix(in srgb,var(--ink) 60%,transparent)}
+.sc-journey:hover i,.sc-journey:focus-visible i{transform:translateX(3px)}
+.sc-end-go i{font-style:normal;transition:transform .3s}
+.sc-end-go:hover i,.sc-end-go:focus-visible i{transform:translateX(8px)}
+.sc-end-next{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:22px 0 0}
+.sc-next .sc-end-next a{font-size:17px;font-weight:400;letter-spacing:0;gap:8px;color:var(--ink);opacity:.85;transition:opacity .25s}
+.sc-next .sc-end-next a:hover{opacity:1}
+.sc-end-next a i{font-style:normal}
 
 /* phones and narrow windows: natural vertical scroll */
 @media (max-width:899px){
@@ -74,5 +86,12 @@ a{color:inherit;text-decoration:none}
   .sc-count{display:none}
   .sc-hint{display:none}
   .sc-next{padding:0}
+  .sc-top-r{gap:0}
+  .sc-journey{padding:8px 14px;font-size:13px;gap:8px}
+  .sc-next .sc-end-go{font-size:30px;gap:12px}
+}
+@media (max-width:359px){
+  .sc-back{font-size:0;gap:0}
+  .sc-back i{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){.sc-hint b{animation:none}.sc-canvas{transition:none}}

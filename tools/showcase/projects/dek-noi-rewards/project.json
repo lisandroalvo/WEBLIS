@@ -61,10 +61,6 @@
   "file": null,
   "status": "no Figma file found; uses the owner's captures of the live admin panel in assets/dek-noi-rewards/"
  },
- "back": {
-  "href": "dek-noi-rewards-case-study.html",
-  "label": "Back to the case study"
- },
  "styles": [
   "assets/showcase/dek-noi-rewards/rw.css?v=1"
  ],
@@ -149,7 +145,7 @@
   }
  ],
  "next": {
-  "href": "volindo-case-study.html",
+  "href": "volindo-v1.html",
   "title": "Volindo"
  },
  "licenses": [

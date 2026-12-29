@@ -9,9 +9,18 @@ import argparse, html, json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from project import ROOT, is_url, load, report, resolve
 
-ENGINE_CSS = ['assets/showcase/showcase.css?v=2', 'assets/showcase/gallery.css?v=2', 'assets/showcase/gallery3.css?v=3']
+ENGINE_CSS = ['assets/showcase/showcase.css?v=3', 'assets/showcase/gallery.css?v=2', 'assets/showcase/gallery3.css?v=3']
 ENGINE_JS = 'assets/showcase/gallery3.js?v=3'
 esc = lambda s: html.escape(str(s), quote=True)
+
+def journey(cfg):
+    """The way on from the presentation to the case study: cfg["journey"] ({href, label, eyebrow}), or false for
+    none; by default the project's own <id>-case-study.html when it exists."""
+    j = cfg.get('journey')
+    if j is False: return None
+    if isinstance(j, dict): return {'label': 'Explore the journey', **j}
+    href = f'{cfg["id"]}-case-study.html'
+    return {'href': href, 'label': 'Explore the journey'} if os.path.isfile(os.path.join(ROOT, href)) else None
 
 def build(cfg, out_path):
     out_dir = os.path.dirname(os.path.abspath(out_path))
@@ -32,7 +41,11 @@ def build(cfg, out_path):
     L += ['</head>', f'<body data-project="{esc(cfg["id"])}">', '<header class="sc-top">']
     back = cfg.get('back', {'href': 'index.html#work', 'label': 'Back to the field'})
     L.append(f'  <a class="sc-back" href="{esc(u(back["href"]))}"><i aria-hidden="true">←</i>{esc(back["label"])}</a>')
-    if cfg.get('counter'): L.append(f'  <span class="sc-count">{esc(cfg["counter"])}</span>')
+    # the presentation comes first from the field; the case study is the way to go deeper
+    jy = journey(cfg)
+    right = (f'<span class="sc-count">{esc(cfg["counter"])}</span>' if cfg.get('counter') else '') + \
+            (f'<a class="sc-journey" href="{esc(u(jy["href"]))}">{esc(jy["label"])} <i aria-hidden="true">→</i></a>' if jy else '')
+    if right: L.append(f'  <div class="sc-top-r">{right}</div>')
     L += ['</header>', '<main class="sc-view">', '  <div class="sc-track">',
           '    <section class="sc-intro" aria-label="Project introduction">', '      <div>']
     lg = cfg.get('logo')
@@ -65,7 +78,14 @@ def build(cfg, out_path):
         if cap: L.append(cap)
         L += ['    </figure>', '']
     nx = cfg['next']
-    L += [f'    <div class="sc-next"><span>Next project</span><a href="{esc(u(nx["href"]))}">{esc(nx["title"])} <i aria-hidden="true">→</i></a></div>',
+    if jy:
+        L += ['    <div class="sc-next sc-end">', f'      <span>{esc(jy.get("eyebrow", "The full case study"))}</span>',
+              f'      <a class="sc-end-go" href="{esc(u(jy["href"]))}">{esc(jy["label"])} <i aria-hidden="true">→</i></a>',
+              f'      <p class="sc-end-next"><span>Next project</span><a href="{esc(u(nx["href"]))}">{esc(nx["title"])} <i aria-hidden="true">→</i></a></p>',
+              '    </div>']
+    else:
+        L.append(f'    <div class="sc-next"><span>Next project</span><a href="{esc(u(nx["href"]))}">{esc(nx["title"])} <i aria-hidden="true">→</i></a></div>')
+    L += [
           '  </div>', '</main>', '<div class="sc-hint" aria-hidden="true">Scroll to explore <b>→</b></div>',
           f'<script type="module" src="{esc(u(ENGINE_JS))}"></script>']
     for p in cfg.get('scripts', []): L.append(f'<script type="module" src="{esc(u(p))}"></script>')

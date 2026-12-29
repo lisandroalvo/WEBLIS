@@ -62,10 +62,6 @@
   "file": null,
   "status": "no Figma file found; the desktop page and the logo come from the owner's case board (assets/recovered/Mask group (2).png)"
  },
- "back": {
-  "href": "captain-case-study.html",
-  "label": "Back to the case study"
- },
  "styles": [
   "assets/showcase/captain/cp.css?v=3"
  ],
@@ -150,7 +146,7 @@
   }
  ],
  "next": {
-  "href": "kitchen-tune-up-case-study.html",
+  "href": "kitchen-tune-up-v1.html",
   "title": "Kitchen Tune-Up"
  },
  "licenses": [

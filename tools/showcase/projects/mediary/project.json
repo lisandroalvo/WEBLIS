@@ -29,7 +29,6 @@
   "docs": "docs/showcase/mediary/README.md"
  },
  "figma": {"file": null, "status": "no Figma link supplied; sources are the owner's exports in mediary/ and assets/mediary/"},
- "back": {"href": "mediary-case-study.html", "label": "Back to the case study"},
  "styles": ["assets/showcase/mediary/mediary.css?v=3"],
  "scripts": ["assets/showcase/mediary/mediary.js?v=2"],
  "slides": [
@@ -49,6 +48,6 @@
   {"id": "rings", "type": "image", "src": "assets/showcase/mediary/media/still-rings.webp", "alt": "The recorded voice, as bars, arranged into the three rings of the E&M coding level in front of the desktop app", "caption": "The level, as it is built · Style frame"},
   {"id": "pair", "type": "image", "src": "assets/showcase/mediary/media/still-pair.webp", "alt": "Mediary on a laptop and a phone on a desk in morning window light", "caption": "Web and mobile · Style frame"}
  ],
- "next": {"href": "dek-noi-rewards-case-study.html", "title": "Dek Noi Rewards"},
+ "next": {"href": "dek-noi-rewards-v1.html", "title": "Dek Noi Rewards"},
  "licenses": []
 }

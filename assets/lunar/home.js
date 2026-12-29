@@ -41,7 +41,7 @@ sound.arm(); sound.wire(); sound.wireFocus();
 
 /* ------------------------------------------------------------ projects */
 const links = $$('.l-list a');
-const projects = links.map((a) => ({ href: a.getAttribute('href'), plate: a.dataset.plate, shots: a.dataset.shots.split(','), field: a.dataset.field, name: $('.l-name', a).textContent, num: $('.l-num', a).textContent }));
+const projects = links.map((a) => ({ href: a.getAttribute('href'), caseHref: a.dataset.case || a.getAttribute('href'), plate: a.dataset.plate, shots: a.dataset.shots.split(','), field: a.dataset.field, name: $('.l-name', a).textContent, num: $('.l-num', a).textContent }));
 /* each project's preview is art-directed to its medium: phones fan out, a desktop carries its phone, pages stack */
 function plate(el, p) {
   el.className = el.className.replace(/\bis-\w+/g, '').trim();
@@ -377,7 +377,7 @@ async function go(i) {
   setTimeout(() => { if (st.sel === i) root.classList.add('l-arrived'); }, reduced ? 0 : 1100);
   await tween(st, 'approach', 1, 2.1, inOut);
   chosen = i; selecting = false;
-  status.textContent = `${p.name}. Open case study, or go back to the field.`;
+  status.textContent = `${p.name}. Watch the presentation, or go back to the field.`;
   aOpen.focus({ preventScroll: true });
 }
 function unselect(quick = false) {
@@ -409,7 +409,7 @@ const loadHero = () => heroMod || (heroMod = Promise.all([
   }),
 ]).then(([m, S]) => ({ ...m, S })));
 async function prepareDive(i) {
-  const M = await loadHero(), slug = M.slugOf(projects[i].href), P = M.PROJECTS[slug];
+  const M = await loadHero(), slug = M.slugOf(projects[i].caseHref), P = M.PROJECTS[slug];
   if (!P) return null;
   if (!diveEl) { diveEl = document.createElement('div'); diveEl.className = 'l-dive'; diveEl.setAttribute('aria-hidden', 'true'); document.body.append(diveEl); }
   if (diveEl.dataset.slug !== slug) {
@@ -437,10 +437,21 @@ aOpen.addEventListener('click', async (e) => {
   if (reduced || !world) { root.classList.add('l-leaving', 'l-veil-on'); setTimeout(() => { location.href = aOpen.href; }, 300); return; }
   const slug = await prepareDive(i);
   if (!slug) { location.href = aOpen.href; return; }
-  try { sessionStorage.setItem('lunar:dive', slug); } catch { /* storage unavailable */ }
+  // a work opens on its presentation: the dive goes into the rock and its lit space, and the presentation takes over
+  // there; the case study's opening (which the case study would pick up in place) is not shown
+  const toShow = !/case-study/.test(aOpen.getAttribute('href'));
+  diveEl.classList.toggle('is-show', toShow);
+  try { if (toShow) { sessionStorage.removeItem('lunar:dive'); sessionStorage.setItem('lunar:to', 'show'); } else { sessionStorage.setItem('lunar:dive', slug); sessionStorage.removeItem('lunar:to'); } } catch { /* storage unavailable */ }
   root.classList.add('l-diving');
   sound.play('descend');
   tween(st, 'dive', 1, 1.8, (t) => t);
+  if (toShow) {
+    setTimeout(() => { diveRock?.set({ light: 0 }); diveRock?.start(); root.classList.add('l-dive-open'); }, 1650);
+    setTimeout(() => { sound.play('reveal'); rockLight(1, 1.1); }, 2000);
+    setTimeout(() => { root.classList.add('l-leaving'); }, 2700);
+    setTimeout(() => { location.href = aOpen.href; }, 3000);
+    return;
+  }
   // into the rock, through its shell, into the dark; there the space inside takes over, its light comes up and the
   // project's opening emerges in it
   setTimeout(() => { diveRock?.set({ light: 0 }); diveRock?.start(); root.classList.add('l-dive-open'); }, 1650);
@@ -456,8 +467,15 @@ async function surface(i) {
   // back the way the visitor came: the space inside dims to dark, and from the dark the view withdraws through
   // the rock and out of its surface to where it was
   st.sel = i; st.approach = 1; st.dive = 1;
-  let deep = false;
-  try { deep = sessionStorage.getItem('lunar:from') === 'deep'; sessionStorage.removeItem('lunar:from'); } catch { /* storage unavailable */ }
+  let deep = false, show = false;
+  try {
+    const from = sessionStorage.getItem('lunar:from');
+    // back from a presentation (no case study in between): there is no opening to bring back, so it begins in the dark
+    show = !from && sessionStorage.getItem('lunar:to') === 'show';
+    deep = from === 'deep' || show;
+    sessionStorage.removeItem('lunar:from'); sessionStorage.removeItem('lunar:to');
+  } catch { /* storage unavailable */ }
+  diveEl.classList.toggle('is-show', show);
   // the case study faded to dark as it left, so the way out begins there: from the opening, the opening comes up
   // out of the dark and then closes into the rock; from further down, it stays dark and the view withdraws
   const arrive = diveEl.querySelector('.lc-arrive');
@@ -617,7 +635,7 @@ function showCity(g, lead) {
         <h3 class="l-org-name">${esc(o.name)}</h3>
         <p class="l-org-field">${esc(o.industry)}</p>
         <p class="l-org-basis">${esc(o.basis)} · approximate ${esc(where)} location${o.source ? ` · <a href="${esc(o.source)}" target="_blank" rel="noopener">source</a>` : ''}</p>
-        ${o.work ? `<a class="l-org-work" href="${esc(o.work.href)}">Case study · ${esc(o.work.name)} <span aria-hidden="true">→</span></a>` : ''}
+        ${o.work ? `<a class="l-org-work" href="${esc(o.work.caseHref)}">Case study · ${esc(o.work.name)} <span aria-hidden="true">→</span></a>` : ''}
         ${o.url ? `<a class="l-org-work" href="${esc(o.url)}" target="_blank" rel="noopener">Visit website <span aria-hidden="true">↗</span></a>` : ''}
       </div>`).join('');
   }
@@ -894,7 +912,7 @@ if (world) {
   try {
     const nav = performance.getEntriesByType('navigation')[0];
     const r = JSON.parse(sessionStorage.getItem(RET) || 'null');
-    if (r && r.i >= 0 && (nav?.type === 'back_forward' || /case-study/.test(document.referrer))) ret = r;
+    if (r && r.i >= 0 && (nav?.type === 'back_forward' || /case-study|-v\d+\.html/.test(document.referrer))) ret = r;
     sessionStorage.removeItem(RET);
   } catch { /* storage unavailable */ }
   const ch = ret ? 'work' : ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
