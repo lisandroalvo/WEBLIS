@@ -20,7 +20,22 @@ SHOTS = {
           ('9790002.mp4', 0.6, 40, .50, (1.05, 1.0), 1.0, False),
           ('6870348.mp4', 2.0, 40, .55, (1.0, 1.04), 1.0, False),
           ('7154208.mp4', 0.8, 50, .50, (1.04, 1.0), 1.0, False)],
+    # EV direction (v2): the pickup leads. HERO = the site's own RD6 brand film (src/riddara/site/hero.mp4), used
+    # full-frame with the owner's approval; only shots without its on-screen figures (they differ from the site's) and
+    # without people. Cut points from scene detection: 0-1.2 light bar, 1.48-2.72 profile, 5.24-6.68 cockpit,
+    # 10.56-11.32 door, 11.32-11.92 tailgate, 19.76-20.92 hairpin, 20.92-22.44 water.
+    'ev1': [('HERO', 0.04, 22, .50, (1.0, 1.05), 1.0, False),
+            ('HERO', 1.56, 28, .50, (1.04, 1.0), 1.15, False),
+            ('HERO', 10.60, 17, .50, (1.0, 1.04), 1.0, False),
+            ('HERO', 11.36, 13, .50, (1.0, 1.03), 1.0, False),
+            ('HERO', 19.80, 26, .50, (1.0, 1.06), 1.0, False),
+            ('HERO', 20.96, 36, .50, (1.05, 1.0), 1.0, False)],
+    'ev2': [('13919859.mp4', 0.3, 45, .50, (1.0, 1.05), 1.1, True),
+            ('HERO', 5.28, 34, .50, (1.0, 1.05), 1.1, False),
+            ('9790002.mp4', 0.6, 40, .50, (1.05, 1.0), 1.0, False),
+            ('9130073.mp4', 1.0, 40, .50, (1.0, 1.04), 1.0, False)],
 }
+HERO = os.path.expanduser('~/Projects/.weblis-prod/src/riddara/site/hero.mp4')
 
 def grade(im, exp):
     a = np.asarray(im).astype(float) / 255 * exp
@@ -41,7 +56,7 @@ def main(film, src, out):
         if f.startswith('p_'): os.remove(os.path.join(out, f))
     for i, (clip, t0, nf, cx, (z0, z1), exp, rev) in enumerate(SHOTS[film]):
         shutil.rmtree(work, ignore_errors=True); os.makedirs(work)
-        subprocess.run([FF, '-v', 'error', '-y', '-ss', str(t0), '-i', os.path.join(src, clip), '-vf', 'fps=25', '-frames:v', str(nf),
+        subprocess.run([FF, '-v', 'error', '-y', '-ss', str(t0), '-i', HERO if clip == 'HERO' else os.path.join(src, clip), '-vf', 'fps=25', '-frames:v', str(nf),
                         work + '/f_%04d.png'], check=True)
         fs = sorted(os.listdir(work))
         if rev: fs = fs[::-1]

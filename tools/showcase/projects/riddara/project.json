@@ -5,7 +5,7 @@
  "page": "riddara-v1.html",
  "noindex": true,
  "counter": "Case study · Riddara",
- "description": "An electric pickup. In every colour. A Thai-language website for Pinpat Auto Chonburi, the dealership presenting the Riddara RD6 electric pickup, from first look to enquiry.",
+ "description": "The future of the 4x4 electric pickup. A Thai-language website for Pinpat Auto Chonburi, the dealership presenting the Riddara RD6 electric pickup, from first look to enquiry.",
  "meta": [
   [
    "Role",
@@ -36,7 +36,7 @@
    "Archivo 300-600 (OFL) for headlines and text",
    "Orbitron 500-600 (OFL), the face the site uses for RD6, for eyebrows"
   ],
-  "identity": "In every colour: a showroom after hours. A dark honed-concrete plinth on polished concrete, a graphite wall, and the site's own slanted RD6 blade (skewX(-25deg)) as a wall of light whose colour follows the paint chosen on the screen. A fan of seven painted chips and a phone on a stand share the plinth. The owner's live site on a slim display, its opening film playing on the screen. Parts of the page leave the glass on the site's own curve, cubic-bezier(.4,0,.2,1), turned 5 degrees like the pickup leaving the screen. The signature transition is the paint blade: the slanted blade sweeps across the frame in the next paint colour. Neutral grade; the paint is the only colour."
+  "identity": "The 4x4 electric pickup (EV direction, v2; the pickup leads). The site's own RD6 brand film opens full-frame (light bar, profile, tailgate, hairpin, water), then the RD6 rolls into a dark technical studio on a fine grid floor: a mint scan line passes over its body and callouts mark only the site's own figures (4x4, 500+ km, 0-100 km/h 5.9 s, 1,000 kg, height 1,865 mm). The owner's live site follows on a slim display in the after-hours showroom (the approved Cycles renders). Cuts keep the site's slanted blade (skewX(-25deg)) in the brand green and the RD6 ink. Accent mint #8CFFD6 for technology; neutral grade."
  },
  "fontsHref": "https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600&family=Orbitron:wght@500;600&display=swap",
  "assetRoot": "assets/showcase/riddara/",
@@ -56,7 +56,11 @@
    "tools/showcase/riddara/prologue_rd.py",
    "tools/showcase/riddara/rcomp.py",
    "tools/showcase/riddara/compose_rd.py",
-   "tools/showcase/riddara/type_rd.json"
+   "tools/showcase/riddara/type_rd.json",
+   "tools/showcase/riddara/spec/spec.html",
+   "tools/showcase/riddara/spec/capture_spec.mjs",
+   "tools/showcase/riddara/compose_ev.py",
+   "tools/showcase/riddara/type_ev.json"
   ],
   "docs": "docs/showcase/riddara/README.md"
  },
@@ -65,51 +69,51 @@
   "status": "no Figma file; the screens are the live site (ChatGPT-hosted, open to anyone with the link), captured in a browser with the dealership contact details left out"
  },
  "styles": [
-  "assets/showcase/riddara/rd.css?v=1"
+  "assets/showcase/riddara/rd.css?v=2"
  ],
  "scripts": [
-  "assets/showcase/riddara/rd.js?v=1"
+  "assets/showcase/riddara/rd.js?v=2"
  ],
  "slides": [
   {
    "id": "film",
    "type": "video",
-   "poster": "assets/showcase/riddara/media/rid-film01-poster.jpg?v=1",
+   "poster": "assets/showcase/riddara/media/rid-ev-film01-poster.jpg?v=2",
    "sources": [
     {
-     "src": "assets/showcase/riddara/media/rid-film01.webm?v=1",
+     "src": "assets/showcase/riddara/media/rid-ev-film01.webm?v=2",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/riddara/media/rid-film01.mp4?v=1",
+     "src": "assets/showcase/riddara/media/rid-ev-film01.mp4?v=2",
      "type": "video/mp4"
     }
    ],
-   "label": "Riddara film 01: a Thai highway, a pickup on an empty road, a spray gun laying paint and a painter in the booth open the film; in a dark showroom the Riddara site plays its opening film on a slim display and 'ติดต่อเรา' lifts off the glass and is pressed; the RD6 section changes from white to black, blue, green and yellow and the slanted wall of light behind the display changes with it; the three feature cards lift; display and phone end on 'An electric pickup. In every colour.'",
-   "caption": "An electric pickup. In every colour. · Film 01",
+   "label": "Riddara film 01: the RD6's own brand film opens it, the light bar across its nose, its profile in the dark, the tailgate, a hairpin road from above and the pickup driving through water; then the RD6 rolls into a dark studio, a scan line passes over it and its figures are marked: 4x4 electric drive, 500+ km driving range, 0–100 km/h in 5.9 s, 1,000 kg maximum payload and 1,865 mm height; on a slim display the Riddara site plays its opening and the feature cards lift; it ends on 'The future of the 4x4 electric pickup.'",
+   "caption": "The future of the 4x4 electric pickup. · Film 01",
    "credits": []
   },
   {
-   "id": "colour",
+   "id": "rd6",
    "type": "custom",
    "html": "./slide02.html",
-   "_note": "the seven paints: a swatch sweeps the slanted blade across the showroom still (rd.js)"
+   "_note": "the RD6 specification sequence, live (assets/showcase/riddara/spec/, a copy of tools/showcase/riddara/spec/spec.html); it plays when the slide comes into view"
   },
   {
    "id": "film02",
    "type": "video",
-   "poster": "assets/showcase/riddara/media/rid-film02-poster.jpg?v=1",
+   "poster": "assets/showcase/riddara/media/rid-ev-film02-poster.jpg?v=2",
    "sources": [
     {
-     "src": "assets/showcase/riddara/media/rid-film02.webm?v=1",
+     "src": "assets/showcase/riddara/media/rid-ev-film02.webm?v=2",
      "type": "video/webm"
     },
     {
-     "src": "assets/showcase/riddara/media/rid-film02.mp4?v=1",
+     "src": "assets/showcase/riddara/media/rid-ev-film02.mp4?v=2",
      "type": "video/mp4"
     }
    ],
-   "label": "Riddara film 02: a charger, a hand holding the plug, a mechanic and a handshake with car keys open the film; on the display the services section scrolls in and the four service cards lift, the three news cards lift, and the contact form lifts; it ends on 'Pinpat Auto Chonburi. From first look to enquiry.'",
+   "label": "Riddara film 02: a charger going into a car's port, the RD6's cockpit lighting up, a hand holding a charging plug and hands on a steering wheel open the film under 'Battery technology, fast charging.'; on the display the services section scrolls in and the four service cards lift, then the contact form; it ends on 'Pinpat Auto Chonburi. From first look to enquiry.'",
    "caption": "Explain what comes after the sale. · Film 02",
    "credits": []
   },
@@ -153,32 +157,11 @@
  },
  "licenses": [
   {
-   "id": "pexels-5359848",
-   "asset": "A Thai highway with Thai road signs (film 01 opening)",
-   "creator": "Bim Bim",
-   "source": "https://www.pexels.com/video/time-wrap-video-of-a-road-travel-at-thailand-5359848/",
-   "license": "Pexels License (https://www.pexels.com/license/)"
-  },
-  {
-   "id": "pexels-4904748",
-   "asset": "Drone, a pickup on an empty road (film 01 opening)",
-   "creator": "ArtHouse Studio",
-   "source": "https://www.pexels.com/video/drone-footagee-of-a-pickup-on-an-empty-road-4904748/",
-   "license": "Pexels License (https://www.pexels.com/license/)"
-  },
-  {
-   "id": "pexels-8469673",
-   "asset": "A spray gun laying paint on a car part (film 01 opening)",
-   "creator": "Anastasia Shuraeva",
-   "source": "https://www.pexels.com/video/person-painting-a-car-8469673/",
-   "license": "Pexels License (https://www.pexels.com/license/)"
-  },
-  {
-   "id": "pexels-8469678",
-   "asset": "A painter in a spray booth (film 01 opening)",
-   "creator": "Anastasia Shuraeva",
-   "source": "https://www.pexels.com/video/person-painting-a-car-8469678/",
-   "license": "Pexels License (https://www.pexels.com/license/)"
+   "id": "riddara-rd6-brand-film",
+   "asset": "The RD6 brand film from the dealership's site (film 01 opening; film 02, the cockpit)",
+   "creator": "Riddara (shown on the Pinpat Auto Chonburi site)",
+   "source": "The Riddara site, videos/hero.mp4",
+   "license": "Used full-frame with the owner's approval; shots with on-screen figures and people left out"
   },
   {
    "id": "pexels-13919859",
@@ -195,17 +178,10 @@
    "license": "Pexels License (https://www.pexels.com/license/)"
   },
   {
-   "id": "pexels-6870348",
-   "asset": "A mechanic checking a spray gun (film 02 opening)",
-   "creator": "Gustavo Fring",
-   "source": "https://www.pexels.com/video/an-auto-mechanic-checking-a-spray-gun-6870348/",
-   "license": "Pexels License (https://www.pexels.com/license/)"
-  },
-  {
-   "id": "pexels-7154208",
-   "asset": "A handshake and car keys in a showroom (film 02 opening)",
-   "creator": "Antoni Shkraba",
-   "source": "https://www.pexels.com/video/a-man-buying-car-7154208/",
+   "id": "pexels-9130073",
+   "asset": "Hands on a steering wheel (film 02 opening)",
+   "creator": "Dario Fernandez Ruz",
+   "source": "https://www.pexels.com/video/close-up-of-a-person-holding-steering-wheel-9130073/",
    "license": "Pexels License (https://www.pexels.com/license/)"
   }
  ]

@@ -1,0 +1,152 @@
+<!doctype html>
+<!-- Riddara "The 4x4 electric pickup": the specification sequence for the films, rendered frame by frame by
+     capture_spec.mjs (window.render(t), t in seconds). Stage 1600x1080. The pickup is the site's own RD6 cut-out
+     (src/riddara/cap/d-car-*.png, prepared by prep_spec.py into renders/rid/spec_src/, passed as ?src=). Every figure
+     is the site's own (the RD6 section): 500+ km driving range, 0-100 km/h 5.9 s, maximum payload 1,000 kg, height
+     1,865 mm, width 1,900 mm, track 1,600/1,620 mm, a 4x4 electric pickup with zero tailpipe emissions. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Riddara RD6 · specification</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500&family=Orbitron:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --acc: #8CFFD6; --ink: #F4F5F2; --mute: #9AA39A; }
+  html, body { margin: 0; background: #070808; overflow: hidden; }
+  #stage { position: relative; width: 1600px; height: 1080px; overflow: hidden; font-family: Archivo, sans-serif; color: var(--ink);
+    background: radial-gradient(120% 80% at 50% 62%, #1a1d1c 0%, #0c0e0d 45%, #060707 100%); transform-origin: 0 0; }
+  /* the floor: a fine grid in perspective, fading to the horizon */
+  #floor { position: absolute; left: -400px; right: -400px; top: 742px; height: 700px; transform-origin: 50% 0; transform: perspective(520px) rotateX(64deg);
+    background-image: linear-gradient(rgba(140,255,214,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(140,255,214,.10) 1px, transparent 1px);
+    background-size: 90px 90px; -webkit-mask-image: linear-gradient(#000 0%, rgba(0,0,0,.5) 40%, transparent 85%); mask-image: linear-gradient(#000 0%, rgba(0,0,0,.5) 40%, transparent 85%); }
+  #horizon { position: absolute; left: 0; right: 0; top: 735px; height: 2px; background: linear-gradient(90deg, transparent, rgba(140,255,214,.35), transparent); filter: blur(1px); }
+  #glow { position: absolute; left: 300px; top: 640px; width: 1000px; height: 220px; background: radial-gradient(closest-side, rgba(140,255,214,.16), transparent); }
+  .streak { position: absolute; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, rgba(220,255,240,.85), transparent); }
+  #car, #refl { position: absolute; left: 225px; width: 1150px; height: 414px; }
+  #car { top: 346px; }
+  #refl { top: 346px; transform: scaleY(-1); transform-origin: 50% 401px; opacity: .16; -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 55%); mask-image: linear-gradient(to top, rgba(0,0,0,.9), transparent 55%); filter: blur(2px); }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rim { position: absolute; }
+  #shade { position: absolute; left: 225px; top: 742px; width: 1150px; height: 40px; background: radial-gradient(closest-side, rgba(0,0,0,.85), transparent); }
+  #scan { position: absolute; top: 300px; height: 500px; width: 2px; background: var(--acc); box-shadow: 0 0 18px 4px rgba(140,255,214,.6), 0 0 60px 10px rgba(140,255,214,.25); }
+  #drl { position: absolute; width: 90px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(235,255,250,.95), rgba(140,255,214,.4) 50%, transparent); filter: blur(2px); mix-blend-mode: screen; }
+  .co { position: absolute; }
+  .co .ln { position: absolute; background: var(--acc); }
+  .co .dot { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 1.5px solid var(--acc); box-sizing: border-box; box-shadow: 0 0 10px rgba(140,255,214,.7); }
+  .co .dot::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--acc); }
+  .co .tx { position: absolute; white-space: nowrap; }
+  .num { font-size: 64px; font-weight: 300; letter-spacing: -.02em; line-height: 1; }
+  .num small { font-size: 26px; font-weight: 400; margin-left: 6px; color: var(--mute); letter-spacing: 0; }
+  .lab { font-family: Orbitron, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: #A5E9CF; margin-top: 12px; }
+  #eyebrow { position: absolute; left: 96px; top: 120px; font-family: Orbitron, sans-serif; font-size: 17px; font-weight: 600; letter-spacing: .3em; color: #A5E9CF; }
+  #title { position: absolute; left: 96px; top: 158px; font-size: 68px; font-weight: 400; letter-spacing: -.015em; line-height: 1.08; }
+  #title span { color: #AEB7AA; }
+  #dims { position: absolute; left: 0; right: 0; top: 990px; text-align: center; font-family: Orbitron, sans-serif; font-size: 12px; font-weight: 500; letter-spacing: .3em; color: #8E978F; }
+  #dims b { color: var(--ink); font-weight: 600; }
+  #hgt { position: absolute; left: 0; top: 0; }
+  #htx { position: absolute; white-space: nowrap; text-align: right; }
+  #hgt i { position: absolute; background: var(--acc); }
+</style></head>
+<body><div id="stage">
+  <div id="glow"></div><div id="floor"></div><div id="horizon"></div>
+  <div id="streaks"></div>
+  <div id="refl"><img class="layer" id="rcar"><img class="rim" id="rrr"><img class="rim" id="rrf"></div>
+  <div id="shade"></div>
+  <div id="car"><img class="layer" id="ccar"><img class="rim" id="rr"><img class="rim" id="rf"><img class="layer" id="edges"></div>
+  <div id="drl"></div>
+  <div id="scan"></div>
+  <div id="hgt"><i id="h1"></i><i id="h2"></i><i id="h3"></i><div class="tx" id="htx"><div class="num">1,865<small>mm</small></div><div class="lab">Height</div></div></div>
+  <div id="cos"></div>
+  <div id="eyebrow">RIDDARA RD6</div>
+  <div id="title">4x4 capability.<br><span>Zero-emission driving.</span></div>
+  <div id="dims">HEIGHT <b>1,865 MM</b> &nbsp;·&nbsp; WIDTH <b>1,900 MM</b> &nbsp;·&nbsp; TRACK <b>1,600 / 1,620 MM</b></div>
+</div>
+<script>
+const Q = new URLSearchParams(location.search), LIVE = !Q.get('src'), SRC = Q.get('src') || '.', COL = Q.get('car') || '3', EXT = LIVE ? 'webp' : 'png';
+const $ = (s) => document.querySelector(s);
+const S = 1150 / 2160, CAR_L = 225, CAR_T = 346;                       // the cut-out is 2160x778
+const RIMS = { r: [479, 597, 112], f: [1814, 592, 116] };               // wheel centres and rim radii on the cut-out
+for (const [id, f] of [['ccar', `car${COL}.png`], ['rcar', `car${COL}.png`], ['rr', 'rim_r.png'], ['rf', 'rim_f.png'], ['rrr', 'rim_r.png'], ['rrf', 'rim_f.png'], ['edges', 'edges.png']]) $('#' + id).src = `${SRC}/${f.replace('.png', '.' + EXT)}`;
+for (const [id, k] of [['rr', 'r'], ['rf', 'f'], ['rrr', 'r'], ['rrf', 'f']]) {
+  const [x, y, r] = RIMS[k], el = $('#' + id);
+  Object.assign(el.style, { left: (x - r) * S + 'px', top: (y - r) * S + 'px', width: 2 * r * S + 'px', height: 2 * r * S + 'px' });
+}
+// helpers
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const bez = (x1, y1, x2, y2) => (t) => { t = cl(t); let lo = 0, hi = 1, m; for (let i = 0; i < 28; i++) { m = (lo + hi) / 2; const x = 3 * x1 * m * (1 - m) ** 2 + 3 * x2 * m * m * (1 - m) + m ** 3; if (x < t) lo = m; else hi = m; } m = (lo + hi) / 2; return 3 * y1 * m * (1 - m) ** 2 + 3 * y2 * m * m * (1 - m) + m ** 3; };
+const SITE = bez(.4, 0, .2, 1), OUT = bez(.55, 0, .9, .4), SOFT = bez(.25, .1, .25, 1);
+const P = (ix, iy) => [CAR_L + ix * S, CAR_T + iy * S];                  // a point on the cut-out, on the stage at rest
+// callouts: anchor on the car, the leader goes straight down (or up) to the label
+const COS = [
+  { at: 3.5, a: P(479, 597), y: 852, num: '4x4', unit: '', lab: 'Electric drive', align: 'c' },
+  { at: 4.1, a: P(1150, 652), y: 852, num: '500+', unit: 'km', lab: 'Driving range', align: 'c' },
+  { at: 4.7, a: P(1814, 592), y: 852, num: '5.9', unit: 's', lab: '0–100 km/h', align: 'c' },
+  { at: 5.3, a: P(330, 222), y: 286, num: '1,000', unit: 'kg', lab: 'Maximum payload', align: 'up' },
+];
+const box = $('#cos');
+for (const c of COS) {
+  c.el = document.createElement('div'); c.el.className = 'co';
+  c.el.innerHTML = `<div class="ln"></div><div class="dot"></div><div class="tx"><div class="num">${c.num}${c.unit ? `<small>${c.unit}</small>` : ''}</div><div class="lab">${c.lab}</div></div>`;
+  box.append(c.el);
+}
+const STREAKS = Array.from({ length: 14 }, (_, i) => { const d = document.createElement('div'); d.className = 'streak'; $('#streaks').append(d); return { d, y: 420 + ((i * 53) % 330), w: 220 + ((i * 97) % 380), o: (i * 211) % 1600 }; });
+
+window.render = (t) => {
+  // the drive in (0-2.1 s, slowing to rest on the site's curve) and out (8.3-9.6 s, gathering speed)
+  const inK = SITE(seg(t, 0, 2.1)), outK = OUT(seg(t, 8.3, 9.6));
+  const dx = -1500 * (1 - inK) + 1900 * outK;
+  const speed = Math.abs(1500 * (SITE(seg(t + .02, 0, 2.1)) - SITE(seg(t - .02, 0, 2.1))) / .04) + Math.abs(1900 * (OUT(seg(t + .02, 8.3, 9.6)) - OUT(seg(t - .02, 8.3, 9.6))) / .04);
+  const rot = dx / (110 * S) * 180 / Math.PI;                          // rolling, not sliding (tyre radius ~150 px on the cut-out)
+  $('#car').style.transform = `translateX(${dx}px)`; $('#refl').style.transform = `translateX(${dx}px) scaleY(-1)`;
+  $('#shade').style.transform = `translateX(${dx}px)`;
+  for (const id of ['rr', 'rf', 'rrr', 'rrf']) $('#' + id).style.transform = `rotate(${rot}deg)`;
+  const sp = cl(speed / 1800);
+  STREAKS.forEach((s, i) => { const x = ((s.o - t * 2600) % 2200 + 2200) % 2200 - 300; Object.assign(s.d.style, { left: x + 'px', top: s.y + 'px', width: s.w + 'px', opacity: (sp * .7).toFixed(3) }); });
+  // the light bar comes on once it has stopped
+  const drl = seg(t, 2.0, 2.4) * (1 - seg(t, 8.3, 8.5));
+  const [lx, ly] = P(2105, 338); Object.assign($('#drl').style, { left: lx - 45 + dx + 'px', top: ly - 13 + 'px', opacity: drl.toFixed(3) });
+  $('#glow').style.opacity = (.4 + .6 * seg(t, 1.6, 2.6)) * (1 - outK);
+  // the scan: a line passes over the body; behind it the edges glow and fade, the paint dims a little in the band
+  const sk = SOFT(seg(t, 2.3, 3.5)), x0 = CAR_L - 30, x1 = CAR_L + 1150 + 30, sx = x0 + (x1 - x0) * sk;
+  const scanOn = seg(t, 2.25, 2.35) * (1 - seg(t, 3.45, 3.6));
+  Object.assign($('#scan').style, { left: sx + 'px', opacity: scanOn.toFixed(3) });
+  const lxl = sx - CAR_L - 260, lxr = sx - CAR_L;                       // the band behind the line, in car px
+  const eOn = scanOn > 0 ? 1 : seg(t, 3.5, 3.5);
+  $('#edges').style.clipPath = `inset(0 ${cl(1 - lxr / 1150) * 100}% 0 ${cl(lxl / 1150) * 100}%)`;
+  $('#edges').style.opacity = (scanOn * .95).toFixed(3);
+  // the title, then the figures
+  const ti = seg(t, .35, 1.1) * (1 - seg(t, 3.0, 3.4));
+  $('#eyebrow').style.opacity = ti; $('#title').style.opacity = ti; $('#title').style.transform = `translateY(${(1 - SOFT(seg(t, .35, 1.3))) * 18}px)`;
+  const coOut = 1 - seg(t, 7.9, 8.3);
+  for (const c of COS) {
+    const k = seg(t, c.at, c.at + .55), kt = SOFT(seg(t, c.at + .3, c.at + .9));
+    const [ax, ay] = c.a, up = c.align === 'up';
+    const len = Math.abs(c.y - ay) * SOFT(k);
+    const ln = c.el.querySelector('.ln'), dot = c.el.querySelector('.dot'), tx = c.el.querySelector('.tx');
+    Object.assign(dot.style, { left: ax + 'px', top: ay + 'px', opacity: (seg(t, c.at, c.at + .15) * coOut).toFixed(3), transform: `scale(${.4 + .6 * SOFT(seg(t, c.at, c.at + .3))})` });
+    Object.assign(ln.style, { left: ax - .75 + 'px', width: '1.5px', top: (up ? ay - len : ay + 6) + 'px', height: Math.max(0, len - 6) + 'px', opacity: (.85 * coOut).toFixed(3) });
+    const w = tx.offsetWidth;
+    Object.assign(tx.style, { left: (up ? ax - 6 : ax - w / 2) + 'px', top: (up ? c.y - 118 : c.y + 18) + 'px', opacity: (kt * coOut).toFixed(3), transform: `translateY(${(1 - kt) * (up ? -12 : 12)}px)` });
+  }
+  // the height, beside the car
+  const hk = SOFT(seg(t, 5.9, 6.6)), hx = CAR_L + 1150 + 64, top = CAR_T + 6 * S, gnd = 742;
+  Object.assign($('#h1').style, { left: hx + 'px', top: gnd - (gnd - top) * hk + 'px', width: '1.5px', height: (gnd - top) * hk + 'px', opacity: coOut });
+  Object.assign($('#h2').style, { left: hx - 10 + 'px', top: top + 'px', width: '21px', height: '1.5px', opacity: hk * coOut });
+  Object.assign($('#h3').style, { left: hx - 10 + 'px', top: gnd + 'px', width: '21px', height: '1.5px', opacity: seg(t, 5.9, 6.0) * coOut });
+  Object.assign($('#htx').style, { left: hx + 10 - $('#htx').offsetWidth + 'px', top: top - 112 + 'px', opacity: SOFT(seg(t, 6.3, 6.9)) * coOut });
+  $('#dims').style.opacity = SOFT(seg(t, 6.7, 7.3)) * coOut;
+};
+// Live mode (the presentation page, assets/showcase/riddara/spec/): the stage is scaled to fit the frame; it plays from
+// the start when the page posts 'play' (its slide comes into view) or on a click, and rests at 7.8 s with every
+// figure shown. Reduced motion: the resting frame only.
+if (LIVE) {
+  const fit = () => { const k = Math.min(innerWidth / 1600, innerHeight / 1080); const st = $('#stage');
+    st.style.transform = `translate(${(innerWidth - 1600 * k) / 2}px, ${(innerHeight - 1080 * k) / 2}px) scale(${k})`; };
+  addEventListener('resize', fit); fit();
+  const REST = 7.8, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t0 = 0, raf = 0;
+  const play = () => { cancelAnimationFrame(raf); if (still) { window.render(REST); return; } t0 = performance.now();
+    const step = (now) => { const t = Math.min(REST, (now - t0) / 1000); window.render(t); if (t < REST) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step); };
+  addEventListener('message', (e) => { if (e.data === 'riddara:play') play(); if (e.data === 'riddara:rest') { cancelAnimationFrame(raf); window.render(REST); } });
+  document.addEventListener('click', play);
+}
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]).then(() => { window.render(LIVE ? 7.8 : 0); return true; });
+</script></body></html>

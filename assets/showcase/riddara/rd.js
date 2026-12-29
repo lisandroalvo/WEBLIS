@@ -59,6 +59,16 @@ if (rc) {
   }, { rootMargin: '0px 60% 0px 60%' }).observe(rc);
 }
 
+// ---- 02 RD6: the specification sequence plays from the start each time its slide comes into view (and on 'Play again')
+const rs = document.querySelector('.rs');
+if (rs) {
+  const fr = rs.querySelector('.rs-frame'), say = (m) => fr.contentWindow && fr.contentWindow.postMessage(m, '*');
+  let seen = false;
+  new IntersectionObserver((es) => { const on = es.some((e) => e.intersectionRatio > .6); if (on && !seen) say('riddara:play'); seen = on; }, { threshold: [0, .6] }).observe(rs);
+  fr.addEventListener('load', () => { if (seen) say('riddara:play'); });
+  rs.querySelector('.rs-replay').addEventListener('click', () => say('riddara:play'));
+}
+
 // ---- 04 walk the page
 const rg = document.querySelector('.rg');
 if (rg && RIDDARA_PLATE) {

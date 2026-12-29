@@ -85,3 +85,25 @@ Cycles 1600×1080, SPP 64, GPU, no motion blur (the GPU faults with it on this M
 
 ## Repository on iCloud Desktop
 With the disk nearly full, iCloud Optimize Storage offloaded part of the repo (2026-12-28), including `.git/index`, which then would not download ("Operation timed out"). The index was rebuilt from HEAD (`GIT_INDEX_FILE=.git/index.rebuilt git read-tree HEAD`, nothing was staged); the stuck file is kept as `.git/index.icloud-stuck`.
+
+## EV direction (v2, 2026-12-29)
+The owner: "Riddara makes focus on the painting and not on the actuall Electric Pick up, please improve this for a much
+better car presentation also orientared to technology, and electric vehicles"; then "Yes, use the brand film full-frame
+for Riddara" and "Make the finals". The v1 films and colour slide stay in the repo and at tag `approved/riddara-showcase-v1`.
+- **Film 01** (742 frames): `prologue_rd.py ev1` (the site's RD6 brand film full-frame: light bar, profile, door,
+  tailgate, hairpin, water; cut points from scene detection; shots with its on-screen figures 4.5 s / 1,030 kg / 6 kW,
+  which differ from the site, and shots with people left out) → the specification sequence (`spec/spec.html`, captured
+  by `spec/capture_spec.mjs`; first 10 frames skipped) → 01 Arrival (Cycles render 1-170) → 02 Features (331-440) → end card.
+- **Film 02** (529 frames): `prologue_rd.py ev2` (charger, the RD6 cockpit from the brand film, plug, steering wheel)
+  → 03 Services (render 1-170) → 04 Enquiry (331-440) → end card. The colour section (171-330) and the paint, mechanic
+  and handshake clips are no longer used.
+- **Spec sequence**: the site's own cut-out `cap/d-car-3.png` (sage, like the brand film), cleaned of faint alpha by
+  a threshold-dilate mask; wheels cut out and rotated so it rolls; edge map for the scan; only the site's figures
+  (4x4, 500+ km, 0-100 km/h 5.9 s, 1,000 kg, 1,865 mm, 1,900 mm, track 1,600/1,620 mm). Accent mint #8CFFD6.
+- **Type** `type_ev.json`: faithful English of the site's Thai ('อนาคตของรถกระบะไฟฟ้า 4x4', 'เทคโนโลยีแบตเตอรี่ขั้นสูงและระบบชาร์จที่รวดเร็ว').
+- **Compositor** `compose_ev.py` (segments + blade cuts in the brand green and RD6 ink). Previews `SCALE=1 SPEC=renders/rid/spec_prev`;
+  finals `SCALE=2` (spec at 1600×1080) → `masters/rid/rid_ev_film0<n>_master.mp4`; web `media/rid-ev-film0<n>.*`.
+- **Page**: slide 02 is now the RD6 specification, live (`assets/showcase/riddara/spec/`, a copy of `spec/spec.html` in
+  live mode: fits the frame, plays on `riddara:play` from rd.js when the slide is 60% in view, rests at 7.8 s;
+  reduced motion shows the rest frame).
+- The case study page (`riddara-case-study.html`) still has the v1 title and Colour chapter; unchanged.

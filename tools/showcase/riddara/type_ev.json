@@ -1,0 +1,167 @@
+{
+ "fontsHref": "https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600&family=Orbitron:wght@500;600&display=swap",
+ "family": "Archivo",
+ "_doc": "EV direction (v2) film type at 1600x1080, same faces as type_rd.json. Copy is the owner's: the case study's stage names and headlines, and faithful English of the site's own Thai lines: 'อนาคตของรถกระบะไฟฟ้า 4x4' (the future of the 4x4 electric pickup) and 'เทคโนโลยีแบตเตอรี่ขั้นสูงและระบบชาร์จที่รวดเร็ว' (advanced battery technology and fast charging).",
+ "lines": [
+  {
+   "id": "p1",
+   "text": "The future of the",
+   "size": 76,
+   "weight": 400,
+   "color": "#F4F5F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "p2",
+   "text": "4x4 electric pickup.",
+   "size": 76,
+   "weight": 400,
+   "color": "#AEB7AA",
+   "tracking": -0.01
+  },
+  {
+   "id": "q1",
+   "text": "Battery technology,",
+   "size": 76,
+   "weight": 400,
+   "color": "#F4F5F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "q2",
+   "text": "fast charging.",
+   "size": 76,
+   "weight": 400,
+   "color": "#AEB7AA",
+   "tracking": -0.01
+  },
+  {
+   "id": "a0",
+   "text": "01 / ARRIVAL",
+   "size": 17,
+   "weight": 600,
+   "color": "#A5C48E",
+   "tracking": 0.26,
+   "family": "Orbitron"
+  },
+  {
+   "id": "a1",
+   "text": "Open on the vehicle.",
+   "size": 60,
+   "weight": 400,
+   "color": "#F4F5F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "c0",
+   "text": "02 / FEATURES",
+   "size": 17,
+   "weight": 600,
+   "color": "#A5C48E",
+   "tracking": 0.26,
+   "family": "Orbitron"
+  },
+  {
+   "id": "c1",
+   "text": "Show it at the showroom.",
+   "size": 60,
+   "weight": 400,
+   "color": "#F4F5F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "r0",
+   "text": "03 / SERVICES",
+   "size": 17,
+   "weight": 600,
+   "color": "#A5C48E",
+   "tracking": 0.26,
+   "family": "Orbitron"
+  },
+  {
+   "id": "r1",
+   "text": "Explain what comes",
+   "size": 56,
+   "weight": 400,
+   "color": "#F4F5F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "r2",
+   "text": "after the sale.",
+   "size": 56,
+   "weight": 400,
+   "color": "#F4F5F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "f0",
+   "text": "04 / ENQUIRY",
+   "size": 17,
+   "weight": 600,
+   "color": "#A5C48E",
+   "tracking": 0.26,
+   "family": "Orbitron"
+  },
+  {
+   "id": "f1",
+   "text": "Finish with a conversation.",
+   "size": 60,
+   "weight": 400,
+   "color": "#F4F5F2",
+   "tracking": -0.01
+  },
+  {
+   "id": "e0",
+   "text": "Riddara",
+   "size": 86,
+   "weight": 500,
+   "color": "#F4F5F2",
+   "tracking": -0.005
+  },
+  {
+   "id": "e1",
+   "text": "The future of the 4x4 electric pickup.",
+   "size": 34,
+   "weight": 300,
+   "color": "#C9CFC6",
+   "tracking": 0.0
+  },
+  {
+   "id": "e2",
+   "text": "WEBSITE DEVELOPMENT  ·  ELECTRIC VEHICLES",
+   "size": 15,
+   "weight": 600,
+   "color": "#A5C48E",
+   "tracking": 0.26,
+   "family": "Orbitron",
+   "spaced": true
+  },
+  {
+   "id": "k0",
+   "text": "Pinpat Auto Chonburi",
+   "size": 52,
+   "weight": 500,
+   "color": "#F4F5F2",
+   "tracking": -0.005
+  },
+  {
+   "id": "k1",
+   "text": "From first look to enquiry.",
+   "size": 34,
+   "weight": 300,
+   "color": "#C9CFC6",
+   "tracking": 0.0
+  },
+  {
+   "id": "k2",
+   "text": "DEALERSHIP WEBSITE  ·  THAI AND ENGLISH",
+   "size": 15,
+   "weight": 600,
+   "color": "#A5C48E",
+   "tracking": 0.26,
+   "family": "Orbitron",
+   "spaced": true
+  }
+ ]
+}
