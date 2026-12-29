@@ -644,7 +644,7 @@ if (LOC) {
   }
 }
 function showCity(g, lead) {
-  if (!g) { orgCard.classList.remove('is-on'); orgCard.dataset.city = ''; return; }
+  if (!g) { orgCard.classList.remove('is-on', 'is-held'); orgCard.dataset.city = ''; return; }
   if (orgCard.dataset.city !== g.id + (lead || '')) {
     orgCard.dataset.city = g.id + (lead || '');
     const where = g.prec === 'city' ? 'city' : g.prec;
