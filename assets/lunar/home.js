@@ -629,7 +629,7 @@ if (LOC) {
     g.pin.type = 'button'; g.pin.className = 'l-pin'; g.pin.tabIndex = -1; g.pin.dataset.sound = 'marker'; g.pin.dataset.i = cities.indexOf(g); g.pin.dataset.soundClick = 'none';
     g.pin.innerHTML = `<i></i><span>${esc(g.name)}</span>`;
     g.pin.addEventListener('pointerenter', () => hoverCity(g));
-    g.pin.addEventListener('pointerleave', () => hoverCity(null));
+    g.pin.addEventListener('pointerleave', leaveSoon);
     g.pin.addEventListener('click', () => chooseCity(orgSel === g ? null : g));
     pinsEl.append(g.pin);
   }
@@ -662,7 +662,14 @@ function showCity(g, lead) {
   orgCard.hidden = false; void orgCard.offsetWidth; orgCard.classList.add('is-on');
   orgCard.classList.toggle('is-held', orgSel === g);
 }
+// a hovered place's card stays a moment after the pointer leaves the pin, and for as long as it is over the card,
+// so its links can be reached and clicked
+let orgLeaveT = 0;
+function leaveSoon() { clearTimeout(orgLeaveT); orgLeaveT = setTimeout(() => hoverCity(null), 600); }
+orgCard?.addEventListener('pointerenter', () => clearTimeout(orgLeaveT));
+orgCard?.addEventListener('pointerleave', leaveSoon);
 function hoverCity(g) {
+  clearTimeout(orgLeaveT);
   if (g === orgHover) return;
   orgHover = g;
   cities.forEach((c) => c.pin?.classList.toggle('is-hover', c === g));

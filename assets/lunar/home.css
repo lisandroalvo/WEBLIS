@@ -468,7 +468,7 @@ html.l-pins-on .l-pins { opacity: 1; }
 html.l-org-held .l-pin:not(.is-on) { opacity: .45 !important; }
 .l-org { position: fixed; z-index: 4; left: 0; top: 0; transform: translate3d(var(--ox, 60vw), var(--oy, 30vh), 0); width: min(300px, 80vw); display: grid; gap: 22px;
   opacity: 0; pointer-events: none; transition: opacity .45s var(--ease); text-shadow: 0 0 18px rgba(5, 6, 8, .9), 0 0 4px rgba(5, 6, 8, .8); }
-.l-org.is-on { opacity: 1; }
+.l-org.is-on { opacity: 1; pointer-events: auto; }
 .l-org.is-held { pointer-events: auto; }
 .l-org::before { content: ''; position: absolute; inset: -40px -50px; z-index: -1; background: radial-gradient(closest-side, rgba(6, 7, 9, .72), rgba(6, 7, 9, .35) 60%, transparent); pointer-events: none; }
 .l-org-place { margin: 0; color: var(--warm); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; }
