@@ -137,6 +137,9 @@
       const btn = fig.querySelector('.screen'); if (!btn || fig.querySelector('.nb')) return;
       const nb = el('div', 'nb gfg-nb', '<div class="nb-lid"><div class="nb-screen" style="aspect-ratio:auto"></div></div><div class="nb-base"></div>');
       btn.replaceWith(nb); nb.querySelector('.nb-screen').appendChild(btn);
+      // the page's sizing rule sizes these screens from the image itself, so a lazy one is 2 px tall until it
+      // arrives and the chapter jumps as it grows; they are small, so load them with the page
+      const im = btn.querySelector('img'); if (im && !im.complete) im.loading = 'eager';
     });
     document.querySelectorAll('.mobile-gallery .mobile-viewport').forEach(v => {
       if (v.classList.contains('as-phone')) return;

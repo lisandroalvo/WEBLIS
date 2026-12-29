@@ -1,3 +1,4 @@
-# Internal production notes and build tools: kept in the repo, not served on the site
-docs/
-tools/
+# Internal production notes and build tools: kept in the repo, not served on the site.
+# Anchored to the root: an unanchored "tools/" also matched assets/lunar/tools (the Lab icons).
+/docs/
+/tools/

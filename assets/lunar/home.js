@@ -15,7 +15,7 @@ import { sound } from './audio.js?v=342';
 import { music, mountMusic } from './music.js?v=342';
 import { SEGMENTS, SEG, CHAPTERS, locate } from '../env/journey.js?v=342';
 import { createReach } from './reach.js?v=342';
-import { createDeepUI } from './deep-ui.js?v=342';
+import { createDeepUI } from './deep-ui.js?v=343';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

@@ -713,6 +713,7 @@ html.l-over-reach .l-surface { cursor: pointer; }
 .l-src time { font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; opacity: .7; }
 .l-src:hover, .l-src.is-on { color: rgba(240, 245, 255, .98); }
 .l-fil { fill: none; stroke: rgba(205, 220, 255, .85); stroke-width: 1.2; stroke-dasharray: 1 5; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(150, 185, 255, .7)); transition: opacity .6s var(--ease); animation: l-fil 2.4s linear infinite; }
+.l-fil.is-off { animation-play-state: paused; visibility: hidden; transition: opacity .6s var(--ease), visibility 0s linear .6s; }
 @keyframes l-fil { to { stroke-dashoffset: -14; } }
 
 /* low lunar orbit: landmarks */

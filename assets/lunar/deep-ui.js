@@ -245,7 +245,11 @@ export function createDeepUI({ world, sound, fine, reduced }) {
       document.documentElement.classList.toggle('l-rv-wide', w);
     };
     const box = document.createElement('div'); box.className = 'l-deep-w l-deep-gal'; root.append(box);
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('class', 'l-fil'); svg.append(path);
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('class', 'l-fil is-off'); svg.append(path);
+    // the marching dots only run while the filament shows: a running SVG animation, even at opacity 0, has Safari
+    // repaint the whole full-screen layer every frame (Education and Channel dropped to ~18 fps there)
+    let filShown = false;
+    const fil = (v) => { if (v === filShown) return; filShown = v; path.style.opacity = v ? 1 : 0; path.classList.toggle('is-off', !v); };
     const labels = tunes.map((b, i) => {
       const el = document.createElement('button'); el.type = 'button'; el.tabIndex = -1; el.className = 'l-src';
       el.innerHTML = `<span>${$('span', b).textContent}</span><time>${$('time', b).textContent}</time>`;
@@ -267,7 +271,7 @@ export function createDeepUI({ world, sound, fine, reduced }) {
           stage.style.left = `${(pr + 56).toFixed(0)}px`; stage.style.width = `${Math.min(560, (W - pr) * .5).toFixed(0)}px`;
           stage.classList.toggle('is-on', panel.classList.contains('is-on') && pres > .5);
         }
-        if (pres < .98) { path.style.opacity = 0; }
+        if (pres < .98) { fil(false); }
         const s = cur(); if (s !== sel) { sel = s; g.select(s, t); } else if (g.state.sel !== s) g.select(s, t);
         // names never sit on one another: a label that would touch one already placed (newest first) goes to the
         // other side of its star, or a little above or below it
@@ -307,13 +311,13 @@ export function createDeepUI({ world, sound, fine, reduced }) {
           if (r.width > 0) {
             const x1 = r.right + 14, y1 = r.top + Math.min(r.height * .3, 60);
             const mx = (p.x + x1) / 2, d = `M${p.x.toFixed(1)},${p.y.toFixed(1)} C${mx.toFixed(1)},${(p.y - 40).toFixed(1)} ${(mx - 40).toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
-            path.setAttribute('d', d); path.style.opacity = 1;
+            path.setAttribute('d', d); fil(true);
             return;
           }
         }
-        path.style.opacity = 0;
+        fil(false);
       },
-      hide() { path.style.opacity = 0; stage.classList.remove('is-on'); },
+      hide() { fil(false); stage.classList.remove('is-on'); },
     };
   })();
 
