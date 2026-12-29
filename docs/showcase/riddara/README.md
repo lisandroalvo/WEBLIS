@@ -1,6 +1,6 @@
 # Riddara showcase — production notes
 
-Branch `feature/riddara-showcase`. Preview page `riddara-v1.html` (noindex). Scripts in `tools/showcase/riddara/`,
+Branch `feature/riddara-showcase`. Approved 2026-12-28 ("Approve Riddara"), tag `approved/riddara-showcase-v1`. Preview page `riddara-v1.html` (noindex). Scripts in `tools/showcase/riddara/`,
 the set in `tools/showcase/blender/showroomset.py`, devices `display.py` and `phone2.py`. Frames, masters and
 sources stay in `~/Projects/.weblis-prod/` (`src/riddara/`, `renders/rid/`, `masters/rid/`).
 
